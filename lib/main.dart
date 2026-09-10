@@ -104,6 +104,7 @@ class _MyHomePageState extends State<MyHomePage> {
           // action in the IDE, or press "p" in the console), to see the
           // wireframe for each widget.
           mainAxisAlignment: .center,
+          // Bouton placé là pour le moment
           children: [
             ElevatedButton(
               child: const Text('Discovery'),
