@@ -1,0 +1,22 @@
+PODS:
+  - FlutterMacOS (1.0.0)
+  - rust_lib_antenna (0.0.1):
+    - FlutterMacOS
+
+DEPENDENCIES:
+  - FlutterMacOS (from `Flutter/ephemeral`)
+  - rust_lib_antenna (from `Flutter/ephemeral/.symlinks/plugins/rust_lib_antenna/macos`)
+
+EXTERNAL SOURCES:
+  FlutterMacOS:
+    :path: Flutter/ephemeral
+  rust_lib_antenna:
+    :path: Flutter/ephemeral/.symlinks/plugins/rust_lib_antenna/macos
+
+SPEC CHECKSUMS:
+  FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
+  rust_lib_antenna: 74511f6dcaac0a33827d8dbaec8fdcdcf3206bce
+
+PODFILE CHECKSUM: fc614e116fa070b5ce1c83727137c57a81ea6011
+
+COCOAPODS: 1.17.0
