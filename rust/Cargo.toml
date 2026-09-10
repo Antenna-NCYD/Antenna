@@ -1,0 +1,19 @@
+[package]
+name = "rust_lib_antenna"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+flutter_rust_bridge = "=2.13.0"
+
+libp2p = { version = "0.56.0", features = ["tcp", "tls", "noise", "yamux", "gossipsub", "mdns", "async-std", "macros", "tokio"] }
+libp2p-webrtc = { workspace = true, features = ["tokio"] }
+futures = "0.3.34"
+async-std = { version = "1.12", features = ["attributes"] }
+tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
