@@ -1,0 +1,1 @@
+Contient seulement des shared widgets.
