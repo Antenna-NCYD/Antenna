@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
-class Discovery extends StatelessWidget {
+class Discovery extends StatefulWidget {
   const Discovery({super.key});
 
+  //@override
+  //State<Discovery> createSate() => _Discovery();
+  @override
+  State<StatefulWidget> createState() => _Discovery();
+}
+
+class _Discovery extends State<Discovery>{
   void _openPopup(BuildContext context) {
     showDialog(
       context: context,
@@ -52,7 +60,6 @@ class Discovery extends StatelessWidget {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,13 +69,6 @@ class Discovery extends StatelessWidget {
       body: Center(
         child: Column(
           children: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('Menu'),
-            ),
-
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(8),
@@ -106,3 +106,4 @@ class Discovery extends StatelessWidget {
     );
   }
 }
+
