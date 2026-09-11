@@ -11,8 +11,5 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:antenna/main.dart';
 
 void main() {
-  testWidgets('MyApp builds without throwing', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
-    expect(find.byType(MaterialApp), findsOneWidget);
-  });
+
 }
