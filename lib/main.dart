@@ -122,3 +122,67 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 }
 
+
+
+// import 'package:flutter/material.dart';
+// import 'package:antenna/src/rust/api/simple.dart';
+// import 'package:antenna/src/rust/api/p2p.dart';
+// import 'package:antenna/src/rust/frb_generated.dart';
+//
+// Future<void> main() async {
+//   await RustLib.init();
+//   runApp(const MyApp());
+// }
+//
+// class MyApp extends StatefulWidget {
+//   const MyApp({super.key});
+//
+//   @override
+//   State<MyApp> createState() => _MyAppState();
+// }
+//
+// class _MyAppState extends State<MyApp> {
+//   final List<String> _logs = [];
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     _startP2P();
+//   }
+//
+//   void _startP2P() async {
+//     try {
+//       final stream = await startP2PNode();
+//       await for (final event in stream) {
+//         if (mounted) {
+//           setState(() {
+//             _logs.add(event);
+//           });
+//         }
+//       }
+//     } catch (e) {
+//       if (mounted) {
+//         setState(() {
+//           _logs.add("Error: $e");
+//         });
+//       }
+//     }
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return MaterialApp(
+//       home: Scaffold(
+//         appBar: AppBar(title: const Text('Antenna P2P Discovery Demo')),
+//         body: ListView.builder(
+//           itemCount: _logs.length,
+//           itemBuilder: (context, index) {
+//             return ListTile(
+//               title: Text(_logs[index]),
+//             );
+//           },
+//         ),
+//       ),
+//     );
+//   }
+// }
