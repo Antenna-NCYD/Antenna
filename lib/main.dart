@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'ui/features/discovery/view/discovery.dart';
-import 'ui/features/discovery/view/navBar.dart';
+import 'ui/features/discovery/view/nav_bar.dart';
 
 void main() {
   runApp(const MyApp());
@@ -56,7 +55,6 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -92,8 +90,6 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
-
-
 
 // import 'package:flutter/material.dart';
 // import 'package:antenna/src/rust/api/simple.dart';

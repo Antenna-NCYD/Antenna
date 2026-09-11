@@ -1,25 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
 
-  //@override
-  //State<Discovery> createSate() => _Discovery();
   @override
   State<StatefulWidget> createState() => _Home();
 }
 
-class _Home extends State<Home>{
+class _Home extends State<Home> {
   void _openPopup(BuildContext context) {
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Center(
-            child: Text('Username'),
-          ),
+          title: const Center(child: Text('Username')),
           content: const Text(
             'This is the content inside your pop-up window.',
             textAlign: TextAlign.center,
@@ -63,9 +58,7 @@ class _Home extends State<Home>{
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Contacts'),
-      ),
+      appBar: AppBar(title: const Text('Contacts')),
       body: Center(
         child: Column(
           children: [
@@ -100,4 +93,3 @@ class _Home extends State<Home>{
     );
   }
 }
-
