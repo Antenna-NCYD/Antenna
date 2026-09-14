@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'discovery.dart';
-import 'home.dart';
+import '../../features/discovery/view/discovery.dart';
+import '../../features/home/view/home.dart';
 
 class NavBar extends StatefulWidget {
   const NavBar({super.key});

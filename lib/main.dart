@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'ui/features/discovery/view/nav_bar.dart';
+import 'ui/core/ui/nav_bar.dart';
 
 void main() {
   runApp(const MyApp());
