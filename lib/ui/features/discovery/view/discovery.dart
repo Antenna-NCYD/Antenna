@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
-class Discovery extends StatelessWidget {
+class Discovery extends StatefulWidget {
   const Discovery({super.key});
 
+  @override
+  State<StatefulWidget> createState() => _Discovery();
+}
+
+class _Discovery extends State<Discovery> {
   void _openPopup(BuildContext context) {
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Center(
-            child: Text('Username'),
-          ),
+          title: const Center(child: Text('Username')),
           content: const Text(
             'This is the content inside your pop-up window.',
             textAlign: TextAlign.center,
@@ -52,32 +55,22 @@ class Discovery extends StatelessWidget {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Discovery'),
-      ),
+      appBar: AppBar(title: const Text('Discovery')),
       body: Center(
         child: Column(
           children: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('Menu'),
-            ),
-
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(8),
                 children: <Widget>[
                   ListTile(
-                      title: const Text('Daniel'),
-                      onTap: () {
-                        _openPopup(context);
-                      },
+                    title: const Text('Daniel'),
+                    onTap: () {
+                      _openPopup(context);
+                    },
                   ),
                   ListTile(
                     title: const Text('Cédric'),
