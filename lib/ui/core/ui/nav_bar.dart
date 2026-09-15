@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../features/discovery/view/discovery.dart';
 import '../../features/home/view/home.dart';
 

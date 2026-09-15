@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'ui/core/ui/nav_bar.dart';
 
 void main() {

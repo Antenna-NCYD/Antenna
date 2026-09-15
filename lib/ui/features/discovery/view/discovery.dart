@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:antenna/ui/features/appel/view/appel.dart';
 
-
 class Discovery extends StatefulWidget {
   const Discovery({super.key});
 
