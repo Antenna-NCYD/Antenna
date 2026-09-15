@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:antenna/ui/features/appel/view/appel.dart';
 
+
 class Discovery extends StatefulWidget {
   const Discovery({super.key});
 
-  void _openPopup(BuildContext context, String username) {
   @override
-  State<StatefulWidget> createState() => _Discovery();
+  State<Discovery> createState() => _Discovery();
 }
 
 class _Discovery extends State<Discovery> {
-  void _openPopup(BuildContext context) {
+  void _openPopup(BuildContext context, String username) {
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Center(
-            child: Text('Username'),
-          ),
+          title: Center(child: Text(username)),
           content: const Text(
             'Choisissez une action pour cet interlocuteur.',
             textAlign: TextAlign.center,
@@ -77,12 +75,19 @@ class _Discovery extends State<Discovery> {
       body: Center(
         child: Column(
           children: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('Menu'),
-            ),
+            // ElevatedButton(
+            //   onPressed: () {
+            //     Navigator.pop(context);
+            //
+            //     Navigator.push(
+            //       context,
+            //       MaterialPageRoute(
+            //         builder: (context) => Home(),
+            //       ),
+            //     );
+            //   },
+            //   child: const Text('Menu'),
+            // ),
 
             Expanded(
               child: ListView(
