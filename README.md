@@ -91,3 +91,18 @@ For open source projects, say how it is licensed.
 
 ## Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+
+## Plugins for Rust on IntelliJ
+Flutter
+Dart
+Native Debugging Support
+Rust
+
+(optionel) Android de Jetbrains
+
+Ne pas oublier de cliquer sur "Attach Cargo" dans Cargo.toml
+
+## Commande pour Rust
+Installer le générateur de code flutter cargo install flutter_rust_bridge_codegen
+
+Générer le code rust en flutter : flutter_rust_bridge_codegen -v generate
