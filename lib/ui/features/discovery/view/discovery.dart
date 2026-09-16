@@ -1,20 +1,38 @@
+import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:flutter/material.dart';
 
 class Discovery extends StatefulWidget {
-  const Discovery({super.key});
+  const Discovery({super.key, required this.discoveryViewModel});
+  final DiscoveryViewModel discoveryViewModel;
 
   @override
   State<StatefulWidget> createState() => _Discovery();
 }
 
 class _Discovery extends State<Discovery> {
-  void _openPopup(BuildContext context) {
+  List<String> users = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUsers();
+  }
+
+  Future<void> _loadUsers() async {
+    final result = await widget.discoveryViewModel.getUsers();
+
+    setState(() {
+      users = result;
+    });
+  }
+
+  void _openPopup(BuildContext context, String username) {
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Center(child: Text('Username')),
+          title: Center(child: Text(username)),
           content: const Text(
             'This is the content inside your pop-up window.',
             textAlign: TextAlign.center,
@@ -59,42 +77,19 @@ class _Discovery extends State<Discovery> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Discovery')),
-      body: Center(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(8),
-                children: <Widget>[
-                  ListTile(
-                    title: const Text('Daniel'),
-                    onTap: () {
-                      _openPopup(context);
-                    },
-                  ),
-                  ListTile(
-                    title: const Text('Cédric'),
-                    onTap: () {
-                      _openPopup(context);
-                    },
-                  ),
-                  ListTile(
-                    title: const Text('Youssef'),
-                    onTap: () {
-                      _openPopup(context);
-                    },
-                  ),
-                  ListTile(
-                    title: const Text('Nico'),
-                    onTap: () {
-                      _openPopup(context);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(8),
+        itemCount: users.length,
+        itemBuilder: (context, index) {
+          final username = users[index];
+
+          return ListTile(
+            title: Text(username),
+            onTap: () {
+              _openPopup(context, username);
+            },
+          );
+        },
       ),
     );
   }
