@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'config/dependencies.dart';
+import 'config/environment.dart';
+import 'data/service/database/app_database.dart';
 import 'ui/core/ui/nav_bar.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final config = AppConfig.current();
+  final database = AppDatabase.defaults(config);
+  await database.executor.ensureOpen(database);
+
+  runApp(
+    MultiProvider(
+      providers: providers(config: config, database: database),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
