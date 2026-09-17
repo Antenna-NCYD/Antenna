@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          store_date_time_values_as_text: true
+          fatal_warnings: true
+          databases:
+            app_database: lib/data/service/database/app_database.dart

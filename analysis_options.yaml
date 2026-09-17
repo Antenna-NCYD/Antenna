@@ -17,6 +17,7 @@ analyzer:
     - macos/**
     - linux/**
     - rust_builder/cargokit/**
+    - "**/*.g.dart"
 include: package:flutter_lints/flutter.yaml
 
 linter:
