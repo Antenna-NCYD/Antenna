@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 use futures::StreamExt;
@@ -73,8 +74,9 @@ pub struct SignalingEngine {
     swarm: Swarm<VoiceSignalingBehaviour>,
     cmd_rx: mpsc::UnboundedReceiver<AntennaSignalCommand>,
     local_peer_id: PeerId,
+    pending_outbound_requests: HashMap<PeerId, Vec<SignalingRequest>>,
 
-    // En attendant... il faudrait le polymorphiser
+    // On utilise CallEventSink pour polymorphiser les types différentes de de StreamSink
     event_sink: Arc<dyn CallEventSink>
 }
 
@@ -85,12 +87,9 @@ impl SignalingEngine {
             swarm,
             cmd_rx,
             local_peer_id,
+            pending_outbound_requests: HashMap::new(),
             event_sink
         }
-    }
-
-    pub fn swarm_mut(&mut self) -> &mut Swarm<VoiceSignalingBehaviour> {
-        &mut self.swarm
     }
 
     pub fn listen_default(&mut self) -> anyhow::Result<()> {
@@ -100,8 +99,7 @@ impl SignalingEngine {
     }
 
     pub async fn run(&mut self) {
-        let _check_interval = tokio::time::interval(Duration::from_millis(200));
-
+        let _ = self.event_sink.event(format!("je suis: {}", self.swarm.local_peer_id()));
         loop {
             tokio::select! {
                 Some(cmd) = self.cmd_rx.recv() => {
@@ -127,6 +125,8 @@ impl SignalingEngine {
                                 let _ = self.swarm.behaviour_mut().request_response.send_request(&peer_id, req);
                             }
                             else {
+                                self.pending_outbound_requests.entry(peer_id).or_default().push(req);
+
                                 let mut addresses = Vec::<Multiaddr>::new();
                                 addresses.push(multiaddr);
                                 let dial_opts = dial_opts::DialOpts::peer_id(peer_id).addresses(addresses).build();
@@ -150,6 +150,18 @@ impl SignalingEngine {
                         },
                         SwarmEvent::ConnectionEstablished { peer_id, .. } => {
                             let _ = self.event_sink.event(format!("ConnectionEstablished: {peer_id}"));
+                            let requests = self.pending_outbound_requests.remove(&peer_id);
+                            if requests.is_some() {
+                                for req in requests.unwrap() {
+                                    let _ = self.swarm.behaviour_mut().request_response.send_request(&peer_id, req);
+                                }
+                            }
+                        },
+                        SwarmEvent::IncomingConnection {connection_id, local_addr, send_back_addr} => {
+                            let _ = self.event_sink.event(format!("IncomingConnection: {send_back_addr}"));
+
+                            // let dial_opts = dial_opts::DialOpts::unknown_peer_id().address(send_back_addr).build();
+                            // self.swarm.dial(dial_opts).unwrap();
                         },
                         SwarmEvent::Behaviour(VoiceSignalingBehaviourEvent::RequestResponse(req_res_event)) => {
                             match req_res_event {
