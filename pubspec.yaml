@@ -44,10 +44,12 @@ dependencies:
   provider: ^6.1.5+1
   sqlite3: ^3.6.0
   drift_dev: ^2.35.0
+  freezed_annotation: ^3.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
   junitreport: ^2.0.2
+  freezed: ^4.0.1
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

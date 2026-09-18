@@ -106,9 +106,11 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 }
 
+//
+// import 'dart:async';
+//
+// import 'package:antenna/src/rust/api/antenna_initiator.dart';
 // import 'package:flutter/material.dart';
-// import 'package:antenna/src/rust/api/simple.dart';
-// import 'package:antenna/src/rust/api/p2p.dart';
 // import 'package:antenna/src/rust/frb_generated.dart';
 //
 // Future<void> main() async {
@@ -125,23 +127,47 @@ class _MyHomePageState extends State<MyHomePage> {
 //
 // class _MyAppState extends State<MyApp> {
 //   final List<String> _logs = [];
+//   AntennaInitiator? _signaling;
+//
+//   StreamSubscription<dynamic>? _listenSubscription;
+//   final TextEditingController ipAddrDestController = TextEditingController();
 //
 //   @override
 //   void initState() {
 //     super.initState();
+//     WidgetsFlutterBinding.ensureInitialized();
+//     //initBridge().whenComplete(() => _startP2P());
 //     _startP2P();
+//   }
+//
+//   @override
+//   void dispose() {
+//     _listenSubscription?.cancel();
+//
+//     ipAddrDestController.dispose();
+//     super.dispose();
 //   }
 //
 //   void _startP2P() async {
 //     try {
-//       final stream = await startP2PNode();
-//       await for (final event in stream) {
+//       _signaling ??= await AntennaInitiator.newInstance();
+//
+//       await _listenSubscription?.cancel();
+//       _listenSubscription = _signaling!.initialize().listen((event) {
 //         if (mounted) {
 //           setState(() {
-//             _logs.add(event);
+//             _logs.add(event.toString());
 //           });
 //         }
-//       }
+//       },
+//         onError: (e) {
+//           if (mounted) {
+//             setState(() {
+//               _logs.add("Error: $e");
+//             });
+//           }
+//         },
+//       );
 //     } catch (e) {
 //       if (mounted) {
 //         setState(() {
@@ -151,19 +177,63 @@ class _MyHomePageState extends State<MyHomePage> {
 //     }
 //   }
 //
+//   void dialPeer() {
+//     String multiaddr = ipAddrDestController.value.text;
+//     String peerId = multiaddr.split('/').last;
+//     _signaling?.dial(addr: multiaddr, peerId: peerId);
+//   }
+//
 //   @override
 //   Widget build(BuildContext context) {
 //     return MaterialApp(
 //       home: Scaffold(
-//         appBar: AppBar(title: const Text('Antenna P2P Discovery Demo')),
-//         body: ListView.builder(
-//           itemCount: _logs.length,
-//           itemBuilder: (context, index) {
-//             return ListTile(
-//               title: Text(_logs[index]),
-//             );
-//           },
-//         ),
+//           appBar: AppBar(title: const Text('Antenna P2P Discovery Demo')),
+//           body: Center(
+//               child: Container(
+//                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+//                 child: Column(
+//                   mainAxisAlignment: MainAxisAlignment.center,
+//                   children: [
+//                     Expanded(
+//                       child: ListView.builder(
+//                           itemCount: _logs.length,
+//                           itemBuilder: (context, index) {
+//                             return ListTile(
+//                               title: SelectableText(_logs[index]),
+//                             );
+//                           }
+//                       ),
+//                     ),
+//                     Row(
+//                       mainAxisAlignment: MainAxisAlignment.start,
+//                       children: [
+//                         const Text('Ton IP adresse :')
+//                       ],
+//                     ),
+//                     Row(
+//                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+//                       children: [
+//                         Expanded(
+//                             child: TextFormField(
+//                               controller: ipAddrDestController,
+//                               decoration: const InputDecoration(
+//                                   border: OutlineInputBorder(),
+//                                   labelText: 'IP addr destinataire',
+//                                   constraints: BoxConstraints()
+//                               ),
+//                             )
+//                         ),
+//                         const SizedBox(width: 10),
+//                         TextButton(
+//                           onPressed: () => dialPeer(),
+//                           child: const Text('Signaler'),
+//                         )
+//                       ],
+//                     )
+//                   ],
+//                 ),
+//               )
+//           )
 //       ),
 //     );
 //   }
