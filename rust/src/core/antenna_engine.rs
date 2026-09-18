@@ -40,6 +40,7 @@ impl AntennaEngine {
         self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
         self.swarm.listen_on("/ip4/0.0.0.0/udp/0/webrtc-direct".parse()?)?;
         Ok(())
+
     }
 
     /// Initiates the event loop for internal commands and swarm events.
