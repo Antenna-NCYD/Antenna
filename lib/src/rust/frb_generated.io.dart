@@ -5,6 +5,9 @@
 
 import 'api/antenna_domain_event.dart';
 import 'api/antenna_initiator.dart';
+import 'api/p2p.dart';
+import 'api/simple.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;

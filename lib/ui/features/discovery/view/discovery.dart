@@ -1,12 +1,13 @@
-import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:flutter/material.dart';
+import 'package:antenna/ui/features/appel/view/appel.dart';
+import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 
 class Discovery extends StatefulWidget {
   const Discovery({super.key, required this.discoveryViewModel});
   final DiscoveryViewModel discoveryViewModel;
 
   @override
-  State<StatefulWidget> createState() => _Discovery();
+  State<Discovery> createState() => _Discovery();
 }
 
 class _Discovery extends State<Discovery> {
@@ -42,7 +43,16 @@ class _Discovery extends State<Discovery> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.of(context).pop();
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CallPage(username: username),
+                      ),
+                    );
+                  },
                   icon: const Icon(Icons.call),
                   tooltip: 'Call',
                 ),
