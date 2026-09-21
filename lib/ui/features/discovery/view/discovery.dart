@@ -1,14 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:antenna/ui/features/appel/view/appel.dart';
+import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 
 class Discovery extends StatefulWidget {
-  const Discovery({super.key});
+  const Discovery({super.key, required this.discoveryViewModel});
+  final DiscoveryViewModel discoveryViewModel;
 
   @override
   State<Discovery> createState() => _Discovery();
 }
 
 class _Discovery extends State<Discovery> {
+  List<String> users = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUsers();
+  }
+
+  Future<void> _loadUsers() async {
+    final result = await widget.discoveryViewModel.getUsers();
+
+    setState(() {
+      users = result;
+    });
+  }
+
   void _openPopup(BuildContext context, String username) {
     showDialog(
       context: context,
@@ -17,7 +35,7 @@ class _Discovery extends State<Discovery> {
         return AlertDialog(
           title: Center(child: Text(username)),
           content: const Text(
-            'Choisissez une action pour cet interlocuteur.',
+            'This is the content inside your pop-up window.',
             textAlign: TextAlign.center,
           ),
           actions: [
@@ -67,41 +85,21 @@ class _Discovery extends State<Discovery> {
 
   @override
   Widget build(BuildContext context) {
-    const users = ['Daniel', 'Cédric', 'Youssef', 'Nico'];
-
     return Scaffold(
       appBar: AppBar(title: const Text('Discovery')),
-      body: Center(
-        child: Column(
-          children: [
-            // ElevatedButton(
-            //   onPressed: () {
-            //     Navigator.pop(context);
-            //
-            //     Navigator.push(
-            //       context,
-            //       MaterialPageRoute(
-            //         builder: (context) => Home(),
-            //       ),
-            //     );
-            //   },
-            //   child: const Text('Menu'),
-            // ),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(8),
+        itemCount: users.length,
+        itemBuilder: (context, index) {
+          final username = users[index];
 
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(8),
-                children: [
-                  for (final user in users)
-                    ListTile(
-                      title: Text(user),
-                      onTap: () => _openPopup(context, user),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          return ListTile(
+            title: Text(username),
+            onTap: () {
+              _openPopup(context, username);
+            },
+          );
+        },
       ),
     );
   }

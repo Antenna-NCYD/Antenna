@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
-
+import '../../../data/repositories/contacts_repository.dart';
+import '../../../data/repositories/discovery_repository.dart';
+import '../../../data/service/contacts_service.dart';
+import '../../../data/service/discovery_service.dart';
 import '../../features/discovery/view/discovery.dart';
+import '../../features/discovery/view_models/discovery_vm.dart';
 import '../../features/home/view/home.dart';
+import '../../features/home/view_models/contacts_vm.dart';
 
 class NavBar extends StatefulWidget {
   const NavBar({super.key});
@@ -11,7 +16,18 @@ class NavBar extends StatefulWidget {
 }
 
 class _NavBar extends State<NavBar> {
-  final List<Widget> pages = [const Home(), const Discovery()];
+  final List<Widget> pages = [
+    Home(
+      contactsViewModel: ContactsViewModel(
+        ContactsRepository(ContactsService()),
+      ),
+    ),
+    Discovery(
+      discoveryViewModel: DiscoveryViewModel(
+        DiscoveryRepository(DiscoveryService()),
+      ),
+    ),
+  ];
 
   int currentPage = 0;
 
