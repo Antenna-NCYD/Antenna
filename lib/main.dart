@@ -5,7 +5,6 @@ import 'config/environment.dart';
 import 'data/service/database/app_database.dart';
 import 'ui/core/ui/nav_bar.dart';
 
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
