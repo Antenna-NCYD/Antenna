@@ -90,10 +90,10 @@
 //     );
 //   }
 // }
+import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:antenna/src/rust/api/simple.dart';
 import 'package:antenna/src/rust/api/p2p.dart';
+import 'package:flutter/material.dart';
 import 'package:antenna/src/rust/frb_generated.dart';
 
 Future<void> main() async {
@@ -111,14 +111,29 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   final List<String> _logs = [];
 
+  StreamSubscription<dynamic>? _listenSubscription;
+  final TextEditingController ipAddrDestController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
+    WidgetsFlutterBinding.ensureInitialized();
+    //initBridge().whenComplete(() => _startP2P());
     _startP2P();
+  }
+
+  @override
+  void dispose() {
+    _listenSubscription?.cancel();
+
+    ipAddrDestController.dispose();
+    super.dispose();
   }
 
   void _startP2P() async {
     try {
+
+      await _listenSubscription?.cancel();
       final stream = await startP2PNode();
       await for (final event in stream) {
         if (mounted) {
@@ -135,20 +150,63 @@ class _MyAppState extends State<MyApp> {
       }
     }
   }
+  //
+  // void dialPeer() {
+  //   String multiaddr = ipAddrDestController.value.text;
+  //   String peerId = multiaddr.split('/').last;
+  // }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('Antenna P2P Discovery Demo')),
-        body: ListView.builder(
-          itemCount: _logs.length,
-          itemBuilder: (context, index) {
-            return ListTile(
-              title: Text(_logs[index]),
-            );
-          },
-        ),
+          appBar: AppBar(title: const Text('Antenna P2P Discovery Demo')),
+          body: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: ListView.builder(
+                          itemCount: _logs.length,
+                          itemBuilder: (context, index) {
+                            return ListTile(
+                              title: SelectableText(_logs[index]),
+                            );
+                          }
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        const Text('Ton IP adresse :')
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Expanded(
+                            child: TextFormField(
+                              controller: ipAddrDestController,
+                              decoration: const InputDecoration(
+                                  border: OutlineInputBorder(),
+                                  labelText: 'Message',
+                                  constraints: BoxConstraints()
+                              ),
+                            )
+                        ),
+                        const SizedBox(width: 10),
+                        TextButton(
+                          onPressed: () => {},
+                          child: const Text('Signaler'),
+                        )
+                      ],
+                    )
+                  ],
+                ),
+              )
+          )
       ),
     );
   }
