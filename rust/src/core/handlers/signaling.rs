@@ -11,15 +11,16 @@ impl AntennaEngine {
         event: request_response::Event<AntennaSignalingRequest, AntennaSignalingResponse>,
     ) {
         match event {
-            request_response::Event::Message { peer, message, .. } => match message {
+            request_response::Event::Message {
+                peer: _, message, ..
+            } => match message {
                 request_response::Message::Request {
                     request_id: _,
                     request,
                     channel,
-                } => match request {
-                    AntennaSignalingRequest::CallInvite { peer_id } => {
-                        let _ = self
-                            .event_sink
+                } => {
+                    if let AntennaSignalingRequest::CallInvite { peer_id } = request {
+                        self.event_sink
                             .handle_event(AntennaDomainEvent::Text(format!(
                                 "CallInvite de: {peer_id}"
                             )));
@@ -31,25 +32,22 @@ impl AntennaEngine {
                             .behaviour_mut()
                             .signaling
                             .send_response(channel, res);
-                        let _ = self.event_sink.handle_event(AntennaDomainEvent::Text(
+                        self.event_sink.handle_event(AntennaDomainEvent::Text(
                             "CallInvite: -- Envoyé une réponse".to_string(),
                         ));
                     }
-                    _ => {}
-                },
+                }
                 request_response::Message::Response {
-                    request_id,
+                    request_id: _,
                     response,
                 } => match response {
                     AntennaSignalingResponse::CallRingTrying { peer_id } => {
-                        let _ = self
-                            .event_sink
+                        self.event_sink
                             .handle_event(AntennaDomainEvent::Text(format!(
                                 "CallRingTrying de: {peer_id}"
                             )));
                     }
                 },
-                _ => {}
             },
             request_response::Event::OutboundFailure { .. } => {}
             request_response::Event::InboundFailure { .. } => {}

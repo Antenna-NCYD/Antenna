@@ -2,10 +2,7 @@ use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::NetworkBehaviour;
-use libp2p::{
-    dcutr, identify, mdns, ping, relay, request_response, PeerId,
-    StreamProtocol,
-};
+use libp2p::{dcutr, identify, mdns, ping, relay, request_response, PeerId, StreamProtocol};
 
 // TODO : à le déplacer
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
@@ -18,7 +15,7 @@ pub struct AntennaBehaviour {
     pub relay: relay::client::Behaviour,
     pub dcutr: dcutr::Behaviour,
     pub mdns: mdns::tokio::Behaviour,
-    pub signaling: json::Behaviour<AntennaSignalingRequest, AntennaSignalingResponse>
+    pub signaling: json::Behaviour<AntennaSignalingRequest, AntennaSignalingResponse>,
 }
 
 impl AntennaBehaviour {
