@@ -9,6 +9,7 @@ import '../../../config/environment.dart';
 import '../../../domain/models/example_entry.dart';
 import 'app_database.steps.dart';
 import 'tables/example_table.dart';
+import 'tables/message_table.dart';
 
 part 'app_database.g.dart';
 
@@ -18,7 +19,7 @@ void configureConnection(CommonDatabase rawDb) {
   rawDb.execute('PRAGMA journal_mode = WAL;');
 }
 
-@DriftDatabase(tables: [ExampleEntries])
+@DriftDatabase(tables: [ExampleEntries, Messages])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.validateSchemaOnOpen = kDebugMode});
 
@@ -38,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
   final bool validateSchemaOnOpen;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -46,36 +47,14 @@ class AppDatabase extends _$AppDatabase {
       onCreate: (Migrator m) async {
         await m.createAll();
       },
-      onUpgrade: (Migrator m, int from, int to) async {
-        await customStatement('PRAGMA foreign_keys = OFF;');
-
-        await transaction(() async {
-          await m.runMigrationSteps(
-            from: from,
-            to: to,
-            steps: migrationSteps(
-              from1To2: (m, schema) async {
-                await m.addColumn(
-                  schema.exampleEntries,
-                  schema.exampleEntries.note,
-                );
-              },
-            ),
-          );
-        });
-
-        if (kDebugMode) {
-          final wrongForeignKeys = await customSelect(
-            'PRAGMA foreign_key_check;',
-          ).get();
-          assert(
-            wrongForeignKeys.isEmpty,
-            '${wrongForeignKeys.map((e) => e.data)}',
-          );
-        }
-
-        await customStatement('PRAGMA foreign_keys = ON;');
-      },
+      onUpgrade: stepByStep(
+        from1To2: (m, schema) async {
+          await m.addColumn(schema.exampleEntries, schema.exampleEntries.note);
+        },
+        from2To3: (m, schema) async {
+          await m.createTable(schema.messages);
+        },
+      ),
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
         if (validateSchemaOnOpen) {
