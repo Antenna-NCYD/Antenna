@@ -36,17 +36,17 @@ impl AntennaEngine {
 
     /// Listens on all available network interfaces.
     pub fn listen_default(&mut self) -> anyhow::Result<()> {
-        self.swarm.listen_on("/ip4/0.0.0.0/udp/0/quic-v1".parse()?)?;
+        self.swarm
+            .listen_on("/ip4/0.0.0.0/udp/0/quic-v1".parse()?)?;
         self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
-        self.swarm.listen_on("/ip4/0.0.0.0/udp/0/webrtc-direct".parse()?)?;
+        self.swarm
+            .listen_on("/ip4/0.0.0.0/udp/0/webrtc-direct".parse()?)?;
         Ok(())
-
     }
 
     /// Initiates the event loop for internal commands and swarm events.
     pub async fn run(mut self) {
-        let _ = self
-            .event_sink
+        self.event_sink
             .handle_event(AntennaDomainEvent::Text(format!(
                 "je suis: {}",
                 self.swarm.local_peer_id()
@@ -63,8 +63,7 @@ impl AntennaEngine {
         match swarm_event {
             SwarmEvent::Behaviour(b_event) => self.handle_behavior_event(b_event),
             SwarmEvent::ConnectionEstablished { peer_id, .. } => {
-                let _ = self
-                    .event_sink
+                self.event_sink
                     .handle_event(AntennaDomainEvent::Text(format!(
                         "ConnectionEstablished: {peer_id}"
                     )));
@@ -81,12 +80,11 @@ impl AntennaEngine {
             }
             SwarmEvent::ConnectionClosed { .. } => {}
             SwarmEvent::IncomingConnection {
-                connection_id,
-                local_addr,
+                connection_id: _,
+                local_addr: _,
                 send_back_addr,
             } => {
-                let _ = self
-                    .event_sink
+                self.event_sink
                     .handle_event(AntennaDomainEvent::Text(format!(
                         "IncomingConnection: {send_back_addr}"
                     )));

@@ -9,6 +9,7 @@ variables:
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
 
 .flutter_base:
   cache:
@@ -21,7 +22,7 @@ workflow:
     - flutter --version
     - flutter pub get
 
-.build_rules:
+.manual_build_rules:
   rules:
     - when: manual
       allow_failure: true
@@ -42,29 +43,75 @@ analyze:
   script:
     - flutter analyze
 
-unit_test:
+unit_test_flutter:
   extends: .flutter_base
   stage: test
   needs: []
   tags:
     - flutter
   script:
-    - flutter test --machine --coverage | dart run junitreport:tojunit -o report.xml
+    - flutter test --machine --coverage | dart run junitreport:tojunit -o flutter-report.xml
   artifacts:
     when: always
     paths:
       - coverage/
-      - report.xml
+      - flutter-report.xml
     expire_in: 1 week
     reports:
-      junit: report.xml
+      junit: flutter-report.xml
+
+.rust_base:
+  cache:
+    key:
+      files:
+        - Cargo.lock
+    paths:
+      - .cargo/registry/index/
+      - .cargo/registry/cache/
+      - .cargo/git/db/
+      - target/
+  before_script:
+    - cd rust
+    - rustc --version
+    - cargo --version
+
+rust_format:
+  extends: .rust_base
+  stage: quality
+  tags:
+    - rust
+  script:
+    - cargo fmt --check
+
+rust_analyze:
+  extends: .rust_base
+  stage: quality
+  tags:
+    - rust
+  script:
+    - cargo clippy -- -D warnings
+
+unit_test_rust:
+  extends: .rust_base
+  stage: test
+  needs: []
+  tags:
+    - rust
+  script:
+  - RUSTC_BOOTSTRAP=1 cargo test -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+  artifacts:
+    when: always
+    paths:
+      - rust/rust-report.xml
+    expire_in: 1 week
+    reports:
+      junit: rust/rust-report.xml
 
 build_android:
   extends:
     - .flutter_base
-    - .build_rules
   stage: build
-  needs: ["analyze", "unit_test"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - flutter
   script:
@@ -77,9 +124,8 @@ build_android:
 build_linux:
   extends:
     - .flutter_base
-    - .build_rules
   stage: build
-  needs: ["analyze", "unit_test"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - linux
   script:
@@ -92,9 +138,9 @@ build_linux:
 build_windows:
   extends:
     - .flutter_base
-    - .build_rules
+    - .manual_build_rules
   stage: build
-  needs: ["analyze", "unit_test"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - windows
   script:
@@ -108,9 +154,9 @@ build_windows:
 # build_macos:
 #   extends:
 #     - .flutter_base
-#     - .build_rules
+#     - .manual_build_rules
 #   stage: build
-#   needs: ["analyze", "unit_test"]
+#   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
 #   tags:
 #     - macos
 #   script:
@@ -123,9 +169,9 @@ build_windows:
 # build_ios:
 #   extends:
 #     - .flutter_base
-#     - .build_rules
+#     - .manual_build_rules
 #   stage: build
-#   needs: ["analyze", "unit_test"]
+#   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
 #   tags:
 #     - macos
 #   script:

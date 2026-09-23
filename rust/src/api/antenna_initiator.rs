@@ -19,6 +19,12 @@ pub struct AntennaInitiator {
     cmd_rx: Option<mpsc::UnboundedReceiver<AntennaInternalCommand>>,
 }
 
+impl Default for AntennaInitiator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl AntennaInitiator {
     pub fn new() -> Self {
         let local_key = identity::Keypair::generate_ed25519();
@@ -43,7 +49,7 @@ impl AntennaInitiator {
         })?;
 
         let swarm = AntennaInitiator::build_swarm(self.local_key.clone());
-        
+
         let sink_arc = Arc::new(sink);
         //let sink_clone = Arc::clone(&sink_arc);
 

@@ -20,8 +20,7 @@ impl AntennaEngine {
                 self.swarm.add_peer_address(peer_id, addr_with_p2p.clone());
                 self.swarm.add_peer_address(peer_id, multiaddr.clone());
 
-                let _ = self
-                    .event_sink
+                self.event_sink
                     .handle_event(AntennaDomainEvent::Text(format!(
                         "Dial vers peer: {}",
                         peer_id

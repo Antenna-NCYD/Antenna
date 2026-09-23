@@ -8,7 +8,7 @@ pub trait CallEventSink: Send + Sync + 'static {
 
 impl CallEventSink for StreamSink<AntennaDomainEvent> {
     fn handle_event(&self, event: AntennaDomainEvent) {
-        let _ = self.add(event).unwrap();
+        self.add(event).unwrap();
     }
 }
 
