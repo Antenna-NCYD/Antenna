@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'package:antenna/domain/models/chat_message.dart';
 
-
 class MessagesService {
   final List<ChatMessage> _messages = [];
 
