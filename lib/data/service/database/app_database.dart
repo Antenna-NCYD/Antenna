@@ -10,6 +10,7 @@ import '../../../domain/models/example_entry.dart';
 import 'app_database.steps.dart';
 import 'tables/example_table.dart';
 import 'tables/message_table.dart';
+import 'package:antenna/domain/models/chat_message.dart';
 
 part 'app_database.g.dart';
 

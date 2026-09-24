@@ -1,6 +1,10 @@
+import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
 import '../view_models/contacts_vm.dart';
+import 'package:antenna/data/repositories/messages_repository.dart';
+import 'package:antenna/ui/features/messaging/view/messages.dart';
+import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key, required this.contactsViewModel});
@@ -27,11 +31,11 @@ class _Home extends State<Home> {
     });
   }
 
-  void _openPopup(BuildContext context, String username) {
+  void _openPopup(BuildContext pageContext, String username) {
     showDialog(
-      context: context,
+      context: pageContext,
       barrierDismissible: true,
-      builder: (BuildContext context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: Center(child: Text(username)),
           content: const Text(
@@ -55,7 +59,10 @@ class _Home extends State<Home> {
                 ),
                 const SizedBox(width: 16),
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    _openMessages(pageContext, username);
+                  },
                   icon: const Icon(Icons.message_rounded),
                   tooltip: 'Message',
                 ),
@@ -71,6 +78,25 @@ class _Home extends State<Home> {
           ],
         );
       },
+    );
+  }
+
+  void _openMessages(BuildContext pageContext, String username) {
+    final messagesRepository = pageContext.read<MessagesRepository>();
+
+    Navigator.push(
+      pageContext,
+      MaterialPageRoute(
+        builder: (context) => MessagesScreen(
+          viewModel: MessagesViewModel(
+            messagesRepository: messagesRepository,
+            conversationId: 'current-user-$username',
+            currentUserId: 'current-user',
+            receiverId: username,
+            contactName: username,
+          ),
+        ),
+      ),
     );
   }
 
