@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'config/dependencies.dart';
 import 'config/environment.dart';
 import 'data/service/database/app_database.dart';
+import 'data/rust/api/antenna_initiator.dart';
+import 'data/rust/frb_generated.dart';
 import 'ui/core/ui/nav_bar.dart';
 
 Future<void> main() async {
@@ -12,9 +14,16 @@ Future<void> main() async {
   final database = AppDatabase.defaults(config);
   await database.executor.ensureOpen(database);
 
+  await RustLib.init();
+  final initiator = await AntennaInitiator.newInstance();
+
   runApp(
     MultiProvider(
-      providers: providers(config: config, database: database),
+      providers: providers(
+        config: config,
+        database: database,
+        initiator: initiator,
+      ),
       child: const MyApp(),
     ),
   );

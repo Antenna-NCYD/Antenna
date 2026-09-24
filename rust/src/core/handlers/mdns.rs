@@ -7,15 +7,13 @@ impl AntennaEngine {
         match event {
             Event::Discovered(list) => {
                 for (peer_id, multiaddr) in list {
-                    self.event_sink
-                        .handle_event(AntennaDomainEvent::Text(format!(
-                            "mDNS découvre: {multiaddr}"
-                        )));
-                    self.event_sink
-                        .handle_event(AntennaDomainEvent::PeerDiscovered {
-                            peer_id: peer_id.to_string(),
-                            address: multiaddr.to_string(),
-                        });
+                    self.event_sink.emit(AntennaDomainEvent::Text(format!(
+                        "mDNS découvre: {multiaddr}"
+                    )));
+                    self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
+                        peer_id: peer_id.to_string(),
+                        address: multiaddr.to_string(),
+                    });
                     self.swarm.add_peer_address(peer_id, multiaddr.clone());
                 }
             }

@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'antenna_domain_command.dart';
 import 'antenna_domain_event.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -11,11 +12,14 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>
 abstract class AntennaInitiator implements RustOpaqueInterface {
-  Future<void> dial({required String addr, required String peerId});
+  static Future<AntennaInitiator> default_() =>
+      RustLib.instance.api.crateApiAntennaInitiatorAntennaInitiatorDefault();
 
   Stream<AntennaDomainEvent> initialize();
 
   // HINT: Make it `#[frb(sync)]` to let it become the default constructor of Dart class.
   static Future<AntennaInitiator> newInstance() =>
       RustLib.instance.api.crateApiAntennaInitiatorAntennaInitiatorNew();
+
+  void sendCommand({required AntennaDomainCommand command});
 }

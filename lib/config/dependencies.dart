@@ -2,12 +2,17 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import '../data/repositories/example_repository.dart';
+import '../data/repositories/meeting_repository.dart';
+import '../data/repositories/peer_identity_repository.dart';
 import '../data/service/database/app_database.dart';
+import '../data/service/network_service.dart';
+import '../data/rust/api/antenna_initiator.dart';
 import 'environment.dart';
 
 List<SingleChildWidget> providers({
   required AppConfig config,
   required AppDatabase database,
+  required AntennaInitiator initiator,
 }) => [
   Provider.value(value: config),
   Provider(
@@ -15,4 +20,11 @@ List<SingleChildWidget> providers({
     dispose: (context, database) => database.close(),
   ),
   Provider(create: (context) => ExampleRepository(context.read())),
+  Provider(create: (context) => NetworkService(initiator), lazy: false),
+  Provider(
+    create: (context) => PeerIdentityRepository(context.read()),
+    dispose: (context, repository) => repository.dispose(),
+    lazy: false,
+  ),
+  Provider(create: (context) => MeetingRepository(context.read())),
 ];
