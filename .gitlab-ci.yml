@@ -150,33 +150,32 @@ build_windows:
       - build/windows/x64/runner/Release
     expire_in: 1 week
 
-# Pas de runner macOS pour l'instant.
-# build_macos:
-#   extends:
-#     - .flutter_base
-#     - .manual_build_rules
-#   stage: build
-#   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
-#   tags:
-#     - macos
-#   script:
-#     - flutter build macos --release
-#   artifacts:
-#     paths:
-#       - build/macos/Build/Products/Release
-#     expire_in: 1 week
+build_macos:
+ extends:
+   - .flutter_base
+ stage: build
+ needs: ["unit_test_flutter", "unit_test_rust"]
+ tags:
+   - macos
+ script:
+   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+   - flutter build macos --release
+ artifacts:
+   paths:
+     - build/macos/Build/Products/Release/*.app/
+   expire_in: 2 day
 
-# build_ios:
-#   extends:
-#     - .flutter_base
-#     - .manual_build_rules
-#   stage: build
-#   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
-#   tags:
-#     - macos
-#   script:
-#     - flutter build ios --release --no-codesign
-#   artifacts:
-#     paths:
-#       - build/ios/iphoneos
-#     expire_in: 1 week
+build_ios:
+ extends:
+   - .flutter_base
+ stage: build
+ needs: ["unit_test_flutter", "unit_test_rust"]
+ tags:
+   - ios
+ script:
+   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+   - flutter build ios --release --no-codesign
+ artifacts:
+   paths:
+     - build/ios/iphoneos
+   expire_in: 2 day
