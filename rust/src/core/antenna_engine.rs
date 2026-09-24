@@ -16,6 +16,7 @@ use tokio::sync::mpsc;
 pub struct AntennaEngine {
     // TODO à voir si on utilise toujours pub(crate)
     pub(crate) swarm: Swarm<AntennaBehaviour>,
+    internal_cmd_tx: mpsc::UnboundedSender<AntennaInternalCommand>,
     internal_cmd_rx: mpsc::UnboundedReceiver<AntennaInternalCommand>,
     domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
@@ -25,12 +26,14 @@ pub struct AntennaEngine {
 impl AntennaEngine {
     pub fn new(
         swarm: Swarm<AntennaBehaviour>,
+        internal_cmd_tx: mpsc::UnboundedSender<AntennaInternalCommand>,
         internal_cmd_rx: mpsc::UnboundedReceiver<AntennaInternalCommand>,
         domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
         event_sink: Arc<dyn CallEventSink>,
     ) -> Self {
         Self {
             swarm,
+            internal_cmd_tx,
             internal_cmd_rx,
             domain_cmd_rx,
             pending_outbound_requests: HashMap::new(),
