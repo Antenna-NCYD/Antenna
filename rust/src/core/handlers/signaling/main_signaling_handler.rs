@@ -20,7 +20,7 @@ impl AntennaEngine {
                     request,
                     channel,
                 } => self.handle_request(request_id, request, channel),
-                
+
                 request_response::Message::Response {
                     request_id,
                     response,
@@ -31,24 +31,33 @@ impl AntennaEngine {
             request_response::Event::ResponseSent { .. } => {}
         }
     }
-    
+
     fn handle_request(&mut self, request_id: InboundRequestId, request: AntennaSignalingRequest, channel: ResponseChannel<AntennaSignalingResponse>) {
         match request {
-            AntennaSignalingRequest::CallInvite { peer_id } => 
+            // Voicecall
+            AntennaSignalingRequest::CallInvite { peer_id } =>
                 self.handle_voicecall_callinvite(channel, peer_id),
-            
+
+            // Discovery
+            AntennaSignalingRequest::AskPeerInfo => {
+                self.handle_discovery_sendpeerinfo(channel);
+            },
             _ => {}
         }
     }
 
-    
-
     fn handle_response(&mut self, response_id: OutboundRequestId, response: AntennaSignalingResponse) {
         match response {
+            // Voicecall
             AntennaSignalingResponse::CallRingTrying { peer_id } => {
                 self.event_sink.emit(AntennaDomainEvent::Text(format!(
                     "CallRingTrying de: {peer_id}"
                 )));
+            }
+
+            // Discovery
+            AntennaSignalingResponse::PeerInfo { name } => {
+                // TODO : Emit something to UI
             }
         }
     }

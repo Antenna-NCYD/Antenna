@@ -1,6 +1,4 @@
 use libp2p::Multiaddr;
-use libp2p::multiaddr::Protocol;
-use libp2p::swarm::dial_opts;
 use libp2p_identity::PeerId;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
