@@ -1,7 +1,6 @@
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent};
-use crate::data::antenna_internal_command::AntennaInternalCommand;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::call_event_sink::CallEventSink;
 use futures::StreamExt;
@@ -15,10 +14,7 @@ use tokio::sync::mpsc;
 
 #[flutter_rust_bridge::frb(ignore)]
 pub struct AntennaEngine {
-    // TODO à voir si on utilise toujours pub(crate)
     pub(crate) swarm: Swarm<AntennaBehaviour>,
-    pub(crate)internal_cmd_tx: mpsc::UnboundedSender<AntennaInternalCommand>,
-    internal_cmd_rx: mpsc::UnboundedReceiver<AntennaInternalCommand>,
     domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
     pub(crate) pending_outbound_requests: HashMap<PeerId, Vec<AntennaSignalingRequest>>,
@@ -27,15 +23,11 @@ pub struct AntennaEngine {
 impl AntennaEngine {
     pub fn new(
         swarm: Swarm<AntennaBehaviour>,
-        internal_cmd_tx: mpsc::UnboundedSender<AntennaInternalCommand>,
-        internal_cmd_rx: mpsc::UnboundedReceiver<AntennaInternalCommand>,
         domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
         event_sink: Arc<dyn CallEventSink>,
     ) -> Self {
         Self {
             swarm,
-            internal_cmd_tx,
-            internal_cmd_rx,
             domain_cmd_rx,
             pending_outbound_requests: HashMap::new(),
             event_sink,
@@ -60,8 +52,7 @@ impl AntennaEngine {
         )));
         loop {
             tokio::select! {
-                Some(cmd) = self.internal_cmd_rx.recv() => self.handle_command_event(cmd),
-                Some(cmd) = self.domain_cmd_rx.recv() => self.handle_domain_command(cmd),
+                Some(cmd) = self.domain_cmd_rx.recv() => self.handle_command_event(cmd),
                 swarm_event = self.swarm.select_next_some() => self.handle_swarm_event(swarm_event),
             }
         }
