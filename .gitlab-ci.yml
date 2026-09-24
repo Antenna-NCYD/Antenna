@@ -157,6 +157,17 @@ build_macos:
  needs: ["unit_test_flutter", "unit_test_rust"]
  tags:
    - macos
+ variables:
+   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/macos/target"
+ cache:
+   key: "${CI_COMMIT_REF_SLUG}-macos"
+   paths:
+     - .pub-cache/
+     - .cargo/
+     - ios/target/
+     - ios/Pods/
  script:
    - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
    - flutter build macos --release
@@ -172,6 +183,17 @@ build_ios:
  needs: ["unit_test_flutter", "unit_test_rust"]
  tags:
    - ios
+ variables:
+   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/ios/target"
+ cache:
+   key: "${CI_COMMIT_REF_SLUG}-ios"
+   paths:
+     - .pub-cache/
+     - .cargo/
+     - ios/target/
+     - ios/Pods/
  script:
    - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
    - flutter build ios --release --no-codesign
