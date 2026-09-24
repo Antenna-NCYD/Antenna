@@ -5,18 +5,19 @@ use crate::data::antenna_internal_command::AntennaInternalCommand;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::call_event_sink::CallEventSink;
 use futures::StreamExt;
-use libp2p::swarm::SwarmEvent;
-use libp2p::Swarm;
+use libp2p::swarm::{dial_opts, SwarmEvent};
+use libp2p::{Multiaddr, Swarm};
 use libp2p_identity::PeerId;
 use std::collections::HashMap;
 use std::sync::Arc;
+use libp2p::multiaddr::Protocol;
 use tokio::sync::mpsc;
 
 #[flutter_rust_bridge::frb(ignore)]
 pub struct AntennaEngine {
     // TODO à voir si on utilise toujours pub(crate)
     pub(crate) swarm: Swarm<AntennaBehaviour>,
-    internal_cmd_tx: mpsc::UnboundedSender<AntennaInternalCommand>,
+    pub(crate)internal_cmd_tx: mpsc::UnboundedSender<AntennaInternalCommand>,
     internal_cmd_rx: mpsc::UnboundedReceiver<AntennaInternalCommand>,
     domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
@@ -115,6 +116,37 @@ impl AntennaEngine {
             AntennaBehaviourEvent::Identify(e) => self.handle_identify(e),
             AntennaBehaviourEvent::Signaling(e) => self.handle_signaling(e),
             _ => {}
+        }
+    }
+
+    pub(crate) fn send_swarm_request(&mut self, req: AntennaSignalingRequest, target_peer_id: &PeerId, target_multiaddr: Multiaddr) {
+        let addr_with_p2p = if target_multiaddr.iter().any(|p| matches!(p, Protocol::P2p(_))) {
+            target_multiaddr.clone()
+        } else {
+            target_multiaddr.clone().with(Protocol::P2p(*target_peer_id))
+        };
+
+        self.swarm.add_peer_address(*target_peer_id, addr_with_p2p.clone());
+        self.swarm.add_peer_address(*target_peer_id, target_multiaddr.clone());
+
+        if self.swarm.is_connected(&target_peer_id) {
+            let _ = self
+                .swarm
+                .behaviour_mut()
+                .signaling
+                .send_request(&target_peer_id, req);
+        } else {
+            self.pending_outbound_requests
+                .entry(*target_peer_id)
+                .or_default()
+                .push(req);
+
+            let mut addresses = Vec::<Multiaddr>::new();
+            addresses.push(target_multiaddr);
+            let dial_opts = dial_opts::DialOpts::peer_id(*target_peer_id)
+                .addresses(addresses)
+                .build();
+            let _ = self.swarm.dial(dial_opts);
         }
     }
 }
