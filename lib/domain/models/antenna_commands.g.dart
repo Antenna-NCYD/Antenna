@@ -1,0 +1,5 @@
+import '../../data/rust/api/antenna_domain_command.dart';
+
+typedef EndCallCommand = AntennaDomainCommand_EndCall;
+typedef PublishIdentityCommand = AntennaDomainCommand_PublishIdentity;
+typedef StartCallCommand = AntennaDomainCommand_StartCall;

@@ -20,10 +20,9 @@ impl AntennaEngine {
                     channel,
                 } => {
                     if let AntennaSignalingRequest::CallInvite { peer_id } = request {
-                        self.event_sink
-                            .handle_event(AntennaDomainEvent::Text(format!(
-                                "CallInvite de: {peer_id}"
-                            )));
+                        self.event_sink.emit(AntennaDomainEvent::Text(format!(
+                            "CallInvite de: {peer_id}"
+                        )));
 
                         let res = AntennaSignalingResponse::CallRingTrying { peer_id };
 
@@ -32,7 +31,7 @@ impl AntennaEngine {
                             .behaviour_mut()
                             .signaling
                             .send_response(channel, res);
-                        self.event_sink.handle_event(AntennaDomainEvent::Text(
+                        self.event_sink.emit(AntennaDomainEvent::Text(
                             "CallInvite: -- Envoyé une réponse".to_string(),
                         ));
                     }
@@ -42,10 +41,9 @@ impl AntennaEngine {
                     response,
                 } => match response {
                     AntennaSignalingResponse::CallRingTrying { peer_id } => {
-                        self.event_sink
-                            .handle_event(AntennaDomainEvent::Text(format!(
-                                "CallRingTrying de: {peer_id}"
-                            )));
+                        self.event_sink.emit(AntennaDomainEvent::Text(format!(
+                            "CallRingTrying de: {peer_id}"
+                        )));
                     }
                 },
             },

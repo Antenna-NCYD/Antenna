@@ -1,10 +1,11 @@
+use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::AntennaBehaviour;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::core::tokio_runtime;
 use crate::data::antenna_internal_command::AntennaInternalCommand;
 use crate::frb_generated::StreamSink;
-use libp2p::{identity, noise, tcp, yamux, Multiaddr, Swarm, SwarmBuilder};
+use libp2p::{identity, noise, tcp, yamux, Swarm, SwarmBuilder};
 use libp2p_identity::PeerId;
 use libp2p_webrtc::tokio::Certificate;
 use std::sync::Arc;
@@ -15,8 +16,11 @@ use tokio::sync::mpsc;
 pub struct AntennaInitiator {
     local_key: identity::Keypair,
     local_peer_id: PeerId,
+    #[allow(dead_code)]
     cmd_tx: mpsc::UnboundedSender<AntennaInternalCommand>,
-    cmd_rx: Option<mpsc::UnboundedReceiver<AntennaInternalCommand>>,
+    internal_cmd_rx: Option<mpsc::UnboundedReceiver<AntennaInternalCommand>>,
+    domain_cmd_tx: mpsc::UnboundedSender<AntennaDomainCommand>,
+    domain_cmd_rx: Option<mpsc::UnboundedReceiver<AntennaDomainCommand>>,
 }
 
 impl Default for AntennaInitiator {
@@ -30,22 +34,29 @@ impl AntennaInitiator {
         let local_key = identity::Keypair::generate_ed25519();
         let local_peer_id = PeerId::from(local_key.public());
         let (cmd_tx, cmd_rx_raw) = mpsc::unbounded_channel();
-        let cmd_rx = Some(cmd_rx_raw);
+        let internal_cmd_rx = Some(cmd_rx_raw);
+        let (domain_cmd_tx, domain_cmd_rx_raw) = mpsc::unbounded_channel();
 
         Self {
             local_key,
             local_peer_id,
             cmd_tx,
-            cmd_rx,
+            internal_cmd_rx,
+            domain_cmd_tx,
+            domain_cmd_rx: Some(domain_cmd_rx_raw),
         }
     }
 
     pub async fn initialize(&mut self, sink: StreamSink<AntennaDomainEvent>) -> anyhow::Result<()> {
         let rt = tokio_runtime::get_runtime();
 
-        // Option<> used to safely pass ownership of the cmd_rx channel to the AntennaEngine
-        let cmd_rx = self.cmd_rx.take().ok_or_else(|| {
-            anyhow::anyhow!("Initialize can only be called once, cmd_rx is already taken")
+        // Option<> used to safely pass ownership of the internal_cmd_rx channel to the AntennaEngine
+        let internal_cmd_rx = self.internal_cmd_rx.take().ok_or_else(|| {
+            anyhow::anyhow!("Initialize can only be called once, internal_cmd_rx is already taken")
+        })?;
+
+        let domain_cmd_rx = self.domain_cmd_rx.take().ok_or_else(|| {
+            anyhow::anyhow!("Initialize can only be called once, domain_cmd_rx is already taken")
         })?;
 
         let swarm = AntennaInitiator::build_swarm(self.local_key.clone());
@@ -53,7 +64,7 @@ impl AntennaInitiator {
         let sink_arc = Arc::new(sink);
         //let sink_clone = Arc::clone(&sink_arc);
 
-        let mut engine = AntennaEngine::new(swarm, cmd_rx, sink_arc);
+        let mut engine = AntennaEngine::new(swarm, internal_cmd_rx, domain_cmd_rx, sink_arc);
         engine.listen_default()?;
 
         // We use a physical thread, so it never gets dropped or pooled by foreign runtimes
@@ -67,17 +78,11 @@ impl AntennaInitiator {
         Ok(())
     }
 
-    pub async fn dial(&self, addr: String, peer_id: String) -> anyhow::Result<()> {
-        let _multiaddr = addr.parse::<Multiaddr>()?;
-        let _peer_id = peer_id.parse::<PeerId>()?;
-        self.cmd_tx
-            .send(AntennaInternalCommand::CallOffer {
-                peer_id: _peer_id,
-                multiaddr: _multiaddr,
-            })
-            .map_err(|_| anyhow::anyhow!("Failed to send command"))?;
-
-        Ok(())
+    #[flutter_rust_bridge::frb(sync)]
+    pub fn send_command(&self, command: AntennaDomainCommand) -> anyhow::Result<()> {
+        self.domain_cmd_tx
+            .send(command)
+            .map_err(|_| anyhow::anyhow!("Failed to send command"))
     }
 
     fn build_swarm(keypair: libp2p_identity::Keypair) -> Swarm<AntennaBehaviour> {
