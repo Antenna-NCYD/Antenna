@@ -9,6 +9,7 @@ variables:
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
 
 .flutter_base:
   cache:
@@ -21,7 +22,7 @@ workflow:
     - flutter --version
     - flutter pub get
 
-.build_rules:
+.manual_build_rules:
   rules:
     - when: manual
       allow_failure: true
@@ -42,29 +43,75 @@ analyze:
   script:
     - flutter analyze
 
-unit_test:
+unit_test_flutter:
   extends: .flutter_base
   stage: test
   needs: []
   tags:
     - flutter
   script:
-    - flutter test --machine --coverage | dart run junitreport:tojunit -o report.xml
+    - flutter test --machine --coverage | dart run junitreport:tojunit -o flutter-report.xml
   artifacts:
     when: always
     paths:
       - coverage/
-      - report.xml
+      - flutter-report.xml
     expire_in: 1 week
     reports:
-      junit: report.xml
+      junit: flutter-report.xml
+
+.rust_base:
+  cache:
+    key:
+      files:
+        - Cargo.lock
+    paths:
+      - .cargo/registry/index/
+      - .cargo/registry/cache/
+      - .cargo/git/db/
+      - target/
+  before_script:
+    - cd rust
+    - rustc --version
+    - cargo --version
+
+rust_format:
+  extends: .rust_base
+  stage: quality
+  tags:
+    - rust
+  script:
+    - cargo fmt --check
+
+rust_analyze:
+  extends: .rust_base
+  stage: quality
+  tags:
+    - rust
+  script:
+    - cargo clippy -- -D warnings
+
+unit_test_rust:
+  extends: .rust_base
+  stage: test
+  needs: []
+  tags:
+    - rust
+  script:
+  - RUSTC_BOOTSTRAP=1 cargo test -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+  artifacts:
+    when: always
+    paths:
+      - rust/rust-report.xml
+    expire_in: 1 week
+    reports:
+      junit: rust/rust-report.xml
 
 build_android:
   extends:
     - .flutter_base
-    - .build_rules
   stage: build
-  needs: ["analyze", "unit_test"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - flutter
   script:
@@ -77,9 +124,8 @@ build_android:
 build_linux:
   extends:
     - .flutter_base
-    - .build_rules
   stage: build
-  needs: ["analyze", "unit_test"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - linux
   script:
@@ -92,9 +138,9 @@ build_linux:
 build_windows:
   extends:
     - .flutter_base
-    - .build_rules
+    - .manual_build_rules
   stage: build
-  needs: ["analyze", "unit_test"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - windows
   script:
@@ -104,33 +150,54 @@ build_windows:
       - build/windows/x64/runner/Release
     expire_in: 1 week
 
-# Pas de runner macOS pour l'instant.
-# build_macos:
-#   extends:
-#     - .flutter_base
-#     - .build_rules
-#   stage: build
-#   needs: ["analyze", "unit_test"]
-#   tags:
-#     - macos
-#   script:
-#     - flutter build macos --release
-#   artifacts:
-#     paths:
-#       - build/macos/Build/Products/Release
-#     expire_in: 1 week
+build_macos:
+ extends:
+   - .flutter_base
+ stage: build
+ needs: ["unit_test_flutter", "unit_test_rust"]
+ tags:
+   - macos
+ variables:
+   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/macos/target"
+ cache:
+   key: "${CI_COMMIT_REF_SLUG}-macos"
+   paths:
+     - .pub-cache/
+     - .cargo/
+     - ios/target/
+     - ios/Pods/
+ script:
+   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+   - flutter build macos --release
+ artifacts:
+   paths:
+     - build/macos/Build/Products/Release/*.app/
+   expire_in: 2 day
 
-# build_ios:
-#   extends:
-#     - .flutter_base
-#     - .build_rules
-#   stage: build
-#   needs: ["analyze", "unit_test"]
-#   tags:
-#     - macos
-#   script:
-#     - flutter build ios --release --no-codesign
-#   artifacts:
-#     paths:
-#       - build/ios/iphoneos
-#     expire_in: 1 week
+build_ios:
+ extends:
+   - .flutter_base
+ stage: build
+ needs: ["unit_test_flutter", "unit_test_rust"]
+ tags:
+   - ios
+ variables:
+   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/ios/target"
+ cache:
+   key: "${CI_COMMIT_REF_SLUG}-ios"
+   paths:
+     - .pub-cache/
+     - .cargo/
+     - ios/target/
+     - ios/Pods/
+ script:
+   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+   - flutter build ios --release --no-codesign
+ artifacts:
+   paths:
+     - build/ios/iphoneos
+   expire_in: 2 day

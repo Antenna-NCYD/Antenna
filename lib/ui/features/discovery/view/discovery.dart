@@ -50,6 +50,8 @@ class _Discovery extends State<Discovery> {
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
 
+                    widget.discoveryViewModel.startCall(peerId: username);
+
                     Navigator.push(
                       pageContext,
                       MaterialPageRoute(

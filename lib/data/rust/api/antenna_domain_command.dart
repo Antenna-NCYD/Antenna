@@ -6,18 +6,18 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
-part 'antenna_domain_event.freezed.dart';
+part 'antenna_domain_command.freezed.dart';
 
 @freezed
-sealed class AntennaDomainEvent with _$AntennaDomainEvent {
-  const AntennaDomainEvent._();
+sealed class AntennaDomainCommand with _$AntennaDomainCommand {
+  const AntennaDomainCommand._();
 
-  const factory AntennaDomainEvent.text(String field0) =
-      AntennaDomainEvent_Text;
-  const factory AntennaDomainEvent.peerDiscovered({
+  const factory AntennaDomainCommand.startCall({
     required String peerId,
     required String address,
-  }) = AntennaDomainEvent_PeerDiscovered;
-  const factory AntennaDomainEvent.peerExpired({required String peerId}) =
-      AntennaDomainEvent_PeerExpired;
+  }) = AntennaDomainCommand_StartCall;
+  const factory AntennaDomainCommand.endCall({required String peerId}) =
+      AntennaDomainCommand_EndCall;
+  const factory AntennaDomainCommand.publishIdentity() =
+      AntennaDomainCommand_PublishIdentity;
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../data/repositories/contacts_repository.dart';
 import '../../../data/repositories/discovery_repository.dart';
+import '../../../data/repositories/meeting_repository.dart';
 import '../../../data/service/contacts_service.dart';
 import '../../../data/service/discovery_service.dart';
 import '../../features/discovery/view/discovery.dart';
@@ -16,20 +18,27 @@ class NavBar extends StatefulWidget {
 }
 
 class _NavBar extends State<NavBar> {
-  final List<Widget> pages = [
-    Home(
-      contactsViewModel: ContactsViewModel(
-        ContactsRepository(ContactsService()),
-      ),
-    ),
-    Discovery(
-      discoveryViewModel: DiscoveryViewModel(
-        DiscoveryRepository(DiscoveryService()),
-      ),
-    ),
-  ];
+  late final List<Widget> pages;
 
   int currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    pages = [
+      Home(
+        contactsViewModel: ContactsViewModel(
+          ContactsRepository(ContactsService()),
+        ),
+      ),
+      Discovery(
+        discoveryViewModel: DiscoveryViewModel(
+          DiscoveryRepository(DiscoveryService()),
+          context.read<MeetingRepository>(),
+        ),
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
