@@ -11,12 +11,15 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use libp2p::multiaddr::Protocol;
 use tokio::sync::mpsc;
+use crate::data::discovered_peer::DiscoveredPeer;
 
 #[flutter_rust_bridge::frb(ignore)]
 pub struct AntennaEngine {
     pub(crate) swarm: Swarm<AntennaBehaviour>,
     domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
+
+    pub(crate) discovered_peers: HashMap<PeerId, DiscoveredPeer>,
     pub(crate) pending_outbound_requests: HashMap<PeerId, Vec<AntennaSignalingRequest>>,
 }
 
@@ -31,6 +34,7 @@ impl AntennaEngine {
             domain_cmd_rx,
             pending_outbound_requests: HashMap::new(),
             event_sink,
+            discovered_peers: HashMap::new(),
         }
     }
 

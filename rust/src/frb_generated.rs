@@ -373,11 +373,19 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
             }
             2 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_name = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::PeerInfoAcquired {
+                    peer_id: var_peerId,
+                    name: var_name,
+                };
+            }
+            3 => {
+                let mut var_peerId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired {
                     peer_id: var_peerId,
                 };
             }
-            3 => {
+            4 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_agentVersion = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
@@ -555,14 +563,23 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
                 address.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerInfoAcquired {
+                peer_id,
+                name,
+            } => [
+                2.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                name.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
-                [2.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
+                [3.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
                 peer_id,
                 agent_version,
             } => [
-                3.into_dart(),
+                4.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 agent_version.into_into_dart().into_dart(),
             ]
@@ -671,15 +688,23 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(address, serializer);
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerInfoAcquired {
+                peer_id,
+                name,
+            } => {
                 <i32>::sse_encode(2, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(name, serializer);
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
+                <i32>::sse_encode(3, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
                 peer_id,
                 agent_version,
             } => {
-                <i32>::sse_encode(3, serializer);
+                <i32>::sse_encode(4, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(agent_version, serializer);
             }

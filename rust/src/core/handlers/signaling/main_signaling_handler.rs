@@ -56,9 +56,8 @@ impl AntennaEngine {
             }
 
             // Discovery
-            AntennaSignalingResponse::PeerInfo { name } => {
-                // TODO : Emit something to UI
-            }
+            AntennaSignalingResponse::PeerInfo { peer_id, name } =>
+                self.handle_discovery_receive_peer_info(peer_id, name)
         }
     }
 }

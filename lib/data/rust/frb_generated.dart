@@ -369,10 +369,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           address: dco_decode_String(raw[2]),
         );
       case 2:
+        return AntennaDomainEvent_PeerInfoAcquired(
+          peerId: dco_decode_String(raw[1]),
+          name: dco_decode_String(raw[2]),
+        );
+      case 3:
         return AntennaDomainEvent_PeerExpired(
           peerId: dco_decode_String(raw[1]),
         );
-      case 3:
+      case 4:
         return AntennaDomainEvent_PeerIdentified(
           peerId: dco_decode_String(raw[1]),
           agentVersion: dco_decode_String(raw[2]),
@@ -528,8 +533,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 2:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_PeerExpired(peerId: var_peerId);
+        var var_name = sse_decode_String(deserializer);
+        return AntennaDomainEvent_PeerInfoAcquired(
+          peerId: var_peerId,
+          name: var_name,
+        );
       case 3:
+        var var_peerId = sse_decode_String(deserializer);
+        return AntennaDomainEvent_PeerExpired(peerId: var_peerId);
+      case 4:
         var var_peerId = sse_decode_String(deserializer);
         var var_agentVersion = sse_decode_String(deserializer);
         return AntennaDomainEvent_PeerIdentified(
@@ -708,14 +720,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(1, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(address, serializer);
-      case AntennaDomainEvent_PeerExpired(peerId: final peerId):
+      case AntennaDomainEvent_PeerInfoAcquired(
+        peerId: final peerId,
+        name: final name,
+      ):
         sse_encode_i_32(2, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(name, serializer);
+      case AntennaDomainEvent_PeerExpired(peerId: final peerId):
+        sse_encode_i_32(3, serializer);
         sse_encode_String(peerId, serializer);
       case AntennaDomainEvent_PeerIdentified(
         peerId: final peerId,
         agentVersion: final agentVersion,
       ):
-        sse_encode_i_32(3, serializer);
+        sse_encode_i_32(4, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(agentVersion, serializer);
     }

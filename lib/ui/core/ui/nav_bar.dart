@@ -33,7 +33,7 @@ class _NavBar extends State<NavBar> {
       ),
       Discovery(
         discoveryViewModel: DiscoveryViewModel(
-          DiscoveryRepository(DiscoveryService()),
+          context.read<DiscoveryRepository>(),
           context.read<MeetingRepository>(),
         ),
       ),

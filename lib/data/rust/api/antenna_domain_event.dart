@@ -18,6 +18,10 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
     required String peerId,
     required String address,
   }) = AntennaDomainEvent_PeerDiscovered;
+  const factory AntennaDomainEvent.peerInfoAcquired({
+    required String peerId,
+    required String name,
+  }) = AntennaDomainEvent_PeerInfoAcquired;
   const factory AntennaDomainEvent.peerExpired({required String peerId}) =
       AntennaDomainEvent_PeerExpired;
   const factory AntennaDomainEvent.peerIdentified({

@@ -8,7 +8,7 @@ class DiscoveryViewModel {
   DiscoveryViewModel(this._discoveryRepository, this._meetingRepository);
 
   Future<List<String>> getUsers() async {
-    final result = await _discoveryRepository.getUsers();
+    final result = ['Daniel', 'Nico', 'Youssef', 'Cédric'];
     return result;
   }
 
