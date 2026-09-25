@@ -18,6 +18,7 @@ class DiscoveryRepository extends ChangeNotifier {
     _networkService.on<PeerDiscoveredEvent>(this, _handleDiscoveredPeer);
     _networkService.on<PeerInfoAcquiredEvent>(this, _handlePeerInfoAcquired);
     _networkService.on<AllDiscoveredPeersEvent>(this, _handleTruthSource);
+    _networkService.on<PeerExpiredEvent>(this, _handleExpiredPeer);
   }
 
   /// Newly discovered peer. We only have its peerId for now
@@ -47,6 +48,15 @@ class DiscoveryRepository extends ChangeNotifier {
     event.peers.forEach((peerId, dp) {
       _discoveredPeers[peerId] = DiscoveredPeer.from(dp);
     });
+    notifyListeners();
+  }
+
+  void _handleExpiredPeer(PeerExpiredEvent event) {
+    if (!_discoveredPeers.containsKey(event.peerId)) {
+      logger.w("Got expired peer for " + event.peerId + " but there's no match for it.");
+      return;
+    }
+    _discoveredPeers.remove(event.peerId);
     notifyListeners();
   }
 
