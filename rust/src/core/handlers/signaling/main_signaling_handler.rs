@@ -34,7 +34,7 @@ impl AntennaEngine {
 
     fn handle_request(&mut self, request_id: InboundRequestId, request: AntennaSignalingRequest, channel: ResponseChannel<AntennaSignalingResponse>) {
         match request {
-            // Voicecall
+            // Meeting
             AntennaSignalingRequest::CallInvite { peer_id } =>
                 self.handle_voicecall_callinvite(channel, peer_id),
 
@@ -48,7 +48,7 @@ impl AntennaEngine {
 
     fn handle_response(&mut self, response_id: OutboundRequestId, response: AntennaSignalingResponse) {
         match response {
-            // Voicecall
+            // Meeting
             AntennaSignalingResponse::CallRingTrying { peer_id } => {
                 self.event_sink.emit(AntennaDomainEvent::Text(format!(
                     "CallRingTrying de: {peer_id}"
