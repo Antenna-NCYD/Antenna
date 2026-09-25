@@ -1,4 +1,3 @@
-
 import '../rust/api/model/discovered_peer.dart';
 
 class DiscoveredPeer {

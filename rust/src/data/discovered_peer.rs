@@ -1,6 +1,6 @@
-use std::collections::HashSet;
 use libp2p::Multiaddr;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 
 #[flutter_rust_bridge::frb(ignore)]
 #[derive(Clone, Serialize, Deserialize)]

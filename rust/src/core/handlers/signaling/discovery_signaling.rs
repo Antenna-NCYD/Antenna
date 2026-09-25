@@ -1,21 +1,29 @@
-use libp2p::Multiaddr;
-use libp2p::multiaddr::Protocol;
-use libp2p::request_response::{ResponseChannel};
-use libp2p_identity::PeerId;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_response::AntennaSignalingResponse;
+use libp2p::multiaddr::Protocol;
+use libp2p::request_response::ResponseChannel;
+use libp2p::Multiaddr;
+use libp2p_identity::PeerId;
 
 impl AntennaEngine {
-    pub(super) fn handle_discovery_sendpeerinfo(&mut self,  peer_id: String, multiaddrs: &Vec<String>, channel: ResponseChannel<AntennaSignalingResponse>) {
+    pub(super) fn handle_discovery_sendpeerinfo(
+        &mut self,
+        peer_id: String,
+        multiaddrs: &Vec<String>,
+        channel: ResponseChannel<AntennaSignalingResponse>,
+    ) {
         // TODO : Get peer profile info and send it. For now, temp value.
         // TODO : One day, should be able to tell if they already acquainted themselves before (are friends, friend of a friend, etc)
-        let res = AntennaSignalingResponse::PeerInfo { 
-            peer_id: self.swarm.local_peer_id().to_string(), 
-            name: "Maurice".to_string() 
+        let res = AntennaSignalingResponse::PeerInfo {
+            peer_id: self.swarm.local_peer_id().to_string(),
+            name: "Maurice".to_string(),
         };
-        let _ = self.swarm.behaviour_mut().signaling.send_response(channel, res);
-
+        let _ = self
+            .swarm
+            .behaviour_mut()
+            .signaling
+            .send_response(channel, res);
 
         let peer_id = peer_id.parse::<PeerId>().unwrap(); // shouldn't fail
 
@@ -25,9 +33,10 @@ impl AntennaEngine {
         }
 
         for multiaddr in multiaddrs {
-            let Ok(addr) = multiaddr.parse::<Multiaddr>()
-            else {
-                self.event_sink.emit(AntennaDomainEvent::Text(format!("Invalid multiaddr: {multiaddr}")));
+            let Ok(addr) = multiaddr.parse::<Multiaddr>() else {
+                self.event_sink.emit(AntennaDomainEvent::Text(format!(
+                    "Invalid multiaddr: {multiaddr}"
+                )));
                 continue;
             };
 
@@ -43,9 +52,10 @@ impl AntennaEngine {
     }
 
     pub(super) fn handle_discovery_receive_peer_info(&mut self, peer_id: String, name: String) {
-        let Ok(id) = peer_id.parse::<PeerId>()
-        else {
-            self.event_sink.emit(AntennaDomainEvent::Text(format!("Invalid peer ID: {peer_id}")));
+        let Ok(id) = peer_id.parse::<PeerId>() else {
+            self.event_sink.emit(AntennaDomainEvent::Text(format!(
+                "Invalid peer ID: {peer_id}"
+            )));
             return;
         };
 

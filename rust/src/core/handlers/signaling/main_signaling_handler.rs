@@ -32,21 +32,38 @@ impl AntennaEngine {
         }
     }
 
-    fn handle_request(&mut self, request_id: InboundRequestId, request: AntennaSignalingRequest, channel: ResponseChannel<AntennaSignalingResponse>) {
+    fn handle_request(
+        &mut self,
+        _request_id: InboundRequestId,
+        request: AntennaSignalingRequest,
+        channel: ResponseChannel<AntennaSignalingResponse>,
+    ) {
         match request {
             // Meeting
-            AntennaSignalingRequest::CallInvite { peer_id } =>
-                self.handle_voicecall_callinvite(channel, peer_id),
+            AntennaSignalingRequest::CallInvite { peer_id } => {
+                self.handle_voicecall_callinvite(channel, peer_id)
+            }
 
             // Discovery
-            AntennaSignalingRequest::AskPeerInfo { from_peer_id, from_multiaddrs } => {
-                self.handle_discovery_sendpeerinfo(from_peer_id.to_string(), &from_multiaddrs, channel);
-            },
+            AntennaSignalingRequest::AskPeerInfo {
+                from_peer_id,
+                from_multiaddrs,
+            } => {
+                self.handle_discovery_sendpeerinfo(
+                    from_peer_id.to_string(),
+                    &from_multiaddrs,
+                    channel,
+                );
+            }
             _ => {}
         }
     }
 
-    fn handle_response(&mut self, response_id: OutboundRequestId, response: AntennaSignalingResponse) {
+    fn handle_response(
+        &mut self,
+        _response_id: OutboundRequestId,
+        response: AntennaSignalingResponse,
+    ) {
         match response {
             // Meeting
             AntennaSignalingResponse::CallRingTrying { peer_id } => {
@@ -56,8 +73,9 @@ impl AntennaEngine {
             }
 
             // Discovery
-            AntennaSignalingResponse::PeerInfo { peer_id, name } =>
+            AntennaSignalingResponse::PeerInfo { peer_id, name } => {
                 self.handle_discovery_receive_peer_info(peer_id, name)
+            }
         }
     }
 }

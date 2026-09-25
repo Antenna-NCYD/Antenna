@@ -4,12 +4,14 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize, Debug)]
 pub enum AntennaSignalingResponse {
     // Voicecall
-    CallRingTrying { peer_id: String },
-    
+    CallRingTrying {
+        peer_id: String,
+    },
+
     // Discovery
-    PeerInfo { 
+    PeerInfo {
         peer_id: String,
         // TODO : Once this and profiling are finished, add more necessary values here.
-        name: String 
-    }
+        name: String,
+    },
 }

@@ -4,7 +4,6 @@ import '../../../data/repositories/contacts_repository.dart';
 import '../../../data/repositories/discovery_repository.dart';
 import '../../../data/repositories/meeting_repository.dart';
 import '../../../data/service/contacts_service.dart';
-import '../../../data/service/discovery_service.dart';
 import '../../features/discovery/view/discovery.dart';
 import '../../features/discovery/view_models/discovery_vm.dart';
 import '../../features/home/view/home.dart';

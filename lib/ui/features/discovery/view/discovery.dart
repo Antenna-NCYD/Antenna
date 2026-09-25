@@ -11,7 +11,6 @@ class Discovery extends StatefulWidget {
 }
 
 class _Discovery extends State<Discovery> {
-
   @override
   void initState() {
     super.initState();

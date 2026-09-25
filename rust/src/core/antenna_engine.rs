@@ -3,6 +3,7 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent};
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::call_event_sink::CallEventSink;
+use crate::data::discovered_peer::DiscoveredPeer;
 use futures::StreamExt;
 use libp2p::swarm::{dial_opts, SwarmEvent};
 use libp2p::{Multiaddr, Swarm};
@@ -10,7 +11,6 @@ use libp2p_identity::PeerId;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::mpsc;
-use crate::data::discovered_peer::DiscoveredPeer;
 
 #[flutter_rust_bridge::frb(ignore)]
 pub struct AntennaEngine {
@@ -65,10 +65,10 @@ impl AntennaEngine {
 
     fn handle_swarm_event(&mut self, swarm_event: SwarmEvent<AntennaBehaviourEvent>) {
         match swarm_event {
-            SwarmEvent::Behaviour(b_event) =>
-                self.handle_behavior_event(b_event),
-            SwarmEvent::ConnectionEstablished { peer_id, .. } =>
-                self.handle_connection_established(&peer_id),
+            SwarmEvent::Behaviour(b_event) => self.handle_behavior_event(b_event),
+            SwarmEvent::ConnectionEstablished { peer_id, .. } => {
+                self.handle_connection_established(&peer_id)
+            }
             SwarmEvent::ConnectionClosed { .. } => {}
             SwarmEvent::IncomingConnection {
                 connection_id: _,
@@ -77,8 +77,7 @@ impl AntennaEngine {
             } => self.handle_incoming_connection(send_back_addr),
             SwarmEvent::IncomingConnectionError { .. } => {}
             SwarmEvent::OutgoingConnectionError { .. } => {}
-            SwarmEvent::NewListenAddr { address, .. } =>
-                self.handle_new_listen_addr(address),
+            SwarmEvent::NewListenAddr { address, .. } => self.handle_new_listen_addr(address),
             SwarmEvent::ExpiredListenAddr { .. } => {}
             SwarmEvent::ListenerClosed { .. } => {}
             SwarmEvent::ListenerError { .. } => {}
@@ -86,19 +85,25 @@ impl AntennaEngine {
             SwarmEvent::NewExternalAddrCandidate { .. } => {}
             SwarmEvent::ExternalAddrConfirmed { .. } => {}
             SwarmEvent::ExternalAddrExpired { .. } => {}
-            SwarmEvent::NewExternalAddrOfPeer { peer_id, address } =>
-                self.handle_new_external_addr_of_peer(&peer_id, address),
+            SwarmEvent::NewExternalAddrOfPeer { peer_id, address } => {
+                self.handle_new_external_addr_of_peer(&peer_id, address)
+            }
             _ => {}
         }
     }
 
-    pub(crate) fn send_swarm_request(&mut self, req: AntennaSignalingRequest, target_peer_id: &PeerId, target_multiaddr: &Multiaddr) {
-        if self.swarm.is_connected(&target_peer_id) {
+    pub(crate) fn send_swarm_request(
+        &mut self,
+        req: AntennaSignalingRequest,
+        target_peer_id: &PeerId,
+        target_multiaddr: &Multiaddr,
+    ) {
+        if self.swarm.is_connected(target_peer_id) {
             let _ = self
                 .swarm
                 .behaviour_mut()
                 .signaling
-                .send_request(&target_peer_id, req);
+                .send_request(target_peer_id, req);
         } else {
             self.pending_outbound_requests
                 .entry(*target_peer_id)

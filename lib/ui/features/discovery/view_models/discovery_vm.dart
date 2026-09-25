@@ -17,9 +17,7 @@ class DiscoveryViewModel extends ChangeNotifier {
   }
 
   List<String> get users =>
-      _discoveryRepository.discoveredPeers
-          .map((peer) => peer.name)
-          .toList();
+      _discoveryRepository.discoveredPeers.map((peer) => peer.name).toList();
 
   Future<void> startCall({required String peerId}) =>
       _meetingRepository.startCall(peerId: peerId);
