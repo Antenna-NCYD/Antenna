@@ -9,7 +9,8 @@ impl AntennaEngine {
             AntennaDomainCommand::StartCall { peer_id, address } =>
                 self.handle_command_calloffer(&peer_id, &address),
             AntennaDomainCommand::EndCall { peer_id } => self.end_call(&peer_id),
-            AntennaDomainCommand::PublishIdentity => self.publish_identity()
+            AntennaDomainCommand::PublishIdentity => self.publish_identity(),
+            AntennaDomainCommand::FetchDiscoveredPeers => self.handle_fetch_discovered_peers()
         }
     }
 }

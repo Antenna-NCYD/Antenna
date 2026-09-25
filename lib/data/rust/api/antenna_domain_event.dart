@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'model/discovered_peer.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'antenna_domain_event.freezed.dart';
@@ -22,6 +23,9 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
     required String peerId,
     required String name,
   }) = AntennaDomainEvent_PeerInfoAcquired;
+  const factory AntennaDomainEvent.allDiscoveredPeers({
+    required Map<String, DiscoveredPeerModel> peers,
+  }) = AntennaDomainEvent_AllDiscoveredPeers;
   const factory AntennaDomainEvent.peerExpired({required String peerId}) =
       AntennaDomainEvent_PeerExpired;
   const factory AntennaDomainEvent.peerIdentified({

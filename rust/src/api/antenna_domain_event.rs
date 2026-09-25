@@ -1,3 +1,7 @@
+use std::collections::HashMap;
+use crate::api::model::discovered_peer::DiscoveredPeerModel;
+
+type PeerId = String;
 
 /// Events used to communicate from rust's side to the flutter's side
 pub enum AntennaDomainEvent {
@@ -11,6 +15,9 @@ pub enum AntennaDomainEvent {
     PeerInfoAcquired {
         peer_id: String,
         name: String,
+    },
+    AllDiscoveredPeers {
+        peers: HashMap<PeerId, DiscoveredPeerModel>
     },
     PeerExpired {
         peer_id: String,

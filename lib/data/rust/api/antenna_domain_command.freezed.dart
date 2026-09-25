@@ -56,13 +56,14 @@ extension AntennaDomainCommandPatterns on AntennaDomainCommand {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
-return publishIdentity(_that);case _:
+return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
+return fetchDiscoveredPeers(_that);case _:
   return orElse();
 
 }
@@ -80,13 +81,14 @@ return publishIdentity(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)  fetchDiscoveredPeers,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
 return startCall(_that);case AntennaDomainCommand_EndCall():
 return endCall(_that);case AntennaDomainCommand_PublishIdentity():
-return publishIdentity(_that);}
+return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers():
+return fetchDiscoveredPeers(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -100,13 +102,14 @@ return publishIdentity(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
-return publishIdentity(_that);case _:
+return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
+return fetchDiscoveredPeers(_that);case _:
   return null;
 
 }
@@ -123,12 +126,13 @@ return publishIdentity(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String address)?  startCall,TResult Function( String peerId)?  endCall,TResult Function()?  publishIdentity,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String address)?  startCall,TResult Function( String peerId)?  endCall,TResult Function()?  publishIdentity,TResult Function()?  fetchDiscoveredPeers,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
-return publishIdentity();case _:
+return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
+return fetchDiscoveredPeers();case _:
   return orElse();
 
 }
@@ -146,12 +150,13 @@ return publishIdentity();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String address)  startCall,required TResult Function( String peerId)  endCall,required TResult Function()  publishIdentity,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String address)  startCall,required TResult Function( String peerId)  endCall,required TResult Function()  publishIdentity,required TResult Function()  fetchDiscoveredPeers,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
 return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall():
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity():
-return publishIdentity();}
+return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers():
+return fetchDiscoveredPeers();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -165,12 +170,13 @@ return publishIdentity();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String address)?  startCall,TResult? Function( String peerId)?  endCall,TResult? Function()?  publishIdentity,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String address)?  startCall,TResult? Function( String peerId)?  endCall,TResult? Function()?  publishIdentity,TResult? Function()?  fetchDiscoveredPeers,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
-return publishIdentity();case _:
+return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
+return fetchDiscoveredPeers();case _:
   return null;
 
 }
@@ -340,6 +346,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'AntennaDomainCommand.publishIdentity()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class AntennaDomainCommand_FetchDiscoveredPeers extends AntennaDomainCommand {
+  const AntennaDomainCommand_FetchDiscoveredPeers(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_FetchDiscoveredPeers);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.fetchDiscoveredPeers()';
 }
 
 

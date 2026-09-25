@@ -126,7 +126,7 @@ impl AntennaEngine {
                 }
 
                 // Inserts discovered peer if missing. Otherwise pushes multiaddr
-                self.discovered_peers.entry(peer_id).or_insert(DiscoveredPeer::new()).multiaddrs.push(address);
+                self.discovered_peers.entry(peer_id).or_insert(DiscoveredPeer::new()).multiaddrs.insert(address);
             }
             _ => {}
         }
