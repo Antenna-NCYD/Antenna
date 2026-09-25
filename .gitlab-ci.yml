@@ -5,6 +5,7 @@ stages:
 
 variables:
   PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+  RUSTC_BOOTSTRAP: "1"
 
 workflow:
   rules:
@@ -98,7 +99,7 @@ unit_test_rust:
   tags:
     - rust
   script:
-  - RUSTC_BOOTSTRAP=1 cargo test -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+    - RUSTC_BOOTSTRAP=1 cargo test -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
   artifacts:
     when: always
     paths:
