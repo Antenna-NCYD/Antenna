@@ -1,20 +1,47 @@
+import 'package:antenna/data/model/DiscoveredPeer.dart';
 import 'package:antenna/data/service/network_service.dart';
-import 'package:antenna/ui/features/discovery/view/discovery.dart';
+import 'package:antenna/domain/models/antenna_events.g.dart';
+import 'package:logger/logger.dart';
 
-import '../service/discovery_service.dart';
+typedef PeerId = String;
 
 class DiscoveryRepository {
-
+  var logger = Logger();
   final NetworkService _networkService;
 
-  DiscoveryRepository(this._networkService) {
+  final Map<PeerId, DiscoveredPeer> _discoveredPeers = <PeerId, DiscoveredPeer>{};
 
+  DiscoveryRepository(this._networkService) {
+    _networkService.on<PeerDiscoveredEvent>(this, _handleDiscoveredPeer);
+    _networkService.on<PeerInfoAcquiredEvent>(this, _handlePeerInfoAcquired);
+    _networkService.on<AllDiscoveredPeersEvent>(this, _handleTruthSource);
   }
 
+  /// Newly discovered peer. We only have its peerId for now
+  void _handleDiscoveredPeer(PeerDiscoveredEvent event) {
+    if (!_discoveredPeers.containsKey(event.peerId)) {
+      _discoveredPeers[event.peerId] = DiscoveredPeer();
+    }
 
-  // Future<List<String>> getUsers() {
-  //   return _discoveryService.getUsers();
-  // }
+    _discoveredPeers[event.peerId]!.addresses.add(event.address);
+  }
+
+  /// Got more information about the peer that we discovered
+  void _handlePeerInfoAcquired(PeerInfoAcquiredEvent event) {
+    if (!_discoveredPeers.containsKey(event.peerId)) {
+      logger.w("Received peer info without getting its address first.. Shouldn't have happenned.");
+      _discoveredPeers[event.peerId] = DiscoveredPeer();
+    }
+
+    _discoveredPeers[event.peerId]!.name = event.name;
+  }
+
+  /// Truth source that came from rust side.
+  void _handleTruthSource(AllDiscoveredPeersEvent event) {
+    event.peers.forEach((peerId, dp) {
+      _discoveredPeers[peerId] = DiscoveredPeer.from(dp);
+    });
+  }
 
   void dispose() => _networkService.off(this);
 }
