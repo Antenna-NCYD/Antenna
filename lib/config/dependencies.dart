@@ -27,7 +27,7 @@ List<SingleChildWidget> providers({
     dispose: (context, repository) => repository.dispose(),
     lazy: false,
   ),
-  Provider(
+  ListenableProvider(
     create: (context) => DiscoveryRepository(context.read()),
     dispose: (context, repository) => repository.dispose(),
     lazy: false,

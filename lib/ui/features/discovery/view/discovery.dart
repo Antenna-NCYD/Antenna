@@ -11,20 +11,10 @@ class Discovery extends StatefulWidget {
 }
 
 class _Discovery extends State<Discovery> {
-  List<String> users = [];
 
   @override
   void initState() {
     super.initState();
-    _loadUsers();
-  }
-
-  Future<void> _loadUsers() async {
-    final result = await widget.discoveryViewModel.getUsers();
-
-    setState(() {
-      users = result;
-    });
   }
 
   void _openPopup(BuildContext context, String username) {
@@ -89,16 +79,22 @@ class _Discovery extends State<Discovery> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Discovery')),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(8),
-        itemCount: users.length,
-        itemBuilder: (context, index) {
-          final username = users[index];
+      body: ListenableBuilder(
+        listenable: widget.discoveryViewModel,
+        builder: (context, _) {
+          final users = widget.discoveryViewModel.users;
+          return ListView.builder(
+            padding: const EdgeInsets.all(8),
+            itemCount: users.length,
+            itemBuilder: (context, index) {
+              final username = users[index];
 
-          return ListTile(
-            title: Text(username),
-            onTap: () {
-              _openPopup(context, username);
+              return ListTile(
+                title: Text(username),
+                onTap: () {
+                  _openPopup(context, username);
+                },
+              );
             },
           );
         },

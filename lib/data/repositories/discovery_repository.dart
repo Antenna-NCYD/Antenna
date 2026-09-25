@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:antenna/data/model/DiscoveredPeer.dart';
 import 'package:antenna/data/service/network_service.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
@@ -5,11 +6,13 @@ import 'package:logger/logger.dart';
 
 typedef PeerId = String;
 
-class DiscoveryRepository {
+class DiscoveryRepository extends ChangeNotifier {
   var logger = Logger();
   final NetworkService _networkService;
 
   final Map<PeerId, DiscoveredPeer> _discoveredPeers = <PeerId, DiscoveredPeer>{};
+
+  List<DiscoveredPeer> get discoveredPeers => _discoveredPeers.values.toList();
 
   DiscoveryRepository(this._networkService) {
     _networkService.on<PeerDiscoveredEvent>(this, _handleDiscoveredPeer);
@@ -23,7 +26,9 @@ class DiscoveryRepository {
       _discoveredPeers[event.peerId] = DiscoveredPeer();
     }
 
+    _discoveredPeers[event.peerId]!.name = event.peerId;
     _discoveredPeers[event.peerId]!.addresses.add(event.address);
+    notifyListeners();
   }
 
   /// Got more information about the peer that we discovered
@@ -34,13 +39,15 @@ class DiscoveryRepository {
     }
 
     _discoveredPeers[event.peerId]!.name = event.name;
+    notifyListeners();
   }
 
-  /// Truth source that came from rust side.
+  /// Truth source that comes from rust side.
   void _handleTruthSource(AllDiscoveredPeersEvent event) {
     event.peers.forEach((peerId, dp) {
       _discoveredPeers[peerId] = DiscoveredPeer.from(dp);
     });
+    notifyListeners();
   }
 
   void dispose() => _networkService.off(this);
