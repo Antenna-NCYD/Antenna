@@ -143,6 +143,17 @@ build_windows:
   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - windows
+  variables:
+    PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+    CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+    RUST_TARGET_DIR: "${CI_PROJECT_DIR}/windows/target"
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-windows"
+    paths:
+      - .pub-cache/
+      - .cargo/
+      - windows/target/
+      - windows/Pods/
   script:
     - flutter build windows --release
   artifacts:
