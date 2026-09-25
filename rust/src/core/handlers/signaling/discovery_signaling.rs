@@ -1,4 +1,5 @@
 use libp2p::Multiaddr;
+use libp2p::multiaddr::Protocol;
 use libp2p::request_response::{ResponseChannel};
 use libp2p_identity::PeerId;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
@@ -29,7 +30,15 @@ impl AntennaEngine {
                 self.event_sink.emit(AntennaDomainEvent::Text(format!("Invalid multiaddr: {multiaddr}")));
                 continue;
             };
-            self.swarm.add_peer_address(peer_id, addr);
+
+            let addr_with_p2p = if addr.iter().any(|p| matches!(p, Protocol::P2p(_))) {
+                addr.clone()
+            } else {
+                addr.clone().with(Protocol::P2p(peer_id))
+            };
+
+            self.swarm.add_peer_address(peer_id, addr_with_p2p.clone());
+            self.swarm.add_peer_address(peer_id, addr.clone());
         }
     }
 
@@ -49,5 +58,6 @@ impl AntennaEngine {
         // Save info locally
         let discovered_peer = self.discovered_peers.get_mut(&id).unwrap();
         discovered_peer.name = name;
+        discovered_peer.got_info = true;
     }
 }

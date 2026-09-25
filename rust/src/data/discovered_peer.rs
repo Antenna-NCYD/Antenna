@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 pub struct DiscoveredPeer {
     pub name: String,
     pub multiaddrs: HashSet<Multiaddr>,
+    pub got_info: bool,
 }
 
 impl DiscoveredPeer {
@@ -14,6 +15,7 @@ impl DiscoveredPeer {
         Self {
             name: String::new(),
             multiaddrs: HashSet::new(),
+            got_info: false,
         }
     }
 }

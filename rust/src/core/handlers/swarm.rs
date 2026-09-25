@@ -47,21 +47,21 @@ impl AntennaEngine {
             address: address.to_string(),
         });
 
+        // Inserts discovered peer if missing. Otherwise pushes multiaddr
+        self.discovered_peers.entry(*peer_id).or_insert(DiscoveredPeer::new()).multiaddrs.insert(address.clone());
+
         // Ask peer for more information about itself
-        if !self.pending_outbound_requests.contains_key(&peer_id) {
+        if !self.pending_outbound_requests.contains_key(&peer_id) && !self.discovered_peers.get(&peer_id).unwrap().got_info {
             let req = AntennaSignalingRequest::AskPeerInfo {
                 from_peer_id: self.swarm.local_peer_id().to_string(),
                 from_multiaddrs: self.our_dialable_multiaddrs.iter().map(|a| a.to_string()).collect(),
             };
             self.send_swarm_request(req, &peer_id, &address);
         }
-
-        // Inserts discovered peer if missing. Otherwise pushes multiaddr
-        self.discovered_peers.entry(*peer_id).or_insert(DiscoveredPeer::new()).multiaddrs.insert(address);
     }
 
     pub(crate) fn handle_new_listen_addr(&mut self, address: Multiaddr) {
-        // Indicates our address that we listen locally.
+        // Indicates our interface that we listen locally.
         let mut full_multiaddr = address.clone();
         full_multiaddr.push(Protocol::P2p(self.swarm.local_peer_id().clone()));
 
