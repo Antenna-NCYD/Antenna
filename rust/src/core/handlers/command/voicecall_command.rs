@@ -27,7 +27,7 @@ impl AntennaEngine {
         self.send_swarm_request(
             req,
             &peer_id,
-            multiaddr,
+            &multiaddr,
         );
     }
 

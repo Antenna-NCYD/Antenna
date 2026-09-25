@@ -8,5 +8,8 @@ pub enum AntennaSignalingRequest {
     CallBye { peer_id: String },
     
     // Signaling for peer discovery
-    AskPeerInfo,
+    AskPeerInfo {
+        from_peer_id: String,
+        from_multiaddrs: Vec<String>,
+    },
 }

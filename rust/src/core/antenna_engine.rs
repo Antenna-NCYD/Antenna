@@ -19,6 +19,7 @@ pub struct AntennaEngine {
     domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
 
+    pub(crate) our_dialable_multiaddrs: Vec<Multiaddr>,
     pub(crate) discovered_peers: HashMap<PeerId, DiscoveredPeer>,
     pub(crate) pending_outbound_requests: HashMap<PeerId, Vec<AntennaSignalingRequest>>,
 }
@@ -34,6 +35,7 @@ impl AntennaEngine {
             domain_cmd_rx,
             pending_outbound_requests: HashMap::new(),
             event_sink,
+            our_dialable_multiaddrs: vec![],
             discovered_peers: HashMap::new(),
         }
     }
@@ -92,7 +94,13 @@ impl AntennaEngine {
             }
             SwarmEvent::IncomingConnectionError { .. } => {}
             SwarmEvent::OutgoingConnectionError { .. } => {}
-            SwarmEvent::NewListenAddr { .. } => {}
+            SwarmEvent::NewListenAddr { address, .. } => {
+                // Indicates our address that we listen locally.
+                let mut full_multiaddr = address.clone();
+                full_multiaddr.push(Protocol::P2p(self.swarm.local_peer_id().clone()));
+
+                self.our_dialable_multiaddrs.push(full_multiaddr);
+            }
             SwarmEvent::ExpiredListenAddr { .. } => {}
             SwarmEvent::ListenerClosed { .. } => {}
             SwarmEvent::ListenerError { .. } => {}
@@ -100,7 +108,26 @@ impl AntennaEngine {
             SwarmEvent::NewExternalAddrCandidate { .. } => {}
             SwarmEvent::ExternalAddrConfirmed { .. } => {}
             SwarmEvent::ExternalAddrExpired { .. } => {}
-            SwarmEvent::NewExternalAddrOfPeer { .. } => {}
+            SwarmEvent::NewExternalAddrOfPeer { peer_id, address } => {
+                // Sent to client, initial (minimal) information to flutter before asking
+                // more info to peer
+                self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
+                    peer_id: peer_id.to_string(),
+                    address: address.to_string(),
+                });
+
+                // Ask peer for more information about itself
+                if !self.pending_outbound_requests.contains_key(&peer_id) {
+                    let req = AntennaSignalingRequest::AskPeerInfo {
+                        from_peer_id: self.swarm.local_peer_id().to_string(),
+                        from_multiaddrs: self.our_dialable_multiaddrs.iter().map(|a| a.to_string()).collect(),
+                    };
+                    self.send_swarm_request(req, &peer_id, &address);
+                }
+
+                // Inserts discovered peer if missing. Otherwise pushes multiaddr
+                self.discovered_peers.entry(peer_id).or_insert(DiscoveredPeer::new()).multiaddrs.push(address);
+            }
             _ => {}
         }
     }
@@ -114,7 +141,7 @@ impl AntennaEngine {
         }
     }
 
-    pub(crate) fn send_swarm_request(&mut self, req: AntennaSignalingRequest, target_peer_id: &PeerId, target_multiaddr: Multiaddr) {
+    pub(crate) fn send_swarm_request(&mut self, req: AntennaSignalingRequest, target_peer_id: &PeerId, target_multiaddr: &Multiaddr) {
         let addr_with_p2p = if target_multiaddr.iter().any(|p| matches!(p, Protocol::P2p(_))) {
             target_multiaddr.clone()
         } else {
@@ -137,7 +164,7 @@ impl AntennaEngine {
                 .push(req);
 
             let mut addresses = Vec::<Multiaddr>::new();
-            addresses.push(target_multiaddr);
+            addresses.push(target_multiaddr.clone());
             let dial_opts = dial_opts::DialOpts::peer_id(*target_peer_id)
                 .addresses(addresses)
                 .build();

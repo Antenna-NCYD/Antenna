@@ -8,9 +8,9 @@ pub struct DiscoveredPeer {
 }
 
 impl DiscoveredPeer {
-    fn new(name: String) -> Self {
+    pub fn new() -> Self {
         Self {
-            name,
+            name: String::new(),
             multiaddrs: vec![],
         }
     }

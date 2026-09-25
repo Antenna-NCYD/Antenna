@@ -39,8 +39,8 @@ impl AntennaEngine {
                 self.handle_voicecall_callinvite(channel, peer_id),
 
             // Discovery
-            AntennaSignalingRequest::AskPeerInfo => {
-                self.handle_discovery_sendpeerinfo(channel);
+            AntennaSignalingRequest::AskPeerInfo { from_peer_id, from_multiaddrs } => {
+                self.handle_discovery_sendpeerinfo(from_peer_id.to_string(), &from_multiaddrs, channel);
             },
             _ => {}
         }
