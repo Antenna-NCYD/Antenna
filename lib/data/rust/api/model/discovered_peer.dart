@@ -10,12 +10,12 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 class DiscoveredPeerModel {
   final String name;
-  final Set<String> addresses;
+  final Set<String> multiaddrs;
 
-  const DiscoveredPeerModel({required this.name, required this.addresses});
+  const DiscoveredPeerModel({required this.name, required this.multiaddrs});
 
   @override
-  int get hashCode => name.hashCode ^ addresses.hashCode;
+  int get hashCode => name.hashCode ^ multiaddrs.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -23,5 +23,5 @@ class DiscoveredPeerModel {
       other is DiscoveredPeerModel &&
           runtimeType == other.runtimeType &&
           name == other.name &&
-          addresses == other.addresses;
+          multiaddrs == other.multiaddrs;
 }

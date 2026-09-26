@@ -398,10 +398,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           peers: dco_decode_Map_String_discovered_peer_model_None(raw[1]),
         );
       case 4:
+        return AntennaDomainEvent_PeerExpireMultiaddr(
+          peerId: dco_decode_String(raw[1]),
+          multiaddr: dco_decode_String(raw[2]),
+        );
+      case 5:
         return AntennaDomainEvent_PeerExpired(
           peerId: dco_decode_String(raw[1]),
         );
-      case 5:
+      case 6:
         return AntennaDomainEvent_PeerIdentified(
           peerId: dco_decode_String(raw[1]),
           agentVersion: dco_decode_String(raw[2]),
@@ -427,7 +432,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return DiscoveredPeerModel(
       name: dco_decode_String(arr[0]),
-      addresses: dco_decode_Set_String_None(arr[1]),
+      multiaddrs: dco_decode_Set_String_None(arr[1]),
     );
   }
 
@@ -632,8 +637,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainEvent_AllDiscoveredPeers(peers: var_peers);
       case 4:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_PeerExpired(peerId: var_peerId);
+        var var_multiaddr = sse_decode_String(deserializer);
+        return AntennaDomainEvent_PeerExpireMultiaddr(
+          peerId: var_peerId,
+          multiaddr: var_multiaddr,
+        );
       case 5:
+        var var_peerId = sse_decode_String(deserializer);
+        return AntennaDomainEvent_PeerExpired(peerId: var_peerId);
+      case 6:
         var var_peerId = sse_decode_String(deserializer);
         var var_agentVersion = sse_decode_String(deserializer);
         return AntennaDomainEvent_PeerIdentified(
@@ -659,8 +671,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_name = sse_decode_String(deserializer);
-    var var_addresses = sse_decode_Set_String_None(deserializer);
-    return DiscoveredPeerModel(name: var_name, addresses: var_addresses);
+    var var_multiaddrs = sse_decode_Set_String_None(deserializer);
+    return DiscoveredPeerModel(name: var_name, multiaddrs: var_multiaddrs);
   }
 
   @protected
@@ -889,14 +901,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case AntennaDomainEvent_AllDiscoveredPeers(peers: final peers):
         sse_encode_i_32(3, serializer);
         sse_encode_Map_String_discovered_peer_model_None(peers, serializer);
-      case AntennaDomainEvent_PeerExpired(peerId: final peerId):
+      case AntennaDomainEvent_PeerExpireMultiaddr(
+        peerId: final peerId,
+        multiaddr: final multiaddr,
+      ):
         sse_encode_i_32(4, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(multiaddr, serializer);
+      case AntennaDomainEvent_PeerExpired(peerId: final peerId):
+        sse_encode_i_32(5, serializer);
         sse_encode_String(peerId, serializer);
       case AntennaDomainEvent_PeerIdentified(
         peerId: final peerId,
         agentVersion: final agentVersion,
       ):
-        sse_encode_i_32(5, serializer);
+        sse_encode_i_32(6, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(agentVersion, serializer);
     }
@@ -918,7 +937,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
-    sse_encode_Set_String_None(self.addresses, serializer);
+    sse_encode_Set_String_None(self.multiaddrs, serializer);
   }
 
   @protected

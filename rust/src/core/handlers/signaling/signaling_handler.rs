@@ -4,6 +4,7 @@ use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response;
 use libp2p::request_response::{InboundRequestId, OutboundRequestId, ResponseChannel};
+use libp2p_identity::PeerId;
 
 impl AntennaEngine {
     /// Handles signaling request response event.
@@ -13,18 +14,20 @@ impl AntennaEngine {
     ) {
         match event {
             request_response::Event::Message {
-                peer: _, message, ..
+                peer: peer_id,
+                message,
+                ..
             } => match message {
                 request_response::Message::Request {
                     request_id,
                     request,
                     channel,
-                } => self.handle_request(request_id, request, channel),
+                } => self.handle_request(request_id, request, peer_id, channel),
 
                 request_response::Message::Response {
                     request_id,
                     response,
-                } => self.handle_response(request_id, response),
+                } => self.handle_response(request_id, response, peer_id),
             },
             request_response::Event::OutboundFailure { .. } => {}
             request_response::Event::InboundFailure { .. } => {}
@@ -36,20 +39,18 @@ impl AntennaEngine {
         &mut self,
         _request_id: InboundRequestId,
         request: AntennaSignalingRequest,
+        from_peer_id: PeerId,
         channel: ResponseChannel<AntennaSignalingResponse>,
     ) {
         match request {
             // Meeting
             AntennaSignalingRequest::CallInvite { peer_id } => {
-                self.handle_voicecall_callinvite(channel, peer_id)
+                self.handle_meeting_callinvite(channel, peer_id)
             }
 
             // Discovery
-            AntennaSignalingRequest::AskPeerInfo {
-                from_peer_id,
-                from_multiaddrs,
-            } => {
-                self.handle_discovery_sendpeerinfo(
+            AntennaSignalingRequest::AskPeerInfo { from_multiaddrs } => {
+                self.handle_discovery_peer_info_request(
                     from_peer_id.to_string(),
                     &from_multiaddrs,
                     channel,
@@ -63,6 +64,7 @@ impl AntennaEngine {
         &mut self,
         _response_id: OutboundRequestId,
         response: AntennaSignalingResponse,
+        from_peer_id: PeerId,
     ) {
         match response {
             // Meeting
@@ -73,8 +75,8 @@ impl AntennaEngine {
             }
 
             // Discovery
-            AntennaSignalingResponse::PeerInfo { peer_id, name } => {
-                self.handle_discovery_receive_peer_info(peer_id, name)
+            AntennaSignalingResponse::PeerInfo { name } => {
+                self.handle_discovery_peer_info_response(from_peer_id.to_string(), name)
             }
         }
     }

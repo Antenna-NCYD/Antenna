@@ -414,11 +414,19 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
             }
             4 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_multiaddr = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpireMultiaddr {
+                    peer_id: var_peerId,
+                    multiaddr: var_multiaddr,
+                };
+            }
+            5 => {
+                let mut var_peerId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired {
                     peer_id: var_peerId,
                 };
             }
-            5 => {
+            6 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_agentVersion = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
@@ -437,10 +445,10 @@ impl SseDecode for crate::api::model::discovered_peer::DiscoveredPeerModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_addresses = <std::collections::HashSet<String>>::sse_decode(deserializer);
+        let mut var_multiaddrs = <std::collections::HashSet<String>>::sse_decode(deserializer);
         return crate::api::model::discovered_peer::DiscoveredPeerModel {
             name: var_name,
-            addresses: var_addresses,
+            multiaddrs: var_multiaddrs,
         };
     }
 }
@@ -670,14 +678,23 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
             crate::api::antenna_domain_event::AntennaDomainEvent::AllDiscoveredPeers { peers } => {
                 [3.into_dart(), peers.into_into_dart().into_dart()].into_dart()
             }
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpireMultiaddr {
+                peer_id,
+                multiaddr,
+            } => [
+                4.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                multiaddr.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
-                [4.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
+                [5.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
                 peer_id,
                 agent_version,
             } => [
-                5.into_dart(),
+                6.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 agent_version.into_into_dart().into_dart(),
             ]
@@ -704,7 +721,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::model::discovered_peer::Disco
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.name.into_into_dart().into_dart(),
-            self.addresses.into_into_dart().into_dart(),
+            self.multiaddrs.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -844,15 +861,23 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                     crate::api::model::discovered_peer::DiscoveredPeerModel,
                 >>::sse_encode(peers, serializer);
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpireMultiaddr {
+                peer_id,
+                multiaddr,
+            } => {
                 <i32>::sse_encode(4, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(multiaddr, serializer);
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
+                <i32>::sse_encode(5, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
                 peer_id,
                 agent_version,
             } => {
-                <i32>::sse_encode(5, serializer);
+                <i32>::sse_encode(6, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(agent_version, serializer);
             }
@@ -867,7 +892,7 @@ impl SseEncode for crate::api::model::discovered_peer::DiscoveredPeerModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
-        <std::collections::HashSet<String>>::sse_encode(self.addresses, serializer);
+        <std::collections::HashSet<String>>::sse_encode(self.multiaddrs, serializer);
     }
 }
 

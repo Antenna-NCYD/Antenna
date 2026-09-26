@@ -3,13 +3,13 @@ use std::collections::HashSet;
 
 pub struct DiscoveredPeerModel {
     pub name: String,
-    pub addresses: HashSet<String>,
+    pub multiaddrs: HashSet<String>,
 }
 impl DiscoveredPeerModel {
     pub fn from(discovered_peer: &DiscoveredPeer) -> Self {
         DiscoveredPeerModel {
             name: discovered_peer.name.clone(),
-            addresses: discovered_peer
+            multiaddrs: discovered_peer
                 .multiaddrs
                 .iter()
                 .map(|addr| addr.to_string())

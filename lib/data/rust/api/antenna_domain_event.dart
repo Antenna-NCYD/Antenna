@@ -26,6 +26,10 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
   const factory AntennaDomainEvent.allDiscoveredPeers({
     required Map<String, DiscoveredPeerModel> peers,
   }) = AntennaDomainEvent_AllDiscoveredPeers;
+  const factory AntennaDomainEvent.peerExpireMultiaddr({
+    required String peerId,
+    required String multiaddr,
+  }) = AntennaDomainEvent_PeerExpireMultiaddr;
   const factory AntennaDomainEvent.peerExpired({required String peerId}) =
       AntennaDomainEvent_PeerExpired;
   const factory AntennaDomainEvent.peerIdentified({

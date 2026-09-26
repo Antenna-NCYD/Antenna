@@ -7,7 +7,7 @@ import 'package:logger/logger.dart';
 typedef PeerId = String;
 
 class DiscoveryRepository extends ChangeNotifier {
-  var logger = Logger();
+  final Logger _logger = Logger();
   final NetworkService _networkService;
 
   final Map<PeerId, DiscoveredPeer> _discoveredPeers =
@@ -20,6 +20,7 @@ class DiscoveryRepository extends ChangeNotifier {
     _networkService.on<PeerInfoAcquiredEvent>(this, _handlePeerInfoAcquired);
     _networkService.on<AllDiscoveredPeersEvent>(this, _handleTruthSource);
     _networkService.on<PeerExpiredEvent>(this, _handleExpiredPeer);
+    _networkService.on<PeerExpireMultiaddrEvent>(this, _handleExpiredMultiaddr);
   }
 
   /// Newly discovered peer. We only have its peerId for now
@@ -36,7 +37,7 @@ class DiscoveryRepository extends ChangeNotifier {
   /// Got more information about the peer that we discovered
   void _handlePeerInfoAcquired(PeerInfoAcquiredEvent event) {
     if (!_discoveredPeers.containsKey(event.peerId)) {
-      logger.w(
+      _logger.w(
         "Received peer info without getting its address first.. Shouldn't have happenned.",
       );
       _discoveredPeers[event.peerId] = DiscoveredPeer();
@@ -48,6 +49,7 @@ class DiscoveryRepository extends ChangeNotifier {
 
   /// Truth source that comes from rust side.
   void _handleTruthSource(AllDiscoveredPeersEvent event) {
+    _discoveredPeers.clear();
     event.peers.forEach((peerId, dp) {
       _discoveredPeers[peerId] = DiscoveredPeer.from(dp);
     });
@@ -55,14 +57,24 @@ class DiscoveryRepository extends ChangeNotifier {
   }
 
   void _handleExpiredPeer(PeerExpiredEvent event) {
-    if (!_discoveredPeers.containsKey(event.peerId)) {
-      logger.w(
+    if (_discoveredPeers.remove(event.peerId) == null) {
+      _logger.w(
         "Got expired peer for ${event.peerId} but there's no match for it.",
       );
       return;
     }
-    _discoveredPeers.remove(event.peerId);
     notifyListeners();
+  }
+
+  void _handleExpiredMultiaddr(PeerExpireMultiaddrEvent event) {
+    if (!_discoveredPeers.containsKey(event.peerId)) {
+      _logger.w(
+        "Got expired multiaddr for ${event.peerId} but there's no match for it.",
+      );
+      return;
+    }
+    _discoveredPeers[event.peerId]!.addresses.remove(event.multiaddr);
+    // No need to notify client
   }
 
   @override

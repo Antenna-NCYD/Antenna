@@ -4,7 +4,7 @@ use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::ResponseChannel;
 
 impl AntennaEngine {
-    pub(super) fn handle_voicecall_callinvite(
+    pub(super) fn handle_meeting_callinvite(
         &mut self,
         channel: ResponseChannel<AntennaSignalingResponse>,
         peer_id: String,

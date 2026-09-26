@@ -7,7 +7,7 @@ use libp2p::Multiaddr;
 use libp2p_identity::PeerId;
 
 impl AntennaEngine {
-    pub(super) fn handle_discovery_sendpeerinfo(
+    pub(super) fn handle_discovery_peer_info_request(
         &mut self,
         peer_id: String,
         multiaddrs: &Vec<String>,
@@ -16,7 +16,6 @@ impl AntennaEngine {
         // TODO : Get peer profile info and send it. For now, temp value.
         // TODO : One day, should be able to tell if they already acquainted themselves before (are friends, friend of a friend, etc)
         let res = AntennaSignalingResponse::PeerInfo {
-            peer_id: self.swarm.local_peer_id().to_string(),
             name: "Maurice".to_string(),
         };
         let _ = self
@@ -51,7 +50,7 @@ impl AntennaEngine {
         }
     }
 
-    pub(super) fn handle_discovery_receive_peer_info(&mut self, peer_id: String, name: String) {
+    pub(super) fn handle_discovery_peer_info_response(&mut self, peer_id: String, name: String) {
         let Ok(id) = peer_id.parse::<PeerId>() else {
             self.event_sink.emit(AntennaDomainEvent::Text(format!(
                 "Invalid peer ID: {peer_id}"
@@ -68,6 +67,6 @@ impl AntennaEngine {
         // Save info locally
         let discovered_peer = self.discovered_peers.get_mut(&id).unwrap();
         discovered_peer.name = name;
-        discovered_peer.got_info = true;
+        discovered_peer.has_info = true;
     }
 }

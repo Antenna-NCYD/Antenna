@@ -7,7 +7,8 @@ use std::collections::HashSet;
 pub struct DiscoveredPeer {
     pub name: String,
     pub multiaddrs: HashSet<Multiaddr>,
-    pub got_info: bool,
+    pub has_info: bool,
+    pub has_sent_request: bool,
 }
 
 impl DiscoveredPeer {
@@ -15,7 +16,8 @@ impl DiscoveredPeer {
         Self {
             name: String::new(),
             multiaddrs: HashSet::new(),
-            got_info: false,
+            has_info: false,
+            has_sent_request: false,
         }
     }
 }

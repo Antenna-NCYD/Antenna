@@ -1,3 +1,3 @@
 mod discovery_signaling;
-pub mod main_signaling_handler;
-mod voicecall_signaling;
+mod meeting_signaling;
+pub mod signaling_handler;

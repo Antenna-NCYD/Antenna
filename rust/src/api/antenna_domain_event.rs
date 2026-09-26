@@ -19,6 +19,10 @@ pub enum AntennaDomainEvent {
     AllDiscoveredPeers {
         peers: HashMap<PeerId, DiscoveredPeerModel>,
     },
+    PeerExpireMultiaddr {
+        peer_id: String,
+        multiaddr: String,
+    },
     PeerExpired {
         peer_id: String,
     },

@@ -16,13 +16,25 @@ impl AntennaEngine {
                 }
             }
             Event::Expired(list) => {
-                for (peer_id, _) in list {
-                    let Some(_discovered_peer) = self.discovered_peers.remove(&peer_id) else {
+                for (peer_id, multiaddr) in list {
+                    let Some(discovered_peer) = self.discovered_peers.get_mut(&peer_id) else {
                         continue;
                     };
-                    self.event_sink.emit(AntennaDomainEvent::PeerExpired {
-                        peer_id: peer_id.to_string(),
-                    });
+
+                    discovered_peer.multiaddrs.remove(&multiaddr);
+
+                    if discovered_peer.multiaddrs.is_empty() {
+                        self.discovered_peers.remove(&peer_id);
+                        self.event_sink.emit(AntennaDomainEvent::PeerExpired {
+                            peer_id: peer_id.to_string(),
+                        });
+                    } else {
+                        self.event_sink
+                            .emit(AntennaDomainEvent::PeerExpireMultiaddr {
+                                peer_id: peer_id.to_string(),
+                                multiaddr: multiaddr.to_string(),
+                            });
+                    }
                 }
             }
         }

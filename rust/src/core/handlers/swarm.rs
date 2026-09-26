@@ -59,11 +59,10 @@ impl AntennaEngine {
             .insert(address.clone());
 
         // Ask peer for more information about itself
-        if !self.pending_outbound_requests.contains_key(peer_id)
-            && !self.discovered_peers.get(peer_id).unwrap().got_info
+        if !self.discovered_peers.get(peer_id).unwrap().has_sent_request
+            && !self.discovered_peers.get(peer_id).unwrap().has_info
         {
             let req = AntennaSignalingRequest::AskPeerInfo {
-                from_peer_id: self.swarm.local_peer_id().to_string(),
                 from_multiaddrs: self
                     .our_dialable_multiaddrs
                     .iter()
@@ -71,6 +70,11 @@ impl AntennaEngine {
                     .collect(),
             };
             self.send_swarm_request(req, peer_id, &address);
+
+            self.discovered_peers
+                .get_mut(peer_id)
+                .unwrap()
+                .has_sent_request = true;
         }
     }
 

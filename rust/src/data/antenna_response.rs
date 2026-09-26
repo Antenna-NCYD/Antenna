@@ -10,7 +10,6 @@ pub enum AntennaSignalingResponse {
 
     // Discovery
     PeerInfo {
-        peer_id: String,
         // TODO : Once this and profiling are finished, add more necessary values here.
         name: String,
     },
