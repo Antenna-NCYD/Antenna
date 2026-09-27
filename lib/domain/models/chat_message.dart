@@ -10,7 +10,7 @@ class ChatMessage {
     required this.isRead,
   });
 
-  final int id;
+  final String id;
   final String conversationId;
   final String senderId;
   final String receiverId;

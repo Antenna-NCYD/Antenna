@@ -13,6 +13,8 @@ class MessagesScreen extends StatefulWidget {
 }
 
 class _MessagesScreenState extends State<MessagesScreen> {
+  static const int maxMessageLength = 10000;
+
   final TextEditingController messageController = TextEditingController();
 
   @override
@@ -39,27 +41,64 @@ class _MessagesScreenState extends State<MessagesScreen> {
     setState(() {});
   }
 
-  void showError(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+  Future<void> showError(String message) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          content: Text(message, textAlign: TextAlign.center),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+              },
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.resolveWith<Color?>((
+                  states,
+                ) {
+                  if (states.contains(WidgetState.hovered)) {
+                    return const Color(0xFF008940);
+                  }
+
+                  return Colors.transparent;
+                }),
+                foregroundColor: WidgetStateProperty.resolveWith<Color?>((
+                  states,
+                ) {
+                  if (states.contains(WidgetState.hovered)) {
+                    return Colors.white;
+                  }
+
+                  return Colors.blue;
+                }),
+              ),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> sendMessage() async {
     final text = messageController.text.trim();
 
     if (text.isEmpty) {
-      showError("Message can't be empty");
+      await showError("Message can't be empty");
       return;
     }
 
-    if (text.length > 500) {
-      showError("Message is too long");
+    if (text.length > maxMessageLength) {
+      await showError("Message is too long");
       return;
     }
 
-    await widget.viewModel.sendMessage(text);
-    messageController.clear();
+    final sent = await widget.viewModel.sendMessage(text);
+    if (sent) {
+      messageController.clear();
+    } else {
+      await showError('Unable to send message. Try again!');
+    }
   }
 
   @override
@@ -78,6 +117,23 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Widget buildMessages() {
     if (widget.viewModel.isLoading) {
       return const Center(child: CircularProgressIndicator());
+    }
+
+    final error = widget.viewModel.errorMessage;
+
+    if (error != null && widget.viewModel.messages.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(error),
+            TextButton(
+              onPressed: widget.viewModel.loadMessages,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
     }
 
     if (widget.viewModel.messages.isEmpty) {
@@ -106,7 +162,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           color: isMine ? Colors.blue : Colors.grey.shade300,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
+        child: SelectableText(
           message.content,
           style: TextStyle(color: isMine ? Colors.white : Colors.black),
         ),
@@ -123,6 +179,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
             Expanded(
               child: TextField(
                 controller: messageController,
+                maxLength: maxMessageLength,
                 decoration: const InputDecoration(
                   hintText: 'Write your message...',
                   border: OutlineInputBorder(),

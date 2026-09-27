@@ -14,8 +14,6 @@ class MessagesViewModel extends ChangeNotifier {
     required this.contactName,
   });
 
-  //final MessagesRepository _messagesRepository;
-
   final String conversationId;
   final String currentUserId;
   final String receiverId;
@@ -24,29 +22,54 @@ class MessagesViewModel extends ChangeNotifier {
   List<ChatMessage> _messages = [];
 
   bool _isLoading = false; //indique si les msgs sont actuellement en chargement
+  bool _isSending = false;
+  String? _errorMessage;
 
   List<ChatMessage> get messages => _messages;
-
   bool get isLoading => _isLoading;
+  bool get isSending => _isSending;
+  String? get errorMessage => _errorMessage;
 
   Future<void> loadMessages() async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
-    _messages = await messagesRepository.getMessages(conversationId);
-
-    _isLoading = false;
-    notifyListeners();
+    try {
+      _messages = await messagesRepository.getMessages(conversationId);
+    } catch (error) {
+      _errorMessage = 'Unable to load messages!!';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
-  Future<void> sendMessage(String userMessage) async {
-    await messagesRepository.sendMessage(
-      conversationId: conversationId,
-      senderId: currentUserId,
-      receiverId: receiverId,
-      content: userMessage,
-    );
+  Future<bool> sendMessage(String userMessage) async {
+    if (_isSending) {
+      return false;
+    }
 
-    await loadMessages();
+    _isSending = true;
+    notifyListeners();
+
+    try {
+      final message = await messagesRepository.sendMessage(
+        conversationId: conversationId,
+        senderId: currentUserId,
+        receiverId: receiverId,
+        content: userMessage,
+      );
+
+      _messages.add(message);
+      notifyListeners();
+
+      return true;
+    } catch (error) {
+      return false;
+    } finally {
+      _isSending = false;
+      notifyListeners();
+    }
   }
 }

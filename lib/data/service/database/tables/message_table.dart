@@ -3,7 +3,7 @@ import 'package:antenna/domain/models/chat_message.dart';
 
 @UseRowClass(ChatMessage)
 class Messages extends Table {
-  IntColumn get id => integer().autoIncrement()();
+  TextColumn get id => text()();
 
   TextColumn get conversationId => text()();
 
@@ -16,4 +16,7 @@ class Messages extends Table {
   DateTimeColumn get sentAt => dateTime()();
 
   BoolColumn get isRead => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

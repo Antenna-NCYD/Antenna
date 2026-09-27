@@ -10,7 +10,7 @@ class MessagesRepository {
     return _messagesService.getMessages(conversationId);
   }
 
-  Future<void> sendMessage({
+  Future<ChatMessage> sendMessage({
     required String conversationId,
     required String senderId,
     required String receiverId,

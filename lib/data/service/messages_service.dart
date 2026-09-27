@@ -1,16 +1,14 @@
-import 'dart:math';
 import 'package:antenna/domain/models/chat_message.dart';
+import 'package:ulid/ulid.dart';
 
 class MessagesService {
   final List<ChatMessage> _messages = [];
-
-  final Random _random = Random();
 
   Future<List<ChatMessage>> getMessages(String conversationId) async {
     return _messages.where((m) => m.conversationId == conversationId).toList();
   }
 
-  Future<void> sendMessage({
+  Future<ChatMessage> sendMessage({
     required String conversationId,
     required String senderId,
     required String receiverId,
@@ -19,11 +17,11 @@ class MessagesService {
     final cleanedContent = content.trim();
 
     if (cleanedContent.isEmpty) {
-      return;
+      throw ArgumentError('Message cannot be empty!!!!');
     }
 
     final message = ChatMessage(
-      id: 10000 + _random.nextInt(80000),
+      id: Ulid().toBase32(),
       conversationId: conversationId,
       senderId: senderId,
       receiverId: receiverId,
@@ -33,5 +31,6 @@ class MessagesService {
     );
 
     _messages.add(message);
+    return message;
   }
 }

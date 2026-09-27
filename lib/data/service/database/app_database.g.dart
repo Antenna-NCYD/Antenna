@@ -173,16 +173,12 @@ class $MessagesTable extends Messages
   $MessagesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _conversationIdMeta = const VerificationMeta(
     'conversationId',
@@ -274,6 +270,8 @@ class $MessagesTable extends Messages
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
     }
     if (data.containsKey('conversation_id')) {
       context.handle(
@@ -334,7 +332,7 @@ class $MessagesTable extends Messages
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ChatMessage(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
       conversationId: attachedDatabase.typeMapping.read(
@@ -371,13 +369,14 @@ class $MessagesTable extends Messages
 }
 
 class MessagesCompanion extends UpdateCompanion<ChatMessage> {
-  final Value<int> id;
+  final Value<String> id;
   final Value<String> conversationId;
   final Value<String> senderId;
   final Value<String> receiverId;
   final Value<String> content;
   final Value<DateTime> sentAt;
   final Value<bool> isRead;
+  final Value<int> rowid;
   const MessagesCompanion({
     this.id = const Value.absent(),
     this.conversationId = const Value.absent(),
@@ -386,28 +385,32 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
     this.content = const Value.absent(),
     this.sentAt = const Value.absent(),
     this.isRead = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   MessagesCompanion.insert({
-    this.id = const Value.absent(),
+    required String id,
     required String conversationId,
     required String senderId,
     required String receiverId,
     required String content,
     required DateTime sentAt,
     this.isRead = const Value.absent(),
-  }) : conversationId = Value(conversationId),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       conversationId = Value(conversationId),
        senderId = Value(senderId),
        receiverId = Value(receiverId),
        content = Value(content),
        sentAt = Value(sentAt);
   static Insertable<ChatMessage> custom({
-    Expression<int>? id,
+    Expression<String>? id,
     Expression<String>? conversationId,
     Expression<String>? senderId,
     Expression<String>? receiverId,
     Expression<String>? content,
     Expression<DateTime>? sentAt,
     Expression<bool>? isRead,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -417,17 +420,19 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
       if (content != null) 'content': content,
       if (sentAt != null) 'sent_at': sentAt,
       if (isRead != null) 'is_read': isRead,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   MessagesCompanion copyWith({
-    Value<int>? id,
+    Value<String>? id,
     Value<String>? conversationId,
     Value<String>? senderId,
     Value<String>? receiverId,
     Value<String>? content,
     Value<DateTime>? sentAt,
     Value<bool>? isRead,
+    Value<int>? rowid,
   }) {
     return MessagesCompanion(
       id: id ?? this.id,
@@ -437,6 +442,7 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
       content: content ?? this.content,
       sentAt: sentAt ?? this.sentAt,
       isRead: isRead ?? this.isRead,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -444,7 +450,7 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<String>(id.value);
     }
     if (conversationId.present) {
       map['conversation_id'] = Variable<String>(conversationId.value);
@@ -464,6 +470,9 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
     if (isRead.present) {
       map['is_read'] = Variable<bool>(isRead.value);
     }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
     return map;
   }
 
@@ -476,7 +485,8 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
           ..write('receiverId: $receiverId, ')
           ..write('content: $content, ')
           ..write('sentAt: $sentAt, ')
-          ..write('isRead: $isRead')
+          ..write('isRead: $isRead, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -665,23 +675,25 @@ typedef $$ExampleEntriesTableProcessedTableManager =
     >;
 typedef $$MessagesTableCreateCompanionBuilder =
     MessagesCompanion Function({
-      Value<int> id,
+      required String id,
       required String conversationId,
       required String senderId,
       required String receiverId,
       required String content,
       required DateTime sentAt,
       Value<bool> isRead,
+      Value<int> rowid,
     });
 typedef $$MessagesTableUpdateCompanionBuilder =
     MessagesCompanion Function({
-      Value<int> id,
+      Value<String> id,
       Value<String> conversationId,
       Value<String> senderId,
       Value<String> receiverId,
       Value<String> content,
       Value<DateTime> sentAt,
       Value<bool> isRead,
+      Value<int> rowid,
     });
 
 class $$MessagesTableFilterComposer
@@ -693,7 +705,7 @@ class $$MessagesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
+  ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
@@ -738,7 +750,7 @@ class $$MessagesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
+  ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
@@ -783,7 +795,7 @@ class $$MessagesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get conversationId => $composableBuilder(
@@ -840,13 +852,14 @@ class $$MessagesTableTableManager
               $$MessagesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                Value<String> id = const Value.absent(),
                 Value<String> conversationId = const Value.absent(),
                 Value<String> senderId = const Value.absent(),
                 Value<String> receiverId = const Value.absent(),
                 Value<String> content = const Value.absent(),
                 Value<DateTime> sentAt = const Value.absent(),
                 Value<bool> isRead = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion(
                 id: id,
                 conversationId: conversationId,
@@ -855,16 +868,18 @@ class $$MessagesTableTableManager
                 content: content,
                 sentAt: sentAt,
                 isRead: isRead,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                required String id,
                 required String conversationId,
                 required String senderId,
                 required String receiverId,
                 required String content,
                 required DateTime sentAt,
                 Value<bool> isRead = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion.insert(
                 id: id,
                 conversationId: conversationId,
@@ -873,6 +888,7 @@ class $$MessagesTableTableManager
                 content: content,
                 sentAt: sentAt,
                 isRead: isRead,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(

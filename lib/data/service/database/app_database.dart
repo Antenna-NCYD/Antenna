@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   final bool validateSchemaOnOpen;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -48,14 +48,39 @@ class AppDatabase extends _$AppDatabase {
       onCreate: (Migrator m) async {
         await m.createAll();
       },
-      onUpgrade: stepByStep(
-        from1To2: (m, schema) async {
-          await m.addColumn(schema.exampleEntries, schema.exampleEntries.note);
-        },
-        from2To3: (m, schema) async {
-          await m.createTable(schema.messages);
-        },
-      ),
+
+      onUpgrade: (Migrator m, int from, int to) async {
+        await customStatement('PRAGMA foreign_keys = OFF;');
+
+        await transaction(() async {
+          await stepByStep(
+            from1To2: (m, schema) async {
+              await m.addColumn(
+                schema.exampleEntries,
+                schema.exampleEntries.note,
+              );
+            },
+            from2To3: (m, schema) async {
+              await m.createTable(schema.messages);
+            },
+            from3To4: (m, schema) async {
+              await m.deleteTable('messages');
+              await m.createTable(schema.messages);
+            },
+          )(m, from, to);
+        });
+
+        if (kDebugMode) {
+          final wrongForeignKeys = await customSelect(
+            'PRAGMA foreign_key_check;',
+          ).get();
+          assert(
+            wrongForeignKeys.isEmpty,
+            '${wrongForeignKeys.map((e) => e.data)}',
+          );
+        }
+      },
+
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
         if (validateSchemaOnOpen) {
