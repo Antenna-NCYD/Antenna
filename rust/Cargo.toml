@@ -4,12 +4,13 @@ version = "0.1.0"
 edition = "2021"
 
 [lib]
-crate-type = ["cdylib", "staticlib"]
+name = "rust_lib_antenna"
+crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
 
-libp2p = { version = "0.57.0", features = ["tcp", "tls", "noise", "yamux", "gossipsub", "mdns", "macros", "tokio", "ping", "relay", "dcutr", "relay", "identify", "quic", "request-response", "json"] }
+libp2p = { version = "0.57.0", features = ["tcp", "tls", "noise", "yamux", "gossipsub", "mdns", "macros", "tokio", "ping", "relay", "dcutr", "identify", "quic", "request-response", "json"] }
 libp2p-webrtc = { version = "0.10.0-alpha", features = ["tokio"]}
 libp2p-stream = "0.5.0-alpha"
 
@@ -23,6 +24,10 @@ serde_json = "1.0"
 json = "0.12.4"
 libp2p-identity = { version = "0.3.0"}
 rand = "0.10.2"
+
+[dev-dependencies]
+libp2p-swarm-test = "0.7.0"
+tokio = { version = "1", features = ["full", "test-util"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

@@ -1,6 +1,7 @@
 use crate::data::discovered_peer::DiscoveredPeer;
 use std::collections::HashSet;
 
+#[derive(Debug, Clone)]
 pub struct DiscoveredPeerModel {
     pub name: String,
     pub multiaddrs: HashSet<String>,

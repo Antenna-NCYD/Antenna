@@ -21,3 +21,9 @@ impl DiscoveredPeer {
         }
     }
 }
+
+impl Default for DiscoveredPeer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
