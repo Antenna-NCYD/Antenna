@@ -6,6 +6,7 @@
 import 'api/antenna_domain_command.dart';
 import 'api/antenna_domain_event.dart';
 import 'api/antenna_initiator.dart';
+import 'api/model/discovered_peer.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -318,12 +319,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Map<String, DiscoveredPeerModel>
+  dco_decode_Map_String_discovered_peer_model_None(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return Map.fromEntries(
+      dco_decode_list_record_string_discovered_peer_model(
+        raw,
+      ).map((e) => MapEntry(e.$1, e.$2)),
+    );
+  }
+
+  @protected
   AntennaInitiator
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return AntennaInitiatorImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  Set<String> dco_decode_Set_String_None(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return Set.from(dco_decode_list_String(raw));
   }
 
   @protected
@@ -352,6 +370,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainCommand_EndCall(peerId: dco_decode_String(raw[1]));
       case 2:
         return AntennaDomainCommand_PublishIdentity();
+      case 3:
+        return AntennaDomainCommand_FetchDiscoveredPeers();
       default:
         throw Exception("unreachable");
     }
@@ -369,10 +389,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           address: dco_decode_String(raw[2]),
         );
       case 2:
+        return AntennaDomainEvent_PeerInfoAcquired(
+          peerId: dco_decode_String(raw[1]),
+          name: dco_decode_String(raw[2]),
+        );
+      case 3:
+        return AntennaDomainEvent_AllDiscoveredPeers(
+          peers: dco_decode_Map_String_discovered_peer_model_None(raw[1]),
+        );
+      case 4:
+        return AntennaDomainEvent_PeerExpireMultiaddr(
+          peerId: dco_decode_String(raw[1]),
+          multiaddr: dco_decode_String(raw[2]),
+        );
+      case 5:
         return AntennaDomainEvent_PeerExpired(
           peerId: dco_decode_String(raw[1]),
         );
-      case 3:
+      case 6:
         return AntennaDomainEvent_PeerIdentified(
           peerId: dco_decode_String(raw[1]),
           agentVersion: dco_decode_String(raw[2]),
@@ -391,9 +425,51 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DiscoveredPeerModel dco_decode_discovered_peer_model(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return DiscoveredPeerModel(
+      name: dco_decode_String(arr[0]),
+      multiaddrs: dco_decode_Set_String_None(arr[1]),
+    );
+  }
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_String).toList();
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  List<(String, DiscoveredPeerModel)>
+  dco_decode_list_record_string_discovered_peer_model(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_record_string_discovered_peer_model)
+        .toList();
+  }
+
+  @protected
+  (String, DiscoveredPeerModel) dco_decode_record_string_discovered_peer_model(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2) {
+      throw Exception('Expected 2 elements, got ${arr.length}');
+    }
+    return (
+      dco_decode_String(arr[0]),
+      dco_decode_discovered_peer_model(arr[1]),
+    );
   }
 
   @protected
@@ -458,6 +534,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Map<String, DiscoveredPeerModel>
+  sse_decode_Map_String_discovered_peer_model_None(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_list_record_string_discovered_peer_model(
+      deserializer,
+    );
+    return Map.fromEntries(inner.map((e) => MapEntry(e.$1, e.$2)));
+  }
+
+  @protected
   AntennaInitiator
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
     SseDeserializer deserializer,
@@ -467,6 +555,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
+  }
+
+  @protected
+  Set<String> sse_decode_Set_String_None(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_list_String(deserializer);
+    return Set.from(inner);
   }
 
   @protected
@@ -503,6 +598,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainCommand_EndCall(peerId: var_peerId);
       case 2:
         return AntennaDomainCommand_PublishIdentity();
+      case 3:
+        return AntennaDomainCommand_FetchDiscoveredPeers();
       default:
         throw UnimplementedError('');
     }
@@ -528,8 +625,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 2:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_PeerExpired(peerId: var_peerId);
+        var var_name = sse_decode_String(deserializer);
+        return AntennaDomainEvent_PeerInfoAcquired(
+          peerId: var_peerId,
+          name: var_name,
+        );
       case 3:
+        var var_peers = sse_decode_Map_String_discovered_peer_model_None(
+          deserializer,
+        );
+        return AntennaDomainEvent_AllDiscoveredPeers(peers: var_peers);
+      case 4:
+        var var_peerId = sse_decode_String(deserializer);
+        var var_multiaddr = sse_decode_String(deserializer);
+        return AntennaDomainEvent_PeerExpireMultiaddr(
+          peerId: var_peerId,
+          multiaddr: var_multiaddr,
+        );
+      case 5:
+        var var_peerId = sse_decode_String(deserializer);
+        return AntennaDomainEvent_PeerExpired(peerId: var_peerId);
+      case 6:
         var var_peerId = sse_decode_String(deserializer);
         var var_agentVersion = sse_decode_String(deserializer);
         return AntennaDomainEvent_PeerIdentified(
@@ -550,10 +666,57 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DiscoveredPeerModel sse_decode_discovered_peer_model(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_multiaddrs = sse_decode_Set_String_None(deserializer);
+    return DiscoveredPeerModel(name: var_name, multiaddrs: var_multiaddrs);
+  }
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  List<(String, DiscoveredPeerModel)>
+  sse_decode_list_record_string_discovered_peer_model(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <(String, DiscoveredPeerModel)>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_record_string_discovered_peer_model(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  (String, DiscoveredPeerModel) sse_decode_record_string_discovered_peer_model(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_field0 = sse_decode_String(deserializer);
+    var var_field1 = sse_decode_discovered_peer_model(deserializer);
+    return (var_field0, var_field1);
   }
 
   @protected
@@ -634,6 +797,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_Map_String_discovered_peer_model_None(
+    Map<String, DiscoveredPeerModel> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_record_string_discovered_peer_model(
+      self.entries.map((e) => (e.key, e.value)).toList(),
+      serializer,
+    );
+  }
+
+  @protected
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
     AntennaInitiator self,
@@ -644,6 +819,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       (self as AntennaInitiatorImpl).frbInternalSseEncode(move: null),
       serializer,
     );
+  }
+
+  @protected
+  void sse_encode_Set_String_None(Set<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_String(self.toList(), serializer);
   }
 
   @protected
@@ -688,6 +869,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_String(peerId, serializer);
       case AntennaDomainCommand_PublishIdentity():
         sse_encode_i_32(2, serializer);
+      case AntennaDomainCommand_FetchDiscoveredPeers():
+        sse_encode_i_32(3, serializer);
     }
   }
 
@@ -708,14 +891,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(1, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(address, serializer);
-      case AntennaDomainEvent_PeerExpired(peerId: final peerId):
+      case AntennaDomainEvent_PeerInfoAcquired(
+        peerId: final peerId,
+        name: final name,
+      ):
         sse_encode_i_32(2, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(name, serializer);
+      case AntennaDomainEvent_AllDiscoveredPeers(peers: final peers):
+        sse_encode_i_32(3, serializer);
+        sse_encode_Map_String_discovered_peer_model_None(peers, serializer);
+      case AntennaDomainEvent_PeerExpireMultiaddr(
+        peerId: final peerId,
+        multiaddr: final multiaddr,
+      ):
+        sse_encode_i_32(4, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(multiaddr, serializer);
+      case AntennaDomainEvent_PeerExpired(peerId: final peerId):
+        sse_encode_i_32(5, serializer);
         sse_encode_String(peerId, serializer);
       case AntennaDomainEvent_PeerIdentified(
         peerId: final peerId,
         agentVersion: final agentVersion,
       ):
-        sse_encode_i_32(3, serializer);
+        sse_encode_i_32(6, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(agentVersion, serializer);
     }
@@ -731,6 +931,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_discovered_peer_model(
+    DiscoveredPeerModel self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_Set_String_None(self.multiaddrs, serializer);
+  }
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_String(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
@@ -738,6 +957,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_list_record_string_discovered_peer_model(
+    List<(String, DiscoveredPeerModel)> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_record_string_discovered_peer_model(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_record_string_discovered_peer_model(
+    (String, DiscoveredPeerModel) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.$1, serializer);
+    sse_encode_discovered_peer_model(self.$2, serializer);
   }
 
   @protected

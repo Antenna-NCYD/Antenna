@@ -4,7 +4,6 @@ import '../../../data/repositories/contacts_repository.dart';
 import '../../../data/repositories/discovery_repository.dart';
 import '../../../data/repositories/meeting_repository.dart';
 import '../../../data/service/contacts_service.dart';
-import '../../../data/service/discovery_service.dart';
 import '../../features/discovery/view/discovery.dart';
 import '../../features/discovery/view_models/discovery_vm.dart';
 import '../../features/home/view/home.dart';
@@ -20,23 +19,30 @@ class NavBar extends StatefulWidget {
 class _NavBar extends State<NavBar> {
   late final List<Widget> pages;
 
+  late final DiscoveryViewModel _discoveryRepository;
+
   int currentPage = 0;
+
+  @override
+  void dispose() {
+    _discoveryRepository.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    _discoveryRepository = DiscoveryViewModel(
+      context.read<DiscoveryRepository>(),
+      context.read<MeetingRepository>(),
+    );
     pages = [
       Home(
         contactsViewModel: ContactsViewModel(
           ContactsRepository(ContactsService()),
         ),
       ),
-      Discovery(
-        discoveryViewModel: DiscoveryViewModel(
-          DiscoveryRepository(DiscoveryService()),
-          context.read<MeetingRepository>(),
-        ),
-      ),
+      Discovery(discoveryViewModel: _discoveryRepository),
     ];
   }
 

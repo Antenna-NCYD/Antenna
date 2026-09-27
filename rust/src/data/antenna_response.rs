@@ -3,5 +3,14 @@ use serde::{Deserialize, Serialize};
 #[flutter_rust_bridge::frb(ignore)]
 #[derive(Serialize, Deserialize, Debug)]
 pub enum AntennaSignalingResponse {
-    CallRingTrying { peer_id: String },
+    // Voicecall
+    CallRingTrying {
+        peer_id: String,
+    },
+
+    // Discovery
+    PeerInfo {
+        // TODO : Once this and profiling are finished, add more necessary values here.
+        name: String,
+    },
 }

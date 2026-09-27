@@ -20,4 +20,6 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
       AntennaDomainCommand_EndCall;
   const factory AntennaDomainCommand.publishIdentity() =
       AntennaDomainCommand_PublishIdentity;
+  const factory AntennaDomainCommand.fetchDiscoveredPeers() =
+      AntennaDomainCommand_FetchDiscoveredPeers;
 }
