@@ -3,6 +3,7 @@ import 'package:provider/single_child_widget.dart';
 
 import '../data/service/messages_service.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
+import '../data/repositories/discovery_repository.dart';
 import '../data/repositories/example_repository.dart';
 import '../data/repositories/meeting_repository.dart';
 import '../data/repositories/peer_identity_repository.dart';
@@ -27,6 +28,11 @@ List<SingleChildWidget> providers({
   Provider(create: (context) => NetworkService(initiator), lazy: false),
   Provider(
     create: (context) => PeerIdentityRepository(context.read()),
+    dispose: (context, repository) => repository.dispose(),
+    lazy: false,
+  ),
+  ListenableProvider(
+    create: (context) => DiscoveryRepository(context.read()),
     dispose: (context, repository) => repository.dispose(),
     lazy: false,
   ),

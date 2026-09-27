@@ -56,12 +56,15 @@ extension AntennaDomainEventPatterns on AntennaDomainEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainEvent_Text value)?  text,TResult Function( AntennaDomainEvent_PeerDiscovered value)?  peerDiscovered,TResult Function( AntennaDomainEvent_PeerExpired value)?  peerExpired,TResult Function( AntennaDomainEvent_PeerIdentified value)?  peerIdentified,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainEvent_Text value)?  text,TResult Function( AntennaDomainEvent_PeerDiscovered value)?  peerDiscovered,TResult Function( AntennaDomainEvent_PeerInfoAcquired value)?  peerInfoAcquired,TResult Function( AntennaDomainEvent_AllDiscoveredPeers value)?  allDiscoveredPeers,TResult Function( AntennaDomainEvent_PeerExpireMultiaddr value)?  peerExpireMultiaddr,TResult Function( AntennaDomainEvent_PeerExpired value)?  peerExpired,TResult Function( AntennaDomainEvent_PeerIdentified value)?  peerIdentified,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text() when text != null:
 return text(_that);case AntennaDomainEvent_PeerDiscovered() when peerDiscovered != null:
-return peerDiscovered(_that);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
+return peerDiscovered(_that);case AntennaDomainEvent_PeerInfoAcquired() when peerInfoAcquired != null:
+return peerInfoAcquired(_that);case AntennaDomainEvent_AllDiscoveredPeers() when allDiscoveredPeers != null:
+return allDiscoveredPeers(_that);case AntennaDomainEvent_PeerExpireMultiaddr() when peerExpireMultiaddr != null:
+return peerExpireMultiaddr(_that);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
 return peerExpired(_that);case AntennaDomainEvent_PeerIdentified() when peerIdentified != null:
 return peerIdentified(_that);case _:
   return orElse();
@@ -81,12 +84,15 @@ return peerIdentified(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainEvent_Text value)  text,required TResult Function( AntennaDomainEvent_PeerDiscovered value)  peerDiscovered,required TResult Function( AntennaDomainEvent_PeerExpired value)  peerExpired,required TResult Function( AntennaDomainEvent_PeerIdentified value)  peerIdentified,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainEvent_Text value)  text,required TResult Function( AntennaDomainEvent_PeerDiscovered value)  peerDiscovered,required TResult Function( AntennaDomainEvent_PeerInfoAcquired value)  peerInfoAcquired,required TResult Function( AntennaDomainEvent_AllDiscoveredPeers value)  allDiscoveredPeers,required TResult Function( AntennaDomainEvent_PeerExpireMultiaddr value)  peerExpireMultiaddr,required TResult Function( AntennaDomainEvent_PeerExpired value)  peerExpired,required TResult Function( AntennaDomainEvent_PeerIdentified value)  peerIdentified,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text():
 return text(_that);case AntennaDomainEvent_PeerDiscovered():
-return peerDiscovered(_that);case AntennaDomainEvent_PeerExpired():
+return peerDiscovered(_that);case AntennaDomainEvent_PeerInfoAcquired():
+return peerInfoAcquired(_that);case AntennaDomainEvent_AllDiscoveredPeers():
+return allDiscoveredPeers(_that);case AntennaDomainEvent_PeerExpireMultiaddr():
+return peerExpireMultiaddr(_that);case AntennaDomainEvent_PeerExpired():
 return peerExpired(_that);case AntennaDomainEvent_PeerIdentified():
 return peerIdentified(_that);}
 }
@@ -102,12 +108,15 @@ return peerIdentified(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainEvent_Text value)?  text,TResult? Function( AntennaDomainEvent_PeerDiscovered value)?  peerDiscovered,TResult? Function( AntennaDomainEvent_PeerExpired value)?  peerExpired,TResult? Function( AntennaDomainEvent_PeerIdentified value)?  peerIdentified,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainEvent_Text value)?  text,TResult? Function( AntennaDomainEvent_PeerDiscovered value)?  peerDiscovered,TResult? Function( AntennaDomainEvent_PeerInfoAcquired value)?  peerInfoAcquired,TResult? Function( AntennaDomainEvent_AllDiscoveredPeers value)?  allDiscoveredPeers,TResult? Function( AntennaDomainEvent_PeerExpireMultiaddr value)?  peerExpireMultiaddr,TResult? Function( AntennaDomainEvent_PeerExpired value)?  peerExpired,TResult? Function( AntennaDomainEvent_PeerIdentified value)?  peerIdentified,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text() when text != null:
 return text(_that);case AntennaDomainEvent_PeerDiscovered() when peerDiscovered != null:
-return peerDiscovered(_that);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
+return peerDiscovered(_that);case AntennaDomainEvent_PeerInfoAcquired() when peerInfoAcquired != null:
+return peerInfoAcquired(_that);case AntennaDomainEvent_AllDiscoveredPeers() when allDiscoveredPeers != null:
+return allDiscoveredPeers(_that);case AntennaDomainEvent_PeerExpireMultiaddr() when peerExpireMultiaddr != null:
+return peerExpireMultiaddr(_that);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
 return peerExpired(_that);case AntennaDomainEvent_PeerIdentified() when peerIdentified != null:
 return peerIdentified(_that);case _:
   return null;
@@ -126,11 +135,14 @@ return peerIdentified(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String field0)?  text,TResult Function( String peerId,  String address)?  peerDiscovered,TResult Function( String peerId)?  peerExpired,TResult Function( String peerId,  String agentVersion)?  peerIdentified,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String field0)?  text,TResult Function( String peerId,  String address)?  peerDiscovered,TResult Function( String peerId,  String name)?  peerInfoAcquired,TResult Function( Map<String, DiscoveredPeerModel> peers)?  allDiscoveredPeers,TResult Function( String peerId,  String multiaddr)?  peerExpireMultiaddr,TResult Function( String peerId)?  peerExpired,TResult Function( String peerId,  String agentVersion)?  peerIdentified,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text() when text != null:
 return text(_that.field0);case AntennaDomainEvent_PeerDiscovered() when peerDiscovered != null:
-return peerDiscovered(_that.peerId,_that.address);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
+return peerDiscovered(_that.peerId,_that.address);case AntennaDomainEvent_PeerInfoAcquired() when peerInfoAcquired != null:
+return peerInfoAcquired(_that.peerId,_that.name);case AntennaDomainEvent_AllDiscoveredPeers() when allDiscoveredPeers != null:
+return allDiscoveredPeers(_that.peers);case AntennaDomainEvent_PeerExpireMultiaddr() when peerExpireMultiaddr != null:
+return peerExpireMultiaddr(_that.peerId,_that.multiaddr);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
 return peerExpired(_that.peerId);case AntennaDomainEvent_PeerIdentified() when peerIdentified != null:
 return peerIdentified(_that.peerId,_that.agentVersion);case _:
   return orElse();
@@ -150,11 +162,14 @@ return peerIdentified(_that.peerId,_that.agentVersion);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String field0)  text,required TResult Function( String peerId,  String address)  peerDiscovered,required TResult Function( String peerId)  peerExpired,required TResult Function( String peerId,  String agentVersion)  peerIdentified,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String field0)  text,required TResult Function( String peerId,  String address)  peerDiscovered,required TResult Function( String peerId,  String name)  peerInfoAcquired,required TResult Function( Map<String, DiscoveredPeerModel> peers)  allDiscoveredPeers,required TResult Function( String peerId,  String multiaddr)  peerExpireMultiaddr,required TResult Function( String peerId)  peerExpired,required TResult Function( String peerId,  String agentVersion)  peerIdentified,}) {final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text():
 return text(_that.field0);case AntennaDomainEvent_PeerDiscovered():
-return peerDiscovered(_that.peerId,_that.address);case AntennaDomainEvent_PeerExpired():
+return peerDiscovered(_that.peerId,_that.address);case AntennaDomainEvent_PeerInfoAcquired():
+return peerInfoAcquired(_that.peerId,_that.name);case AntennaDomainEvent_AllDiscoveredPeers():
+return allDiscoveredPeers(_that.peers);case AntennaDomainEvent_PeerExpireMultiaddr():
+return peerExpireMultiaddr(_that.peerId,_that.multiaddr);case AntennaDomainEvent_PeerExpired():
 return peerExpired(_that.peerId);case AntennaDomainEvent_PeerIdentified():
 return peerIdentified(_that.peerId,_that.agentVersion);}
 }
@@ -170,11 +185,14 @@ return peerIdentified(_that.peerId,_that.agentVersion);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String field0)?  text,TResult? Function( String peerId,  String address)?  peerDiscovered,TResult? Function( String peerId)?  peerExpired,TResult? Function( String peerId,  String agentVersion)?  peerIdentified,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String field0)?  text,TResult? Function( String peerId,  String address)?  peerDiscovered,TResult? Function( String peerId,  String name)?  peerInfoAcquired,TResult? Function( Map<String, DiscoveredPeerModel> peers)?  allDiscoveredPeers,TResult? Function( String peerId,  String multiaddr)?  peerExpireMultiaddr,TResult? Function( String peerId)?  peerExpired,TResult? Function( String peerId,  String agentVersion)?  peerIdentified,}) {final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text() when text != null:
 return text(_that.field0);case AntennaDomainEvent_PeerDiscovered() when peerDiscovered != null:
-return peerDiscovered(_that.peerId,_that.address);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
+return peerDiscovered(_that.peerId,_that.address);case AntennaDomainEvent_PeerInfoAcquired() when peerInfoAcquired != null:
+return peerInfoAcquired(_that.peerId,_that.name);case AntennaDomainEvent_AllDiscoveredPeers() when allDiscoveredPeers != null:
+return allDiscoveredPeers(_that.peers);case AntennaDomainEvent_PeerExpireMultiaddr() when peerExpireMultiaddr != null:
+return peerExpireMultiaddr(_that.peerId,_that.multiaddr);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
 return peerExpired(_that.peerId);case AntennaDomainEvent_PeerIdentified() when peerIdentified != null:
 return peerIdentified(_that.peerId,_that.agentVersion);case _:
   return null;
@@ -315,6 +333,220 @@ class _$AntennaDomainEvent_PeerDiscoveredCopyWithImpl<$Res>
   return _then(AntennaDomainEvent_PeerDiscovered(
 peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
 as String,address: null == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainEvent_PeerInfoAcquired extends AntennaDomainEvent {
+  const AntennaDomainEvent_PeerInfoAcquired({required this.peerId, required this.name}): super._();
+  
+
+ final  String peerId;
+ final  String name;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainEvent_PeerInfoAcquiredCopyWith<AntennaDomainEvent_PeerInfoAcquired> get copyWith => _$AntennaDomainEvent_PeerInfoAcquiredCopyWithImpl<AntennaDomainEvent_PeerInfoAcquired>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainEvent_PeerInfoAcquired&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.name, name) || other.name == name));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,peerId,name);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainEvent.peerInfoAcquired(peerId: $peerId, name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainEvent_PeerInfoAcquiredCopyWith<$Res> implements $AntennaDomainEventCopyWith<$Res> {
+  factory $AntennaDomainEvent_PeerInfoAcquiredCopyWith(AntennaDomainEvent_PeerInfoAcquired value, $Res Function(AntennaDomainEvent_PeerInfoAcquired) _then) = _$AntennaDomainEvent_PeerInfoAcquiredCopyWithImpl;
+@useResult
+$Res call({
+ String peerId, String name
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainEvent_PeerInfoAcquiredCopyWithImpl<$Res>
+    implements $AntennaDomainEvent_PeerInfoAcquiredCopyWith<$Res> {
+  _$AntennaDomainEvent_PeerInfoAcquiredCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainEvent_PeerInfoAcquired _self;
+  final $Res Function(AntennaDomainEvent_PeerInfoAcquired) _then;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? peerId = null,Object? name = null,}) {
+  return _then(AntennaDomainEvent_PeerInfoAcquired(
+peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainEvent_AllDiscoveredPeers extends AntennaDomainEvent {
+  const AntennaDomainEvent_AllDiscoveredPeers({required  Map<String, DiscoveredPeerModel> peers}): _peers = peers,super._();
+  
+
+ final  Map<String, DiscoveredPeerModel> _peers;
+ Map<String, DiscoveredPeerModel> get peers {
+  if (_peers is EqualUnmodifiableMapView) return _peers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_peers);
+}
+
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainEvent_AllDiscoveredPeersCopyWith<AntennaDomainEvent_AllDiscoveredPeers> get copyWith => _$AntennaDomainEvent_AllDiscoveredPeersCopyWithImpl<AntennaDomainEvent_AllDiscoveredPeers>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainEvent_AllDiscoveredPeers&&const DeepCollectionEquality().equals(other.peers, _peers));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_peers));
+}
+
+@override
+String toString() {
+    return 'AntennaDomainEvent.allDiscoveredPeers(peers: $peers)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainEvent_AllDiscoveredPeersCopyWith<$Res> implements $AntennaDomainEventCopyWith<$Res> {
+  factory $AntennaDomainEvent_AllDiscoveredPeersCopyWith(AntennaDomainEvent_AllDiscoveredPeers value, $Res Function(AntennaDomainEvent_AllDiscoveredPeers) _then) = _$AntennaDomainEvent_AllDiscoveredPeersCopyWithImpl;
+@useResult
+$Res call({
+ Map<String, DiscoveredPeerModel> peers
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainEvent_AllDiscoveredPeersCopyWithImpl<$Res>
+    implements $AntennaDomainEvent_AllDiscoveredPeersCopyWith<$Res> {
+  _$AntennaDomainEvent_AllDiscoveredPeersCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainEvent_AllDiscoveredPeers _self;
+  final $Res Function(AntennaDomainEvent_AllDiscoveredPeers) _then;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? peers = null,}) {
+  return _then(AntennaDomainEvent_AllDiscoveredPeers(
+peers: null == peers ? _self._peers : peers // ignore: cast_nullable_to_non_nullable
+as Map<String, DiscoveredPeerModel>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainEvent_PeerExpireMultiaddr extends AntennaDomainEvent {
+  const AntennaDomainEvent_PeerExpireMultiaddr({required this.peerId, required this.multiaddr}): super._();
+  
+
+ final  String peerId;
+ final  String multiaddr;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainEvent_PeerExpireMultiaddrCopyWith<AntennaDomainEvent_PeerExpireMultiaddr> get copyWith => _$AntennaDomainEvent_PeerExpireMultiaddrCopyWithImpl<AntennaDomainEvent_PeerExpireMultiaddr>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainEvent_PeerExpireMultiaddr&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.multiaddr, multiaddr) || other.multiaddr == multiaddr));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,peerId,multiaddr);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainEvent.peerExpireMultiaddr(peerId: $peerId, multiaddr: $multiaddr)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainEvent_PeerExpireMultiaddrCopyWith<$Res> implements $AntennaDomainEventCopyWith<$Res> {
+  factory $AntennaDomainEvent_PeerExpireMultiaddrCopyWith(AntennaDomainEvent_PeerExpireMultiaddr value, $Res Function(AntennaDomainEvent_PeerExpireMultiaddr) _then) = _$AntennaDomainEvent_PeerExpireMultiaddrCopyWithImpl;
+@useResult
+$Res call({
+ String peerId, String multiaddr
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainEvent_PeerExpireMultiaddrCopyWithImpl<$Res>
+    implements $AntennaDomainEvent_PeerExpireMultiaddrCopyWith<$Res> {
+  _$AntennaDomainEvent_PeerExpireMultiaddrCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainEvent_PeerExpireMultiaddr _self;
+  final $Res Function(AntennaDomainEvent_PeerExpireMultiaddr) _then;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? peerId = null,Object? multiaddr = null,}) {
+  return _then(AntennaDomainEvent_PeerExpireMultiaddr(
+peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
+as String,multiaddr: null == multiaddr ? _self.multiaddr : multiaddr // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

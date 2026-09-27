@@ -3,7 +3,6 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::AntennaBehaviour;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::core::tokio_runtime;
-use crate::data::antenna_internal_command::AntennaInternalCommand;
 use crate::frb_generated::StreamSink;
 use libp2p::{identity, noise, tcp, yamux, Swarm, SwarmBuilder};
 use libp2p_identity::PeerId;
@@ -16,9 +15,6 @@ use tokio::sync::mpsc;
 pub struct AntennaInitiator {
     local_key: identity::Keypair,
     local_peer_id: PeerId,
-    #[allow(dead_code)]
-    cmd_tx: mpsc::UnboundedSender<AntennaInternalCommand>,
-    internal_cmd_rx: Option<mpsc::UnboundedReceiver<AntennaInternalCommand>>,
     domain_cmd_tx: mpsc::UnboundedSender<AntennaDomainCommand>,
     domain_cmd_rx: Option<mpsc::UnboundedReceiver<AntennaDomainCommand>>,
 }
@@ -33,15 +29,11 @@ impl AntennaInitiator {
     pub fn new() -> Self {
         let local_key = identity::Keypair::generate_ed25519();
         let local_peer_id = PeerId::from(local_key.public());
-        let (cmd_tx, cmd_rx_raw) = mpsc::unbounded_channel();
-        let internal_cmd_rx = Some(cmd_rx_raw);
         let (domain_cmd_tx, domain_cmd_rx_raw) = mpsc::unbounded_channel();
 
         Self {
             local_key,
             local_peer_id,
-            cmd_tx,
-            internal_cmd_rx,
             domain_cmd_tx,
             domain_cmd_rx: Some(domain_cmd_rx_raw),
         }
@@ -51,10 +43,6 @@ impl AntennaInitiator {
         let rt = tokio_runtime::get_runtime();
 
         // Option<> used to safely pass ownership of the internal_cmd_rx channel to the AntennaEngine
-        let internal_cmd_rx = self.internal_cmd_rx.take().ok_or_else(|| {
-            anyhow::anyhow!("Initialize can only be called once, internal_cmd_rx is already taken")
-        })?;
-
         let domain_cmd_rx = self.domain_cmd_rx.take().ok_or_else(|| {
             anyhow::anyhow!("Initialize can only be called once, domain_cmd_rx is already taken")
         })?;
@@ -62,9 +50,8 @@ impl AntennaInitiator {
         let swarm = AntennaInitiator::build_swarm(self.local_key.clone());
 
         let sink_arc = Arc::new(sink);
-        //let sink_clone = Arc::clone(&sink_arc);
 
-        let mut engine = AntennaEngine::new(swarm, internal_cmd_rx, domain_cmd_rx, sink_arc);
+        let mut engine = AntennaEngine::new(swarm, domain_cmd_rx, sink_arc);
         engine.listen_default()?;
 
         // We use a physical thread, so it never gets dropped or pooled by foreign runtimes
