@@ -30,7 +30,7 @@ class DiscoveryRepository extends ChangeNotifier {
     }
 
     _discoveredPeers[event.peerId]!.name = event.peerId;
-    _discoveredPeers[event.peerId]!.addresses.add(event.address);
+    _discoveredPeers[event.peerId]!.multiaddrs.add(event.address);
     notifyListeners();
   }
 
@@ -73,7 +73,7 @@ class DiscoveryRepository extends ChangeNotifier {
       );
       return;
     }
-    _discoveredPeers[event.peerId]!.addresses.remove(event.multiaddr);
+    _discoveredPeers[event.peerId]!.multiaddrs.remove(event.multiaddr);
     // No need to notify client
   }
 
