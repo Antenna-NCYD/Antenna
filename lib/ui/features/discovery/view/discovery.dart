@@ -1,6 +1,10 @@
+import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:antenna/ui/features/appel/view/appel.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
+import 'package:antenna/data/repositories/messages_repository.dart';
+import 'package:antenna/ui/features/messaging/view/messages.dart';
+import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
 
 class Discovery extends StatefulWidget {
   const Discovery({super.key, required this.discoveryViewModel});
@@ -16,11 +20,11 @@ class _Discovery extends State<Discovery> {
     super.initState();
   }
 
-  void _openPopup(BuildContext context, String username) {
+  void _openPopup(BuildContext pageContext, String username) {
     showDialog(
-      context: context,
+      context: pageContext,
       barrierDismissible: true,
-      builder: (BuildContext context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: Center(child: Text(username)),
           content: const Text(
@@ -33,12 +37,12 @@ class _Discovery extends State<Discovery> {
               children: [
                 IconButton(
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    Navigator.of(dialogContext).pop();
 
                     widget.discoveryViewModel.startCall(peerId: username);
 
                     Navigator.push(
-                      context,
+                      pageContext,
                       MaterialPageRoute(
                         builder: (context) => CallPage(username: username),
                       ),
@@ -55,7 +59,10 @@ class _Discovery extends State<Discovery> {
                 ),
                 const SizedBox(width: 16),
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    _openMessages(pageContext, username);
+                  },
                   icon: const Icon(Icons.message_rounded),
                   tooltip: 'Message',
                 ),
@@ -64,7 +71,7 @@ class _Discovery extends State<Discovery> {
 
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
+                Navigator.of(dialogContext).pop();
               },
               child: const Text('Close'),
             ),
@@ -97,6 +104,25 @@ class _Discovery extends State<Discovery> {
             },
           );
         },
+      ),
+    );
+  }
+
+  void _openMessages(BuildContext pageContext, String username) {
+    final messagesRepository = pageContext.read<MessagesRepository>();
+
+    Navigator.push(
+      pageContext,
+      MaterialPageRoute(
+        builder: (context) => MessagesScreen(
+          viewModel: MessagesViewModel(
+            messagesRepository: messagesRepository,
+            conversationId: 'current-user-$username',
+            currentUserId: 'current-user',
+            receiverId: username,
+            contactName: username,
+          ),
+        ),
       ),
     );
   }

@@ -9,6 +9,8 @@ import '../../../config/environment.dart';
 import '../../../domain/models/example_entry.dart';
 import 'app_database.steps.dart';
 import 'tables/example_table.dart';
+import 'tables/message_table.dart';
+import 'package:antenna/domain/models/chat_message.dart';
 
 part 'app_database.g.dart';
 
@@ -18,7 +20,7 @@ void configureConnection(CommonDatabase rawDb) {
   rawDb.execute('PRAGMA journal_mode = WAL;');
 }
 
-@DriftDatabase(tables: [ExampleEntries])
+@DriftDatabase(tables: [ExampleEntries, Messages])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.validateSchemaOnOpen = kDebugMode});
 
@@ -38,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   final bool validateSchemaOnOpen;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -46,22 +48,26 @@ class AppDatabase extends _$AppDatabase {
       onCreate: (Migrator m) async {
         await m.createAll();
       },
+
       onUpgrade: (Migrator m, int from, int to) async {
         await customStatement('PRAGMA foreign_keys = OFF;');
 
         await transaction(() async {
-          await m.runMigrationSteps(
-            from: from,
-            to: to,
-            steps: migrationSteps(
-              from1To2: (m, schema) async {
-                await m.addColumn(
-                  schema.exampleEntries,
-                  schema.exampleEntries.note,
-                );
-              },
-            ),
-          );
+          await stepByStep(
+            from1To2: (m, schema) async {
+              await m.addColumn(
+                schema.exampleEntries,
+                schema.exampleEntries.note,
+              );
+            },
+            from2To3: (m, schema) async {
+              await m.createTable(schema.messages);
+            },
+            from3To4: (m, schema) async {
+              await m.deleteTable('messages');
+              await m.createTable(schema.messages);
+            },
+          )(m, from, to);
         });
 
         if (kDebugMode) {
@@ -73,9 +79,8 @@ class AppDatabase extends _$AppDatabase {
             '${wrongForeignKeys.map((e) => e.data)}',
           );
         }
-
-        await customStatement('PRAGMA foreign_keys = ON;');
       },
+
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
         if (validateSchemaOnOpen) {

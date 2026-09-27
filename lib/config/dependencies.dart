@@ -1,6 +1,8 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../data/service/messages_service.dart';
+import 'package:antenna/data/repositories/messages_repository.dart';
 import '../data/repositories/discovery_repository.dart';
 import '../data/repositories/example_repository.dart';
 import '../data/repositories/meeting_repository.dart';
@@ -21,6 +23,8 @@ List<SingleChildWidget> providers({
     dispose: (context, database) => database.close(),
   ),
   Provider(create: (context) => ExampleRepository(context.read())),
+  Provider(create: (context) => MessagesService()),
+  Provider(create: (context) => MessagesRepository(context.read())),
   Provider(create: (context) => NetworkService(initiator), lazy: false),
   Provider(
     create: (context) => PeerIdentityRepository(context.read()),
