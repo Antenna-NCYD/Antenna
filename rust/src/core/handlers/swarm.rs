@@ -2,7 +2,6 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::AntennaBehaviourEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
-use crate::data::discovered_peer::DiscoveredPeer;
 use libp2p::multiaddr::Protocol;
 use libp2p::Multiaddr;
 use libp2p_identity::PeerId;
@@ -54,7 +53,7 @@ impl AntennaEngine {
         // Inserts discovered peer if missing. Otherwise pushes multiaddr
         self.discovered_peers
             .entry(*peer_id)
-            .or_insert(DiscoveredPeer::new())
+            .or_default()
             .multiaddrs
             .insert(address.clone());
 
