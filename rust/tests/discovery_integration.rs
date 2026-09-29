@@ -3,7 +3,6 @@ pub mod shared;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use shared::test_engine;
 
-
 #[tokio::test]
 async fn discovery_exchanges_peer_info() {
     let (mut engine_a, _tx_a, sink_a) = test_engine::setup_engine();

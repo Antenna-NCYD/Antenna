@@ -1,12 +1,12 @@
-use std::sync::Arc;
-use std::time::Duration;
+use crate::shared::mock_event_sink::MockEventSink;
 use libp2p::identity;
-use rust_lib_antenna::core::antenna_engine::AntennaEngine;
-use tokio::sync::mpsc;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::antenna_initiator::AntennaInitiator;
-use crate::shared::mock_event_sink::MockEventSink;
+use rust_lib_antenna::core::antenna_engine::AntennaEngine;
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::sync::mpsc;
 
 pub fn setup_engine() -> (
     AntennaEngine,

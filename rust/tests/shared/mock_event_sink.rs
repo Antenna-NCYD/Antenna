@@ -1,6 +1,6 @@
-use std::sync::Mutex;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::data::call_event_sink::CallEventSink;
+use std::sync::Mutex;
 
 pub struct MockEventSink {
     pub events: Mutex<Vec<AntennaDomainEvent>>,
