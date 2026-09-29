@@ -72,7 +72,8 @@ impl AntennaInitiator {
             .map_err(|_| anyhow::anyhow!("Failed to send command"))
     }
 
-    fn build_swarm(keypair: libp2p_identity::Keypair) -> Swarm<AntennaBehaviour> {
+    #[flutter_rust_bridge::frb(ignore)]
+    pub fn build_swarm(keypair: libp2p_identity::Keypair) -> Swarm<AntennaBehaviour> {
         let local_peer_id = PeerId::from(keypair.public());
 
         let certificate = Certificate::generate(&mut rand::rng()).unwrap();

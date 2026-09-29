@@ -9,7 +9,7 @@ import 'antenna_domain_event.dart';
 import 'model/discovered_peer.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `build_swarm`
+// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `build_swarm`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>
 abstract class AntennaInitiator implements RustOpaqueInterface {

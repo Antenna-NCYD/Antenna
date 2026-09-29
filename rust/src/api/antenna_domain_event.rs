@@ -4,6 +4,7 @@ use std::collections::HashMap;
 type PeerId = String;
 
 /// Events used to communicate from rust's side to the flutter's side
+#[derive(Debug, Clone)]
 pub enum AntennaDomainEvent {
     Text(String),
 

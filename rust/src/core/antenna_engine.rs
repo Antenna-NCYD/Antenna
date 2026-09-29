@@ -39,6 +39,10 @@ impl AntennaEngine {
         }
     }
 
+    pub fn get_local_peer_id(&self) -> String {
+        self.swarm.local_peer_id().to_string()
+    }
+
     /// Listens on all available network interfaces.
     pub fn listen_default(&mut self) -> anyhow::Result<()> {
         self.swarm
@@ -92,7 +96,7 @@ impl AntennaEngine {
         }
     }
 
-    pub(crate) fn send_swarm_request(
+    pub fn send_swarm_request(
         &mut self,
         req: AntennaSignalingRequest,
         target_peer_id: &PeerId,
