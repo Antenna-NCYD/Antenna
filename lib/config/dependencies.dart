@@ -7,6 +7,7 @@ import '../data/repositories/discovery_repository.dart';
 import '../data/repositories/example_repository.dart';
 import '../data/repositories/meeting_repository.dart';
 import '../data/repositories/peer_identity_repository.dart';
+import '../data/repositories/profile_repository.dart';
 import '../data/service/database/app_database.dart';
 import '../data/service/network_service.dart';
 import '../data/rust/api/antenna_initiator.dart';
@@ -37,4 +38,7 @@ List<SingleChildWidget> providers({
     lazy: false,
   ),
   Provider(create: (context) => MeetingRepository(context.read())),
+  Provider(
+    create: (context) => ProfileRepository(context.read(), context.read()),
+  ),
 ];

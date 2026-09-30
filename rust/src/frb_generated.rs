@@ -383,6 +383,12 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
         let mut tag_ = <i32>::sse_decode(deserializer);
         match tag_ {
             0 => {
+                let mut var_displayName = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile {
+                    display_name: var_displayName,
+                };
+            }
+            1 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_address = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::StartCall {
@@ -390,16 +396,16 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
                     address: var_address,
                 };
             }
-            1 => {
+            2 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::EndCall {
                     peer_id: var_peerId,
                 };
             }
-            2 => {
+            3 => {
                 return crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity;
             }
-            3 => {
+            4 => {
                 return crate::api::antenna_domain_command::AntennaDomainCommand::FetchDiscoveredPeers;
             }
             _ => {
@@ -662,23 +668,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::antenna_config::AntennaConfig
 impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::AntennaDomainCommand {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
+            crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile {
+                display_name,
+            } => [0.into_dart(), display_name.into_into_dart().into_dart()].into_dart(),
             crate::api::antenna_domain_command::AntennaDomainCommand::StartCall {
                 peer_id,
                 address,
             } => [
-                0.into_dart(),
+                1.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 address.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::api::antenna_domain_command::AntennaDomainCommand::EndCall { peer_id } => {
-                [1.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
+                [2.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity => {
-                [2.into_dart()].into_dart()
+                [3.into_dart()].into_dart()
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::FetchDiscoveredPeers => {
-                [3.into_dart()].into_dart()
+                [4.into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -859,23 +868,29 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         match self {
+            crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile {
+                display_name,
+            } => {
+                <i32>::sse_encode(0, serializer);
+                <String>::sse_encode(display_name, serializer);
+            }
             crate::api::antenna_domain_command::AntennaDomainCommand::StartCall {
                 peer_id,
                 address,
             } => {
-                <i32>::sse_encode(0, serializer);
+                <i32>::sse_encode(1, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(address, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::EndCall { peer_id } => {
-                <i32>::sse_encode(1, serializer);
+                <i32>::sse_encode(2, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity => {
-                <i32>::sse_encode(2, serializer);
+                <i32>::sse_encode(3, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::FetchDiscoveredPeers => {
-                <i32>::sse_encode(3, serializer);
+                <i32>::sse_encode(4, serializer);
             }
             _ => {
                 unimplemented!("");

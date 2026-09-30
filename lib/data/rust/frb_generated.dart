@@ -387,15 +387,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     switch (raw[0]) {
       case 0:
+        return AntennaDomainCommand_SyncProfile(
+          displayName: dco_decode_String(raw[1]),
+        );
+      case 1:
         return AntennaDomainCommand_StartCall(
           peerId: dco_decode_String(raw[1]),
           address: dco_decode_String(raw[2]),
         );
-      case 1:
-        return AntennaDomainCommand_EndCall(peerId: dco_decode_String(raw[1]));
       case 2:
-        return AntennaDomainCommand_PublishIdentity();
+        return AntennaDomainCommand_EndCall(peerId: dco_decode_String(raw[1]));
       case 3:
+        return AntennaDomainCommand_PublishIdentity();
+      case 4:
         return AntennaDomainCommand_FetchDiscoveredPeers();
       default:
         throw Exception("unreachable");
@@ -625,18 +629,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var tag_ = sse_decode_i_32(deserializer);
     switch (tag_) {
       case 0:
+        var var_displayName = sse_decode_String(deserializer);
+        return AntennaDomainCommand_SyncProfile(displayName: var_displayName);
+      case 1:
         var var_peerId = sse_decode_String(deserializer);
         var var_address = sse_decode_String(deserializer);
         return AntennaDomainCommand_StartCall(
           peerId: var_peerId,
           address: var_address,
         );
-      case 1:
+      case 2:
         var var_peerId = sse_decode_String(deserializer);
         return AntennaDomainCommand_EndCall(peerId: var_peerId);
-      case 2:
-        return AntennaDomainCommand_PublishIdentity();
       case 3:
+        return AntennaDomainCommand_PublishIdentity();
+      case 4:
         return AntennaDomainCommand_FetchDiscoveredPeers();
       default:
         throw UnimplementedError('');
@@ -909,20 +916,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     switch (self) {
+      case AntennaDomainCommand_SyncProfile(displayName: final displayName):
+        sse_encode_i_32(0, serializer);
+        sse_encode_String(displayName, serializer);
       case AntennaDomainCommand_StartCall(
         peerId: final peerId,
         address: final address,
       ):
-        sse_encode_i_32(0, serializer);
+        sse_encode_i_32(1, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(address, serializer);
       case AntennaDomainCommand_EndCall(peerId: final peerId):
-        sse_encode_i_32(1, serializer);
+        sse_encode_i_32(2, serializer);
         sse_encode_String(peerId, serializer);
       case AntennaDomainCommand_PublishIdentity():
-        sse_encode_i_32(2, serializer);
-      case AntennaDomainCommand_FetchDiscoveredPeers():
         sse_encode_i_32(3, serializer);
+      case AntennaDomainCommand_FetchDiscoveredPeers():
+        sse_encode_i_32(4, serializer);
     }
   }
 

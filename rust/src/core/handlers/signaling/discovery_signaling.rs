@@ -13,11 +13,9 @@ impl AntennaEngine {
         multiaddrs: &Vec<String>,
         channel: ResponseChannel<AntennaSignalingResponse>,
     ) {
-        // TODO : Get peer profile info and send it. For now, temp value.
         // TODO : One day, should be able to tell if they already acquainted themselves before (are friends, friend of a friend, etc)
-        let res = AntennaSignalingResponse::PeerInfo {
-            name: "Maurice".to_string(),
-        };
+        let res = self.profile.to_peer_info();
+
         let _ = self
             .swarm
             .behaviour_mut()

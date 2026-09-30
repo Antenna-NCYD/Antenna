@@ -1,6 +1,7 @@
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent};
+use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::call_event_sink::CallEventSink;
 use crate::data::discovered_peer::DiscoveredPeer;
@@ -21,6 +22,8 @@ pub struct AntennaEngine {
     pub(crate) our_dialable_multiaddrs: Vec<Multiaddr>,
     pub(crate) discovered_peers: HashMap<PeerId, DiscoveredPeer>,
     pub(crate) pending_outbound_requests: HashMap<PeerId, Vec<AntennaSignalingRequest>>,
+
+    pub(crate) profile: ProfileComponent,
 }
 
 impl AntennaEngine {
@@ -36,6 +39,7 @@ impl AntennaEngine {
             event_sink,
             our_dialable_multiaddrs: vec![],
             discovered_peers: HashMap::new(),
+            profile: ProfileComponent::default(),
         }
     }
 

@@ -7,7 +7,7 @@ import 'data/service/database/app_database.dart';
 import 'data/rust/api/antenna_config.dart';
 import 'data/rust/api/antenna_initiator.dart';
 import 'data/rust/frb_generated.dart';
-import 'ui/core/ui/nav_bar.dart';
+import 'ui/core/ui/app_start.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -61,7 +61,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: NavBar(),
+      home: const AppStart(),
     );
   }
 }

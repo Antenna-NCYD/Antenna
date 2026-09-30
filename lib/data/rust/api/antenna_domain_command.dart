@@ -12,6 +12,9 @@ part 'antenna_domain_command.freezed.dart';
 sealed class AntennaDomainCommand with _$AntennaDomainCommand {
   const AntennaDomainCommand._();
 
+  const factory AntennaDomainCommand.syncProfile({
+    required String displayName,
+  }) = AntennaDomainCommand_SyncProfile;
   const factory AntennaDomainCommand.startCall({
     required String peerId,
     required String address,
