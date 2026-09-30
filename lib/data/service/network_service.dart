@@ -26,6 +26,8 @@ class NetworkService {
     (_subscriptionsByOwner[owner] ??= []).add(subscription);
   }
 
+  String get localPeerId => _initiator.localPeerId();
+
   Future<void> send(AntennaDomainCommand command) async =>
       _initiator.sendCommand(command: command);
 

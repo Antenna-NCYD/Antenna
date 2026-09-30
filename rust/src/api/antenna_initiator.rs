@@ -1,8 +1,11 @@
+use crate::api::antenna_config::AntennaConfig;
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::AntennaBehaviour;
 use crate::core::antenna_engine::AntennaEngine;
+use crate::core::peer_keypair;
 use crate::core::tokio_runtime;
+use crate::device_identity::secure_storage;
 use crate::frb_generated::StreamSink;
 use libp2p::{identity, noise, tcp, yamux, Swarm, SwarmBuilder};
 use libp2p_identity::PeerId;
@@ -13,30 +16,32 @@ use tokio::sync::mpsc;
 
 /// Flutter facing API for initiating its signaling engine.
 pub struct AntennaInitiator {
+    config: AntennaConfig,
     local_key: identity::Keypair,
     local_peer_id: PeerId,
     domain_cmd_tx: mpsc::UnboundedSender<AntennaDomainCommand>,
     domain_cmd_rx: Option<mpsc::UnboundedReceiver<AntennaDomainCommand>>,
 }
 
-impl Default for AntennaInitiator {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 impl AntennaInitiator {
-    pub fn new() -> Self {
-        let local_key = identity::Keypair::generate_ed25519();
+    pub fn new(config: AntennaConfig) -> anyhow::Result<Self> {
+        let storage = secure_storage::open(&config.app_data_dir)?;
+        let local_key = peer_keypair::load_or_create(storage.as_ref())?;
         let local_peer_id = PeerId::from(local_key.public());
         let (domain_cmd_tx, domain_cmd_rx_raw) = mpsc::unbounded_channel();
 
-        Self {
+        Ok(Self {
+            config,
             local_key,
             local_peer_id,
             domain_cmd_tx,
             domain_cmd_rx: Some(domain_cmd_rx_raw),
-        }
+        })
+    }
+
+    #[flutter_rust_bridge::frb(sync)]
+    pub fn local_peer_id(&self) -> String {
+        self.local_peer_id.to_string()
     }
 
     pub async fn initialize(&mut self, sink: StreamSink<AntennaDomainEvent>) -> anyhow::Result<()> {

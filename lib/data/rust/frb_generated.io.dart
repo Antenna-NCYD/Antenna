@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/antenna_config.dart';
 import 'api/antenna_domain_command.dart';
 import 'api/antenna_domain_event.dart';
 import 'api/antenna_initiator.dart';
@@ -67,10 +68,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AntennaConfig dco_decode_antenna_config(dynamic raw);
+
+  @protected
   AntennaDomainCommand dco_decode_antenna_domain_command(dynamic raw);
 
   @protected
   AntennaDomainEvent dco_decode_antenna_domain_event(dynamic raw);
+
+  @protected
+  AntennaConfig dco_decode_box_autoadd_antenna_config(dynamic raw);
 
   @protected
   AntennaDomainCommand dco_decode_box_autoadd_antenna_domain_command(
@@ -148,12 +155,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AntennaConfig sse_decode_antenna_config(SseDeserializer deserializer);
+
+  @protected
   AntennaDomainCommand sse_decode_antenna_domain_command(
     SseDeserializer deserializer,
   );
 
   @protected
   AntennaDomainEvent sse_decode_antenna_domain_event(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AntennaConfig sse_decode_box_autoadd_antenna_config(
     SseDeserializer deserializer,
   );
 
@@ -252,6 +267,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_antenna_config(AntennaConfig self, SseSerializer serializer);
+
+  @protected
   void sse_encode_antenna_domain_command(
     AntennaDomainCommand self,
     SseSerializer serializer,
@@ -260,6 +278,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_antenna_domain_event(
     AntennaDomainEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_antenna_config(
+    AntennaConfig self,
     SseSerializer serializer,
   );
 
