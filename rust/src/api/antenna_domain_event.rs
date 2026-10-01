@@ -6,7 +6,35 @@ type PeerId = String;
 /// Events used to communicate from rust's side to the flutter's side
 #[derive(Debug, Clone)]
 pub enum AntennaDomainEvent {
+    // General
     Text(String),
+    OutboundFailure {
+        peer_id: String,
+        error: String,
+    },
+
+    // Meeting
+    CallingPeer {
+        peer_id: String,
+    },
+    ReceivedCallOffer {
+        peer_id: String,
+    },
+    PeerIsRinging {
+        peer_id: String,
+    },
+    CallAccepted {
+        peer_id: String,
+    },
+    CallRefused {
+        peer_id: String,
+    },
+    CallCanceled {
+        peer_id: String,
+    },
+    CallEnded {
+        peer_id: String,
+    },
 
     // Discovery
     PeerDiscovered {

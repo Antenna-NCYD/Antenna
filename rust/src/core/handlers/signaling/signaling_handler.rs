@@ -3,7 +3,10 @@ use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response;
-use libp2p::request_response::{InboundRequestId, OutboundRequestId, ResponseChannel};
+use libp2p::request_response::{
+    InboundRequestId, OutboundFailure, OutboundRequestId, ResponseChannel,
+};
+use libp2p::swarm::ConnectionId;
 use libp2p_identity::PeerId;
 
 impl AntennaEngine {
@@ -29,10 +32,28 @@ impl AntennaEngine {
                     response,
                 } => self.handle_response(request_id, response, peer_id),
             },
-            request_response::Event::OutboundFailure { .. } => {}
+            request_response::Event::OutboundFailure {
+                peer,
+                connection_id,
+                request_id,
+                error,
+            } => self.handle_outbound_failure(peer, connection_id, request_id, error),
             request_response::Event::InboundFailure { .. } => {}
             request_response::Event::ResponseSent { .. } => {}
         }
+    }
+
+    fn handle_outbound_failure(
+        &mut self,
+        peer: PeerId,
+        _connection_id: ConnectionId,
+        _request_id: OutboundRequestId,
+        error: OutboundFailure,
+    ) {
+        self.event_sink.emit(AntennaDomainEvent::OutboundFailure {
+            peer_id: peer.to_string(),
+            error: error.to_string(),
+        })
     }
 
     fn handle_request(
@@ -44,9 +65,19 @@ impl AntennaEngine {
     ) {
         match request {
             // Meeting
-            AntennaSignalingRequest::CallInvite { peer_id } => {
-                self.handle_meeting_callinvite(channel, peer_id)
+            AntennaSignalingRequest::CallOffer => {
+                self.handle_meeting_call_offer(channel, from_peer_id)
             }
+            AntennaSignalingRequest::CallAccepted => {
+                self.handle_meeting_call_accepted(channel, from_peer_id)
+            }
+            AntennaSignalingRequest::CallRefused => {
+                self.handle_meeting_call_refused(channel, from_peer_id)
+            }
+            AntennaSignalingRequest::CallCanceled => {
+                self.handle_meeting_call_canceled(from_peer_id)
+            }
+            AntennaSignalingRequest::CallEnded => self.handle_meeting_call_ended(from_peer_id),
 
             // Discovery
             AntennaSignalingRequest::AskPeerInfo { from_multiaddrs } => {
@@ -56,7 +87,6 @@ impl AntennaEngine {
                     channel,
                 );
             }
-            _ => {}
         }
     }
 
@@ -68,10 +98,8 @@ impl AntennaEngine {
     ) {
         match response {
             // Meeting
-            AntennaSignalingResponse::CallRingTrying { peer_id } => {
-                self.event_sink.emit(AntennaDomainEvent::Text(format!(
-                    "CallRingTrying de: {peer_id}"
-                )));
+            AntennaSignalingResponse::ReceivedCallAndRinging => {
+                self.handle_meeting_received_call_and_ringing(from_peer_id);
             }
 
             // Discovery

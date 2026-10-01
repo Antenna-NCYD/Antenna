@@ -56,11 +56,14 @@ extension AntennaDomainCommandPatterns on AntennaDomainCommand {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult Function( AntennaDomainCommand_RefuseCall value)?  refuseCall,TResult Function( AntennaDomainCommand_CancelCall value)?  cancelCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
-return startCall(_that);case AntennaDomainCommand_EndCall() when endCall != null:
+return startCall(_that);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
+return acceptCall(_that);case AntennaDomainCommand_RefuseCall() when refuseCall != null:
+return refuseCall(_that);case AntennaDomainCommand_CancelCall() when cancelCall != null:
+return cancelCall(_that);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
 return fetchDiscoveredPeers(_that);case _:
@@ -81,11 +84,14 @@ return fetchDiscoveredPeers(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)  fetchDiscoveredPeers,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_AcceptCall value)  acceptCall,required TResult Function( AntennaDomainCommand_RefuseCall value)  refuseCall,required TResult Function( AntennaDomainCommand_CancelCall value)  cancelCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)  fetchDiscoveredPeers,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
-return startCall(_that);case AntennaDomainCommand_EndCall():
+return startCall(_that);case AntennaDomainCommand_AcceptCall():
+return acceptCall(_that);case AntennaDomainCommand_RefuseCall():
+return refuseCall(_that);case AntennaDomainCommand_CancelCall():
+return cancelCall(_that);case AntennaDomainCommand_EndCall():
 return endCall(_that);case AntennaDomainCommand_PublishIdentity():
 return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers():
 return fetchDiscoveredPeers(_that);}
@@ -102,11 +108,14 @@ return fetchDiscoveredPeers(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult? Function( AntennaDomainCommand_RefuseCall value)?  refuseCall,TResult? Function( AntennaDomainCommand_CancelCall value)?  cancelCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
-return startCall(_that);case AntennaDomainCommand_EndCall() when endCall != null:
+return startCall(_that);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
+return acceptCall(_that);case AntennaDomainCommand_RefuseCall() when refuseCall != null:
+return refuseCall(_that);case AntennaDomainCommand_CancelCall() when cancelCall != null:
+return cancelCall(_that);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
 return fetchDiscoveredPeers(_that);case _:
@@ -126,10 +135,13 @@ return fetchDiscoveredPeers(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String address)?  startCall,TResult Function( String peerId)?  endCall,TResult Function()?  publishIdentity,TResult Function()?  fetchDiscoveredPeers,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId)?  startCall,TResult Function( String peerId)?  acceptCall,TResult Function( String peerId)?  refuseCall,TResult Function( String peerId)?  cancelCall,TResult Function( String peerId)?  endCall,TResult Function()?  publishIdentity,TResult Function()?  fetchDiscoveredPeers,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
-return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall() when endCall != null:
+return startCall(_that.peerId);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
+return acceptCall(_that.peerId);case AntennaDomainCommand_RefuseCall() when refuseCall != null:
+return refuseCall(_that.peerId);case AntennaDomainCommand_CancelCall() when cancelCall != null:
+return cancelCall(_that.peerId);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
 return fetchDiscoveredPeers();case _:
@@ -150,10 +162,13 @@ return fetchDiscoveredPeers();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String address)  startCall,required TResult Function( String peerId)  endCall,required TResult Function()  publishIdentity,required TResult Function()  fetchDiscoveredPeers,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId)  startCall,required TResult Function( String peerId)  acceptCall,required TResult Function( String peerId)  refuseCall,required TResult Function( String peerId)  cancelCall,required TResult Function( String peerId)  endCall,required TResult Function()  publishIdentity,required TResult Function()  fetchDiscoveredPeers,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
-return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall():
+return startCall(_that.peerId);case AntennaDomainCommand_AcceptCall():
+return acceptCall(_that.peerId);case AntennaDomainCommand_RefuseCall():
+return refuseCall(_that.peerId);case AntennaDomainCommand_CancelCall():
+return cancelCall(_that.peerId);case AntennaDomainCommand_EndCall():
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity():
 return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers():
 return fetchDiscoveredPeers();}
@@ -170,10 +185,13 @@ return fetchDiscoveredPeers();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String address)?  startCall,TResult? Function( String peerId)?  endCall,TResult? Function()?  publishIdentity,TResult? Function()?  fetchDiscoveredPeers,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId)?  startCall,TResult? Function( String peerId)?  acceptCall,TResult? Function( String peerId)?  refuseCall,TResult? Function( String peerId)?  cancelCall,TResult? Function( String peerId)?  endCall,TResult? Function()?  publishIdentity,TResult? Function()?  fetchDiscoveredPeers,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
-return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall() when endCall != null:
+return startCall(_that.peerId);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
+return acceptCall(_that.peerId);case AntennaDomainCommand_RefuseCall() when refuseCall != null:
+return refuseCall(_that.peerId);case AntennaDomainCommand_CancelCall() when cancelCall != null:
+return cancelCall(_that.peerId);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
 return fetchDiscoveredPeers();case _:
@@ -188,11 +206,10 @@ return fetchDiscoveredPeers();case _:
 
 
 class AntennaDomainCommand_StartCall extends AntennaDomainCommand {
-  const AntennaDomainCommand_StartCall({required this.peerId, required this.address}): super._();
+  const AntennaDomainCommand_StartCall({required this.peerId}): super._();
   
 
  final  String peerId;
- final  String address;
 
 /// Create a copy of AntennaDomainCommand
 /// with the given fields replaced by the non-null parameter values.
@@ -204,18 +221,18 @@ $AntennaDomainCommand_StartCallCopyWith<AntennaDomainCommand_StartCall> get copy
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_StartCall&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.address, address) || other.address == address));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_StartCall&&(identical(other.peerId, peerId) || other.peerId == peerId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,peerId,address);
+    return Object.hash(runtimeType,peerId);
 }
 
 @override
 String toString() {
-    return 'AntennaDomainCommand.startCall(peerId: $peerId, address: $address)';
+    return 'AntennaDomainCommand.startCall(peerId: $peerId)';
 }
 
 
@@ -226,7 +243,7 @@ abstract mixin class $AntennaDomainCommand_StartCallCopyWith<$Res> implements $A
   factory $AntennaDomainCommand_StartCallCopyWith(AntennaDomainCommand_StartCall value, $Res Function(AntennaDomainCommand_StartCall) _then) = _$AntennaDomainCommand_StartCallCopyWithImpl;
 @useResult
 $Res call({
- String peerId, String address
+ String peerId
 });
 
 
@@ -243,10 +260,213 @@ class _$AntennaDomainCommand_StartCallCopyWithImpl<$Res>
 
 /// Create a copy of AntennaDomainCommand
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? peerId = null,Object? address = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? peerId = null,}) {
   return _then(AntennaDomainCommand_StartCall(
 peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
-as String,address: null == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainCommand_AcceptCall extends AntennaDomainCommand {
+  const AntennaDomainCommand_AcceptCall({required this.peerId}): super._();
+  
+
+ final  String peerId;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainCommand_AcceptCallCopyWith<AntennaDomainCommand_AcceptCall> get copyWith => _$AntennaDomainCommand_AcceptCallCopyWithImpl<AntennaDomainCommand_AcceptCall>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_AcceptCall&&(identical(other.peerId, peerId) || other.peerId == peerId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,peerId);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.acceptCall(peerId: $peerId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainCommand_AcceptCallCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
+  factory $AntennaDomainCommand_AcceptCallCopyWith(AntennaDomainCommand_AcceptCall value, $Res Function(AntennaDomainCommand_AcceptCall) _then) = _$AntennaDomainCommand_AcceptCallCopyWithImpl;
+@useResult
+$Res call({
+ String peerId
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainCommand_AcceptCallCopyWithImpl<$Res>
+    implements $AntennaDomainCommand_AcceptCallCopyWith<$Res> {
+  _$AntennaDomainCommand_AcceptCallCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainCommand_AcceptCall _self;
+  final $Res Function(AntennaDomainCommand_AcceptCall) _then;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? peerId = null,}) {
+  return _then(AntennaDomainCommand_AcceptCall(
+peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainCommand_RefuseCall extends AntennaDomainCommand {
+  const AntennaDomainCommand_RefuseCall({required this.peerId}): super._();
+  
+
+ final  String peerId;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainCommand_RefuseCallCopyWith<AntennaDomainCommand_RefuseCall> get copyWith => _$AntennaDomainCommand_RefuseCallCopyWithImpl<AntennaDomainCommand_RefuseCall>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_RefuseCall&&(identical(other.peerId, peerId) || other.peerId == peerId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,peerId);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.refuseCall(peerId: $peerId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainCommand_RefuseCallCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
+  factory $AntennaDomainCommand_RefuseCallCopyWith(AntennaDomainCommand_RefuseCall value, $Res Function(AntennaDomainCommand_RefuseCall) _then) = _$AntennaDomainCommand_RefuseCallCopyWithImpl;
+@useResult
+$Res call({
+ String peerId
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainCommand_RefuseCallCopyWithImpl<$Res>
+    implements $AntennaDomainCommand_RefuseCallCopyWith<$Res> {
+  _$AntennaDomainCommand_RefuseCallCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainCommand_RefuseCall _self;
+  final $Res Function(AntennaDomainCommand_RefuseCall) _then;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? peerId = null,}) {
+  return _then(AntennaDomainCommand_RefuseCall(
+peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainCommand_CancelCall extends AntennaDomainCommand {
+  const AntennaDomainCommand_CancelCall({required this.peerId}): super._();
+  
+
+ final  String peerId;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainCommand_CancelCallCopyWith<AntennaDomainCommand_CancelCall> get copyWith => _$AntennaDomainCommand_CancelCallCopyWithImpl<AntennaDomainCommand_CancelCall>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_CancelCall&&(identical(other.peerId, peerId) || other.peerId == peerId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,peerId);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.cancelCall(peerId: $peerId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainCommand_CancelCallCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
+  factory $AntennaDomainCommand_CancelCallCopyWith(AntennaDomainCommand_CancelCall value, $Res Function(AntennaDomainCommand_CancelCall) _then) = _$AntennaDomainCommand_CancelCallCopyWithImpl;
+@useResult
+$Res call({
+ String peerId
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainCommand_CancelCallCopyWithImpl<$Res>
+    implements $AntennaDomainCommand_CancelCallCopyWith<$Res> {
+  _$AntennaDomainCommand_CancelCallCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainCommand_CancelCall _self;
+  final $Res Function(AntennaDomainCommand_CancelCall) _then;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? peerId = null,}) {
+  return _then(AntennaDomainCommand_CancelCall(
+peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

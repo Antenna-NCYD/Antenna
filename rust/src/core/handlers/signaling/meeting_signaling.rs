@@ -2,26 +2,62 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::ResponseChannel;
+use libp2p_identity::PeerId;
 
 impl AntennaEngine {
-    pub(super) fn handle_meeting_callinvite(
+    pub(super) fn handle_meeting_call_offer(
         &mut self,
         channel: ResponseChannel<AntennaSignalingResponse>,
-        peer_id: String,
+        peer_id: PeerId,
     ) {
-        self.event_sink.emit(AntennaDomainEvent::Text(format!(
-            "CallInvite de: {peer_id}"
-        )));
+        // To tell flutter to ring - incoming call
+        self.event_sink.emit(AntennaDomainEvent::ReceivedCallOffer {
+            peer_id: peer_id.to_string(),
+        });
 
-        let res = AntennaSignalingResponse::CallRingTrying { peer_id };
+        let res = AntennaSignalingResponse::ReceivedCallAndRinging;
 
         let _ = self
             .swarm
             .behaviour_mut()
             .signaling
             .send_response(channel, res);
-        self.event_sink.emit(AntennaDomainEvent::Text(
-            "CallInvite: -- Envoyé une réponse".to_string(),
-        ));
+    }
+
+    pub(super) fn handle_meeting_call_accepted(
+        &mut self,
+        _channel: ResponseChannel<AntennaSignalingResponse>,
+        from_peer_id: PeerId,
+    ) {
+        self.event_sink.emit(AntennaDomainEvent::CallAccepted {
+            peer_id: from_peer_id.to_string(),
+        });
+    }
+    pub(super) fn handle_meeting_call_refused(
+        &mut self,
+        _channel: ResponseChannel<AntennaSignalingResponse>,
+        from_peer_id: PeerId,
+    ) {
+        self.event_sink.emit(AntennaDomainEvent::CallRefused {
+            peer_id: from_peer_id.to_string(),
+        });
+    }
+
+    pub(super) fn handle_meeting_received_call_and_ringing(&mut self, from_peer_id: PeerId) {
+        self.event_sink.emit(AntennaDomainEvent::PeerIsRinging {
+            peer_id: from_peer_id.to_string(),
+        });
+    }
+
+    pub(super) fn handle_meeting_call_canceled(&mut self, from_peer_id: PeerId) {
+        self.event_sink.emit(AntennaDomainEvent::CallCanceled {
+            peer_id: from_peer_id.to_string(),
+        });
+    }
+
+    pub(super) fn handle_meeting_call_ended(&mut self, from_peer_id: PeerId) {
+        self.event_sink.emit(AntennaDomainEvent::CallEnded {
+            peer_id: from_peer_id.to_string(),
+        });
     }
 }

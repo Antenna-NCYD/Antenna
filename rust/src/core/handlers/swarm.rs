@@ -2,6 +2,7 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::AntennaBehaviourEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
+use libp2p::core::transport::ListenerId;
 use libp2p::multiaddr::Protocol;
 use libp2p::Multiaddr;
 use libp2p_identity::PeerId;
@@ -11,16 +12,6 @@ impl AntennaEngine {
         self.event_sink.emit(AntennaDomainEvent::Text(format!(
             "ConnectionEstablished: {peer_id}"
         )));
-        let requests = self.pending_outbound_requests.remove(peer_id);
-        if requests.is_some() {
-            for req in requests.unwrap() {
-                let _ = self
-                    .swarm
-                    .behaviour_mut()
-                    .signaling
-                    .send_request(peer_id, req);
-            }
-        }
     }
 
     pub(crate) fn handle_incoming_connection(&mut self, send_back_addr: Multiaddr) {
@@ -65,10 +56,14 @@ impl AntennaEngine {
                 from_multiaddrs: self
                     .our_dialable_multiaddrs
                     .iter()
-                    .map(|a| a.to_string())
+                    .map(|a| a.1.to_string())
                     .collect(),
             };
-            self.send_swarm_request(req, peer_id, &address);
+            let _ = self
+                .swarm
+                .behaviour_mut()
+                .signaling
+                .send_request(peer_id, req);
 
             self.discovered_peers
                 .get_mut(peer_id)
@@ -77,11 +72,12 @@ impl AntennaEngine {
         }
     }
 
-    pub(crate) fn handle_new_listen_addr(&mut self, address: Multiaddr) {
+    pub(crate) fn handle_new_listen_addr(&mut self, address: Multiaddr, listenner_id: ListenerId) {
         // Indicates our interface that we listen locally.
         let mut full_multiaddr = address.clone();
         full_multiaddr.push(Protocol::P2p(*self.swarm.local_peer_id()));
 
-        self.our_dialable_multiaddrs.push(full_multiaddr);
+        self.our_dialable_multiaddrs
+            .insert(listenner_id, full_multiaddr);
     }
 }

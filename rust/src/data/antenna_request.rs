@@ -4,8 +4,11 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize, Debug)]
 pub enum AntennaSignalingRequest {
     // Signaling for voice calls
-    CallInvite { peer_id: String },
-    CallBye { peer_id: String },
+    CallOffer,
+    CallAccepted,
+    CallRefused,
+    CallCanceled,
+    CallEnded,
 
     // Signaling for peer discovery
     AskPeerInfo { from_multiaddrs: Vec<String> },

@@ -1,38 +1,66 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
-use libp2p::Multiaddr;
 use libp2p_identity::PeerId;
 
 impl AntennaEngine {
-    pub(super) fn handle_command_calloffer(
-        &mut self,
-        target_peer_id: &String,
-        target_multiaddr: &String,
-    ) {
-        let (Ok(peer_id), Ok(multiaddr)) = (
-            target_peer_id.parse::<PeerId>(),
-            target_multiaddr.parse::<Multiaddr>(),
-        ) else {
+    pub(super) fn handle_command_send_call_offer(&mut self, target_peer_id: &String) {
+        let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
+            // TODO : Devrait plutôt le logger
             self.event_sink.emit(AntennaDomainEvent::Text(format!(
-                "StartCall: invalid peer_id or address ({target_peer_id}, {target_multiaddr})"
+                "StartCall: invalid peer_id ({target_peer_id})"
             )));
             return;
         };
 
-        self.event_sink.emit(AntennaDomainEvent::Text(format!(
-            "Dial vers peer: {}",
-            target_peer_id
-        )));
+        self.event_sink.emit(AntennaDomainEvent::CallingPeer {
+            peer_id: target_peer_id.to_string(),
+        });
 
-        let req = AntennaSignalingRequest::CallInvite {
-            peer_id: self.swarm.local_peer_id().to_string(),
-        };
+        let req = AntennaSignalingRequest::CallOffer;
 
-        self.send_swarm_request(req, &peer_id, &multiaddr);
+        let _ = self
+            .swarm
+            .behaviour_mut()
+            .signaling
+            .send_request(&peer_id, req);
     }
 
-    pub(super) fn end_call(&self, _peer_id: &String) {
-        todo!()
+    pub(super) fn handle_command_accept_call(&mut self, target_peer_id: &String) {
+        let req = AntennaSignalingRequest::CallAccepted;
+        self.send_request(target_peer_id, req);
+    }
+
+    pub(super) fn handle_command_cancel_call(&mut self, target_peer_id: &String) {
+        let req = AntennaSignalingRequest::CallCanceled;
+        self.send_request(target_peer_id, req);
+    }
+
+    pub(super) fn handle_command_refuse_call(&mut self, target_peer_id: &String) {
+        let req = AntennaSignalingRequest::CallRefused;
+        self.send_request(target_peer_id, req);
+    }
+
+    fn send_request(&mut self, target_peer_id: &String, req: AntennaSignalingRequest) {
+        let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
+            self.event_sink.emit(AntennaDomainEvent::Text(format!(
+                "invalid peer_id ({target_peer_id})"
+            )));
+            return;
+        };
+        let _ = self
+            .swarm
+            .behaviour_mut()
+            .signaling
+            .send_request(&peer_id, req);
+    }
+
+    pub(super) fn handle_command_end_call(&mut self, target_peer_id: &String) {
+        let req = AntennaSignalingRequest::CallEnded;
+        self.send_request(target_peer_id, req);
+
+        self.event_sink.emit(AntennaDomainEvent::CallEnded {
+            peer_id: target_peer_id.to_string(),
+        });
     }
 }
