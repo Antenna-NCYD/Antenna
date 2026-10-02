@@ -1,4 +1,5 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
+use crate::api::model::peer_info::PeerInfo;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::multiaddr::Protocol;
@@ -13,16 +14,14 @@ impl AntennaEngine {
         multiaddrs: &Vec<String>,
         channel: ResponseChannel<AntennaSignalingResponse>,
     ) {
-        // TODO : Get peer profile info and send it. For now, temp value.
         // TODO : One day, should be able to tell if they already acquainted themselves before (are friends, friend of a friend, etc)
-        let res = AntennaSignalingResponse::PeerInfo {
-            name: "Maurice".to_string(),
-        };
-        let _ = self
-            .swarm
-            .behaviour_mut()
-            .signaling
-            .send_response(channel, res);
+        if let Some(info) = self.profile.peer_info() {
+            let _ = self
+                .swarm
+                .behaviour_mut()
+                .signaling
+                .send_response(channel, AntennaSignalingResponse::PeerInfo { info });
+        }
 
         let peer_id = peer_id.parse::<PeerId>().unwrap(); // shouldn't fail
 
@@ -50,23 +49,16 @@ impl AntennaEngine {
         }
     }
 
-    pub(super) fn handle_discovery_peer_info_response(&mut self, peer_id: String, name: String) {
-        let Ok(id) = peer_id.parse::<PeerId>() else {
-            self.event_sink.emit(AntennaDomainEvent::Text(format!(
-                "Invalid peer ID: {peer_id}"
-            )));
-            return;
-        };
-
+    pub(super) fn handle_discovery_peer_info_response(&mut self, peer_id: PeerId, info: PeerInfo) {
         // Send info to UI
         self.event_sink.emit(AntennaDomainEvent::PeerInfoAcquired {
-            peer_id,
-            name: name.clone(),
+            peer_id: peer_id.to_string(),
+            info: info.clone(),
         });
 
         // Save info locally
-        let discovered_peer = self.discovered_peers.get_mut(&id).unwrap();
-        discovered_peer.name = name;
+        let discovered_peer = self.discovered_peers.entry(peer_id).or_default();
+        discovered_peer.peer_info = Some(info);
         discovered_peer.has_info = true;
     }
 }

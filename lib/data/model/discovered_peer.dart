@@ -9,6 +9,9 @@ class DiscoveredPeer {
     : multiaddrs = addresses != null ? Set.from(addresses) : {};
 
   static DiscoveredPeer from(DiscoveredPeerModel dpm) {
-    return DiscoveredPeer(name: dpm.name, addresses: Set.from(dpm.multiaddrs));
+    final peer = DiscoveredPeer(addresses: Set.from(dpm.multiaddrs));
+    final peerInfo = dpm.peerInfo;
+    if (peerInfo != null) peer.name = peerInfo.displayName;
+    return peer;
   }
 }
