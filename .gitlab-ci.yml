@@ -91,21 +91,41 @@ rust_analyze:
   script:
     - cargo clippy -- -D warnings
 
-unit_test_rust:
+.rust_test:
   extends: .rust_base
   stage: test
   needs: []
-  tags:
-    - rust
-  script:
-  - RUSTC_BOOTSTRAP=1 cargo test -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+  variables:
+    RUSTC_BOOTSTRAP: "1"
   artifacts:
     when: always
-    paths:
-      - rust/rust-report.xml
     expire_in: 1 week
     reports:
       junit: rust/rust-report.xml
+
+unit_test_rust:
+  extends: .rust_test
+  tags:
+    - rust
+  script:
+    - cargo test --lib -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+
+integration_test_rust:
+  extends: .rust_test
+  tags:
+    - rust
+  script:
+    - cargo test --test '*' -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+
+multiplatform_test:
+  extends: .rust_test
+  parallel:
+    matrix:
+      - PLATFORM: [windows, macos, linux]
+  tags:
+    - $PLATFORM
+  script:
+    - cargo test --lib --features multiplatform-tests -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
 build_android:
   extends:

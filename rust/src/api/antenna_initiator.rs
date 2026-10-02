@@ -25,7 +25,7 @@ pub struct AntennaInitiator {
 
 impl AntennaInitiator {
     pub fn new(config: AntennaConfig) -> anyhow::Result<Self> {
-        let storage = secure_storage::open(&config.app_data_dir)?;
+        let storage = secure_storage::platform_storage(&config.app_data_dir)?;
         let local_key = peer_keypair::load_or_create(storage.as_ref())?;
         let local_peer_id = PeerId::from(local_key.public());
         let (domain_cmd_tx, domain_cmd_rx_raw) = mpsc::unbounded_channel();

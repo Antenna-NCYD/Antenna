@@ -101,3 +101,39 @@ fn native_store() -> keyring_core::Result<Arc<CredentialStore>> {
         "no keyring store wired for this platform yet".into(),
     ))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[cfg_attr(not(feature = "multiplatform-tests"), ignore = "multiplatform test")]
+    fn native_keyring_set_then_get_secret() {
+        // Arrange
+        let storage = KeyringStorage::new("antenna").unwrap();
+        let name = "native_keyring_set_then_get_secret";
+
+        // Act
+        storage.set_secret(name, "A".as_bytes()).unwrap();
+        let result = storage.get_secret(name).unwrap();
+        storage.delete_secret(name).unwrap();
+
+        // Assert
+        assert_eq!(result, Some("A".as_bytes().to_vec()));
+    }
+
+    #[test]
+    #[cfg_attr(not(feature = "multiplatform-tests"), ignore = "multiplatform test")]
+    fn native_keyring_missing_secret_returns_none() {
+        // Arrange
+        let storage = KeyringStorage::new("antenna").unwrap();
+
+        // Act
+        let result = storage
+            .get_secret("native_keyring_missing_secret_returns_none")
+            .unwrap();
+
+        // Assert
+        assert_eq!(result, None);
+    }
+}
