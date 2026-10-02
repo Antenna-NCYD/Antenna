@@ -10,7 +10,9 @@ import '../../../domain/models/example_entry.dart';
 import 'app_database.steps.dart';
 import 'tables/example_table.dart';
 import 'tables/message_table.dart';
+import 'tables/profile_table.dart';
 import 'package:antenna/domain/models/chat_message.dart';
+import '../../../domain/models/profile.dart';
 
 part 'app_database.g.dart';
 
@@ -20,7 +22,7 @@ void configureConnection(CommonDatabase rawDb) {
   rawDb.execute('PRAGMA journal_mode = WAL;');
 }
 
-@DriftDatabase(tables: [ExampleEntries, Messages])
+@DriftDatabase(tables: [ExampleEntries, Messages, Profiles])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.validateSchemaOnOpen = kDebugMode});
 
@@ -40,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   final bool validateSchemaOnOpen;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -66,6 +68,9 @@ class AppDatabase extends _$AppDatabase {
             from3To4: (m, schema) async {
               await m.deleteTable('messages');
               await m.createTable(schema.messages);
+            },
+            from4To5: (m, schema) async {
+              await m.createTable(schema.profiles);
             },
           )(m, from, to);
         });

@@ -43,7 +43,7 @@ class DiscoveryRepository extends ChangeNotifier {
       _discoveredPeers[event.peerId] = DiscoveredPeer();
     }
 
-    _discoveredPeers[event.peerId]!.name = event.name;
+    _discoveredPeers[event.peerId]!.name = event.info.displayName;
     notifyListeners();
   }
 

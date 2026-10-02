@@ -5,25 +5,36 @@ import '../rust/api/antenna_domain_event.dart';
 import '../rust/api/antenna_initiator.dart';
 
 class NetworkService {
-  NetworkService(this._initiator)
-    : _events = _initiator.initialize().asBroadcastStream();
+  NetworkService(this._initiator);
 
   final AntennaInitiator _initiator;
-  final Stream<AntennaDomainEvent> _events;
+  final StreamController<AntennaDomainEvent> _events =
+      StreamController.broadcast();
+  StreamSubscription<AntennaDomainEvent>? _engineSubscription;
   // Le service retient les abonnements de chaque classe
   // Comme ça une classe ne garde pas de champ subscription et appelle seulement off
   final Map<Object, List<StreamSubscription<Object>>> _subscriptionsByOwner =
       {};
 
+  void start(String peerId) {
+    _engineSubscription ??= _initiator
+        .initialize(peerId: peerId)
+        .listen(_events.add, onError: _events.addError);
+  }
+
   void on<T extends AntennaDomainEvent>(
     Object owner,
     void Function(T event) handler,
   ) {
-    final subscription = _events
+    final subscription = _events.stream
         .where((event) => event is T)
         .cast<T>()
         .listen(handler);
     (_subscriptionsByOwner[owner] ??= []).add(subscription);
+  }
+
+  Future<bool> checkStartup(String peerId) {
+    return _initiator.checkStartup(peerId: peerId);
   }
 
   Future<void> send(AntennaDomainCommand command) async =>

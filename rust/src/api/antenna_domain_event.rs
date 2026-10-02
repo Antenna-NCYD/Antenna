@@ -1,4 +1,5 @@
 use crate::api::model::discovered_peer::DiscoveredPeerModel;
+use crate::api::model::peer_info::PeerInfo;
 use std::collections::HashMap;
 
 type PeerId = String;
@@ -43,7 +44,7 @@ pub enum AntennaDomainEvent {
     },
     PeerInfoAcquired {
         peer_id: String,
-        name: String,
+        info: PeerInfo,
     },
     AllDiscoveredPeers {
         peers: HashMap<PeerId, DiscoveredPeerModel>,

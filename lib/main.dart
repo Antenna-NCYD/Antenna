@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'config/dependencies.dart';
 import 'config/environment.dart';
 import 'data/service/database/app_database.dart';
+import 'data/rust/api/antenna_config.dart';
 import 'data/rust/api/antenna_initiator.dart';
 import 'data/rust/frb_generated.dart';
-import 'ui/core/ui/nav_bar.dart';
+import 'ui/core/ui/app_start.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,8 +16,11 @@ Future<void> main() async {
   final database = AppDatabase.defaults(config);
   await database.executor.ensureOpen(database);
 
+  final appDataDir = await getApplicationSupportDirectory();
+
   await RustLib.init();
-  final initiator = await AntennaInitiator.newInstance();
+  final antennaConfig = AntennaConfig(appDataDir: appDataDir.path);
+  final initiator = await AntennaInitiator.newInstance(config: antennaConfig);
 
   runApp(
     MultiProvider(
@@ -23,6 +28,7 @@ Future<void> main() async {
         config: config,
         database: database,
         initiator: initiator,
+        antennaConfig: antennaConfig,
       ),
       child: const MyApp(),
     ),
@@ -55,7 +61,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: NavBar(),
+      home: const AppStart(),
     );
   }
 }

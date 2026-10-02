@@ -1,3 +1,4 @@
+use crate::api::model::peer_info::PeerInfo;
 use serde::{Deserialize, Serialize};
 
 #[flutter_rust_bridge::frb(ignore)]
@@ -7,8 +8,5 @@ pub enum AntennaSignalingResponse {
     ReceivedCallAndRinging,
 
     // Discovery
-    PeerInfo {
-        // TODO : Once this and profiling are finished, add more necessary values here.
-        name: String,
-    },
+    PeerInfo { info: PeerInfo },
 }

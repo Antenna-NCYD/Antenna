@@ -1,3 +1,5 @@
+use crate::api::model::peer_info::PeerInfo;
+
 pub enum AntennaDomainCommand {
     // Meeting
     StartCall { peer_id: String },
@@ -11,4 +13,5 @@ pub enum AntennaDomainCommand {
 
     // Discovery
     FetchDiscoveredPeers,
+    SyncProfile { info: PeerInfo },
 }

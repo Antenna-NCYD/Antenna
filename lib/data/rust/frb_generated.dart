@@ -3,10 +3,13 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/antenna_config.dart';
 import 'api/antenna_domain_command.dart';
 import 'api/antenna_domain_event.dart';
+import 'api/antenna_identity.dart';
 import 'api/antenna_initiator.dart';
 import 'api/model/discovered_peer.dart';
+import 'api/model/peer_info.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -69,7 +72,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 902148828;
+  int get rustContentHash => 1453086442;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -81,18 +84,28 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
-  Future<AntennaInitiator> crateApiAntennaInitiatorAntennaInitiatorDefault();
+  Future<bool> crateApiAntennaInitiatorAntennaInitiatorCheckStartup({
+    required AntennaInitiator that,
+    required String peerId,
+  });
 
   Stream<AntennaDomainEvent>
   crateApiAntennaInitiatorAntennaInitiatorInitialize({
     required AntennaInitiator that,
+    required String peerId,
   });
 
-  Future<AntennaInitiator> crateApiAntennaInitiatorAntennaInitiatorNew();
+  Future<AntennaInitiator> crateApiAntennaInitiatorAntennaInitiatorNew({
+    required AntennaConfig config,
+  });
 
   void crateApiAntennaInitiatorAntennaInitiatorSendCommand({
     required AntennaInitiator that,
     required AntennaDomainCommand command,
+  });
+
+  Future<String> crateApiAntennaIdentityCreateIdentity({
+    required AntennaConfig config,
   });
 
   Future<void> crateApiInitInitApp();
@@ -116,11 +129,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  Future<AntennaInitiator> crateApiAntennaInitiatorAntennaInitiatorDefault() {
+  Future<bool> crateApiAntennaInitiatorAntennaInitiatorCheckStartup({
+    required AntennaInitiator that,
+    required String peerId,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
+            that,
+            serializer,
+          );
+          sse_encode_String(peerId, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -129,24 +150,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator,
+          decodeSuccessData: sse_decode_bool,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiAntennaInitiatorAntennaInitiatorDefaultConstMeta,
-        argValues: [],
+        constMeta:
+            kCrateApiAntennaInitiatorAntennaInitiatorCheckStartupConstMeta,
+        argValues: [that, peerId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiAntennaInitiatorAntennaInitiatorDefaultConstMeta =>
-      const TaskConstMeta(debugName: "AntennaInitiator_default", argNames: []);
+  TaskConstMeta
+  get kCrateApiAntennaInitiatorAntennaInitiatorCheckStartupConstMeta =>
+      const TaskConstMeta(
+        debugName: "AntennaInitiator_check_startup",
+        argNames: ["that", "peerId"],
+      );
 
   @override
   Stream<AntennaDomainEvent>
   crateApiAntennaInitiatorAntennaInitiatorInitialize({
     required AntennaInitiator that,
+    required String peerId,
   }) {
     final sink = RustStreamSink<AntennaDomainEvent>();
     unawaited(
@@ -159,6 +185,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               serializer,
             );
             sse_encode_StreamSink_antenna_domain_event_Sse(sink, serializer);
+            sse_encode_String(peerId, serializer);
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
@@ -172,7 +199,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           ),
           constMeta:
               kCrateApiAntennaInitiatorAntennaInitiatorInitializeConstMeta,
-          argValues: [that, sink],
+          argValues: [that, sink, peerId],
           apiImpl: this,
         ),
       ),
@@ -184,15 +211,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiAntennaInitiatorAntennaInitiatorInitializeConstMeta =>
       const TaskConstMeta(
         debugName: "AntennaInitiator_initialize",
-        argNames: ["that", "sink"],
+        argNames: ["that", "sink", "peerId"],
       );
 
   @override
-  Future<AntennaInitiator> crateApiAntennaInitiatorAntennaInitiatorNew() {
+  Future<AntennaInitiator> crateApiAntennaInitiatorAntennaInitiatorNew({
+    required AntennaConfig config,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_antenna_config(config, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -206,14 +236,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateApiAntennaInitiatorAntennaInitiatorNewConstMeta,
-        argValues: [],
+        argValues: [config],
         apiImpl: this,
       ),
     );
   }
 
   TaskConstMeta get kCrateApiAntennaInitiatorAntennaInitiatorNewConstMeta =>
-      const TaskConstMeta(debugName: "AntennaInitiator_new", argNames: []);
+      const TaskConstMeta(
+        debugName: "AntennaInitiator_new",
+        argNames: ["config"],
+      );
 
   @override
   void crateApiAntennaInitiatorAntennaInitiatorSendCommand({
@@ -251,6 +284,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<String> crateApiAntennaIdentityCreateIdentity({
+    required AntennaConfig config,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_antenna_config(config, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiAntennaIdentityCreateIdentityConstMeta,
+        argValues: [config],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAntennaIdentityCreateIdentityConstMeta =>
+      const TaskConstMeta(debugName: "create_identity", argNames: ["config"]);
+
+  @override
   Future<void> crateApiInitInitApp() {
     return handler.executeNormal(
       NormalTask(
@@ -259,7 +322,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -358,6 +421,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AntennaConfig dco_decode_antenna_config(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 1)
+      throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
+    return AntennaConfig(appDataDir: dco_decode_String(arr[0]));
+  }
+
+  @protected
   AntennaDomainCommand dco_decode_antenna_domain_command(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     switch (raw[0]) {
@@ -383,6 +455,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainCommand_PublishIdentity();
       case 6:
         return AntennaDomainCommand_FetchDiscoveredPeers();
+      case 7:
+        return AntennaDomainCommand_SyncProfile(
+          info: dco_decode_box_autoadd_peer_info(raw[1]),
+        );
       default:
         throw Exception("unreachable");
     }
@@ -433,7 +509,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 10:
         return AntennaDomainEvent_PeerInfoAcquired(
           peerId: dco_decode_String(raw[1]),
-          name: dco_decode_String(raw[2]),
+          info: dco_decode_box_autoadd_peer_info(raw[2]),
         );
       case 11:
         return AntennaDomainEvent_AllDiscoveredPeers(
@@ -459,11 +535,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool dco_decode_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as bool;
+  }
+
+  @protected
+  AntennaConfig dco_decode_box_autoadd_antenna_config(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_antenna_config(raw);
+  }
+
+  @protected
   AntennaDomainCommand dco_decode_box_autoadd_antenna_domain_command(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_antenna_domain_command(raw);
+  }
+
+  @protected
+  PeerInfo dco_decode_box_autoadd_peer_info(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_peer_info(raw);
   }
 
   @protected
@@ -473,7 +567,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (arr.length != 2)
       throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return DiscoveredPeerModel(
-      name: dco_decode_String(arr[0]),
+      peerInfo: dco_decode_opt_box_autoadd_peer_info(arr[0]),
       multiaddrs: dco_decode_Set_String_None(arr[1]),
     );
   }
@@ -497,6 +591,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return (raw as List<dynamic>)
         .map(dco_decode_record_string_discovered_peer_model)
         .toList();
+  }
+
+  @protected
+  PeerInfo? dco_decode_opt_box_autoadd_peer_info(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_peer_info(raw);
+  }
+
+  @protected
+  PeerInfo dco_decode_peer_info(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 1)
+      throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
+    return PeerInfo(displayName: dco_decode_String(arr[0]));
   }
 
   @protected
@@ -621,6 +730,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AntennaConfig sse_decode_antenna_config(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_appDataDir = sse_decode_String(deserializer);
+    return AntennaConfig(appDataDir: var_appDataDir);
+  }
+
+  @protected
   AntennaDomainCommand sse_decode_antenna_domain_command(
     SseDeserializer deserializer,
   ) {
@@ -647,6 +763,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainCommand_PublishIdentity();
       case 6:
         return AntennaDomainCommand_FetchDiscoveredPeers();
+      case 7:
+        var var_info = sse_decode_box_autoadd_peer_info(deserializer);
+        return AntennaDomainCommand_SyncProfile(info: var_info);
       default:
         throw UnimplementedError('');
     }
@@ -700,10 +819,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 10:
         var var_peerId = sse_decode_String(deserializer);
-        var var_name = sse_decode_String(deserializer);
+        var var_info = sse_decode_box_autoadd_peer_info(deserializer);
         return AntennaDomainEvent_PeerInfoAcquired(
           peerId: var_peerId,
-          name: var_name,
+          info: var_info,
         );
       case 11:
         var var_peers = sse_decode_Map_String_discovered_peer_model_None(
@@ -733,6 +852,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  AntennaConfig sse_decode_box_autoadd_antenna_config(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_antenna_config(deserializer));
+  }
+
+  @protected
   AntennaDomainCommand sse_decode_box_autoadd_antenna_domain_command(
     SseDeserializer deserializer,
   ) {
@@ -741,13 +874,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PeerInfo sse_decode_box_autoadd_peer_info(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_peer_info(deserializer));
+  }
+
+  @protected
   DiscoveredPeerModel sse_decode_discovered_peer_model(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_name = sse_decode_String(deserializer);
+    var var_peerInfo = sse_decode_opt_box_autoadd_peer_info(deserializer);
     var var_multiaddrs = sse_decode_Set_String_None(deserializer);
-    return DiscoveredPeerModel(name: var_name, multiaddrs: var_multiaddrs);
+    return DiscoveredPeerModel(
+      peerInfo: var_peerInfo,
+      multiaddrs: var_multiaddrs,
+    );
   }
 
   @protected
@@ -785,6 +927,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PeerInfo? sse_decode_opt_box_autoadd_peer_info(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_peer_info(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  PeerInfo sse_decode_peer_info(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_displayName = sse_decode_String(deserializer);
+    return PeerInfo(displayName: var_displayName);
+  }
+
+  @protected
   (String, DiscoveredPeerModel) sse_decode_record_string_discovered_peer_model(
     SseDeserializer deserializer,
   ) {
@@ -815,12 +975,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
-  }
-
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
   }
 
   @protected
@@ -926,6 +1080,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_antenna_config(AntennaConfig self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.appDataDir, serializer);
+  }
+
+  @protected
   void sse_encode_antenna_domain_command(
     AntennaDomainCommand self,
     SseSerializer serializer,
@@ -951,6 +1111,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(5, serializer);
       case AntennaDomainCommand_FetchDiscoveredPeers():
         sse_encode_i_32(6, serializer);
+      case AntennaDomainCommand_SyncProfile(info: final info):
+        sse_encode_i_32(7, serializer);
+        sse_encode_box_autoadd_peer_info(info, serializer);
     }
   }
 
@@ -1001,11 +1164,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_String(address, serializer);
       case AntennaDomainEvent_PeerInfoAcquired(
         peerId: final peerId,
-        name: final name,
+        info: final info,
       ):
         sse_encode_i_32(10, serializer);
         sse_encode_String(peerId, serializer);
-        sse_encode_String(name, serializer);
+        sse_encode_box_autoadd_peer_info(info, serializer);
       case AntennaDomainEvent_AllDiscoveredPeers(peers: final peers):
         sse_encode_i_32(11, serializer);
         sse_encode_Map_String_discovered_peer_model_None(peers, serializer);
@@ -1030,6 +1193,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_antenna_config(
+    AntennaConfig self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_antenna_config(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_antenna_domain_command(
     AntennaDomainCommand self,
     SseSerializer serializer,
@@ -1039,12 +1217,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_peer_info(
+    PeerInfo self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_peer_info(self, serializer);
+  }
+
+  @protected
   void sse_encode_discovered_peer_model(
     DiscoveredPeerModel self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.name, serializer);
+    sse_encode_opt_box_autoadd_peer_info(self.peerInfo, serializer);
     sse_encode_Set_String_None(self.multiaddrs, serializer);
   }
 
@@ -1080,6 +1267,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_peer_info(
+    PeerInfo? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_peer_info(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_peer_info(PeerInfo self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.displayName, serializer);
+  }
+
+  @protected
   void sse_encode_record_string_discovered_peer_model(
     (String, DiscoveredPeerModel) self,
     SseSerializer serializer,
@@ -1111,12 +1317,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
   }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
-  }
 }
 
 @sealed
@@ -1142,8 +1342,17 @@ class AntennaInitiatorImpl extends RustOpaque implements AntennaInitiator {
         .rust_arc_decrement_strong_count_AntennaInitiatorPtr,
   );
 
-  Stream<AntennaDomainEvent> initialize() => RustLib.instance.api
-      .crateApiAntennaInitiatorAntennaInitiatorInitialize(that: this);
+  Future<bool> checkStartup({required String peerId}) =>
+      RustLib.instance.api.crateApiAntennaInitiatorAntennaInitiatorCheckStartup(
+        that: this,
+        peerId: peerId,
+      );
+
+  Stream<AntennaDomainEvent> initialize({required String peerId}) =>
+      RustLib.instance.api.crateApiAntennaInitiatorAntennaInitiatorInitialize(
+        that: this,
+        peerId: peerId,
+      );
 
   void sendCommand({required AntennaDomainCommand command}) =>
       RustLib.instance.api.crateApiAntennaInitiatorAntennaInitiatorSendCommand(

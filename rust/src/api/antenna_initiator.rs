@@ -1,10 +1,12 @@
+use crate::api::antenna_config::AntennaConfig;
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
+use crate::api::antenna_identity;
 use crate::core::antenna_behavior::AntennaBehaviour;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::core::tokio_runtime;
 use crate::frb_generated::StreamSink;
-use libp2p::{identity, noise, tcp, yamux, Swarm, SwarmBuilder};
+use libp2p::{noise, tcp, yamux, Swarm, SwarmBuilder};
 use libp2p_identity::PeerId;
 use libp2p_webrtc::tokio::Certificate;
 use std::sync::Arc;
@@ -13,41 +15,42 @@ use tokio::sync::mpsc;
 
 /// Flutter facing API for initiating its signaling engine.
 pub struct AntennaInitiator {
-    local_key: identity::Keypair,
-    local_peer_id: PeerId,
+    config: AntennaConfig,
     domain_cmd_tx: mpsc::UnboundedSender<AntennaDomainCommand>,
     domain_cmd_rx: Option<mpsc::UnboundedReceiver<AntennaDomainCommand>>,
 }
 
-impl Default for AntennaInitiator {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 impl AntennaInitiator {
-    pub fn new() -> Self {
-        let local_key = identity::Keypair::generate_ed25519();
-        let local_peer_id = PeerId::from(local_key.public());
+    pub fn new(config: AntennaConfig) -> Self {
         let (domain_cmd_tx, domain_cmd_rx_raw) = mpsc::unbounded_channel();
 
         Self {
-            local_key,
-            local_peer_id,
+            config,
             domain_cmd_tx,
             domain_cmd_rx: Some(domain_cmd_rx_raw),
         }
     }
 
-    pub async fn initialize(&mut self, sink: StreamSink<AntennaDomainEvent>) -> anyhow::Result<()> {
+    pub async fn check_startup(&self, peer_id: String) -> bool {
+        antenna_identity::load_identity(&self.config, &peer_id).is_some()
+    }
+
+    pub async fn initialize(
+        &mut self,
+        sink: StreamSink<AntennaDomainEvent>,
+        peer_id: String,
+    ) -> anyhow::Result<()> {
         let rt = tokio_runtime::get_runtime();
+
+        let local_key = antenna_identity::load_identity(&self.config, &peer_id)
+            .ok_or_else(|| anyhow::anyhow!("No identity found for peer {peer_id}"))?;
 
         // Option<> used to safely pass ownership of the internal_cmd_rx channel to the AntennaEngine
         let domain_cmd_rx = self.domain_cmd_rx.take().ok_or_else(|| {
             anyhow::anyhow!("Initialize can only be called once, domain_cmd_rx is already taken")
         })?;
 
-        let swarm = AntennaInitiator::build_swarm(self.local_key.clone());
+        let swarm = AntennaInitiator::build_swarm(local_key);
 
         let sink_arc = Arc::new(sink);
 
