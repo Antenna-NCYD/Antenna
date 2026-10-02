@@ -19,9 +19,8 @@ Future<void> main() async {
   final appDataDir = await getApplicationSupportDirectory();
 
   await RustLib.init();
-  final initiator = await AntennaInitiator.newInstance(
-    config: AntennaConfig(appDataDir: appDataDir.path),
-  );
+  final antennaConfig = AntennaConfig(appDataDir: appDataDir.path);
+  final initiator = await AntennaInitiator.newInstance(config: antennaConfig);
 
   runApp(
     MultiProvider(
@@ -29,6 +28,7 @@ Future<void> main() async {
         config: config,
         database: database,
         initiator: initiator,
+        antennaConfig: antennaConfig,
       ),
       child: const MyApp(),
     ),

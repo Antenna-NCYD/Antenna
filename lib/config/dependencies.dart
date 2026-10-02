@@ -10,6 +10,7 @@ import '../data/repositories/peer_identity_repository.dart';
 import '../data/repositories/profile_repository.dart';
 import '../data/service/database/app_database.dart';
 import '../data/service/network_service.dart';
+import '../data/rust/api/antenna_config.dart';
 import '../data/rust/api/antenna_initiator.dart';
 import 'environment.dart';
 
@@ -17,8 +18,10 @@ List<SingleChildWidget> providers({
   required AppConfig config,
   required AppDatabase database,
   required AntennaInitiator initiator,
+  required AntennaConfig antennaConfig,
 }) => [
   Provider.value(value: config),
+  Provider.value(value: antennaConfig),
   Provider(
     create: (context) => database,
     dispose: (context, database) => database.close(),
@@ -39,6 +42,7 @@ List<SingleChildWidget> providers({
   ),
   Provider(create: (context) => MeetingRepository(context.read())),
   Provider(
-    create: (context) => ProfileRepository(context.read(), context.read()),
+    create: (context) =>
+        ProfileRepository(context.read(), context.read(), context.read()),
   ),
 ];

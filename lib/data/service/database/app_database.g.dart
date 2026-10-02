@@ -521,8 +521,18 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _peerIdMeta = const VerificationMeta('peerId');
   @override
-  List<GeneratedColumn> get $columns => [id, displayName];
+  late final GeneratedColumn<String> peerId = GeneratedColumn<String>(
+    'peer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, displayName, peerId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -549,6 +559,14 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     } else if (isInserting) {
       context.missing(_displayNameMeta);
     }
+    if (data.containsKey('peer_id')) {
+      context.handle(
+        _peerIdMeta,
+        peerId.isAcceptableOrUnknown(data['peer_id']!, _peerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_peerIdMeta);
+    }
     return context;
   }
 
@@ -566,6 +584,10 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
         DriftSqlType.string,
         data['${effectivePrefix}display_name'],
       )!,
+      peerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}peer_id'],
+      )!,
     );
   }
 
@@ -578,28 +600,39 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
 class ProfilesCompanion extends UpdateCompanion<Profile> {
   final Value<int> id;
   final Value<String> displayName;
+  final Value<String> peerId;
   const ProfilesCompanion({
     this.id = const Value.absent(),
     this.displayName = const Value.absent(),
+    this.peerId = const Value.absent(),
   });
   ProfilesCompanion.insert({
     this.id = const Value.absent(),
     required String displayName,
-  }) : displayName = Value(displayName);
+    required String peerId,
+  }) : displayName = Value(displayName),
+       peerId = Value(peerId);
   static Insertable<Profile> custom({
     Expression<int>? id,
     Expression<String>? displayName,
+    Expression<String>? peerId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (displayName != null) 'display_name': displayName,
+      if (peerId != null) 'peer_id': peerId,
     });
   }
 
-  ProfilesCompanion copyWith({Value<int>? id, Value<String>? displayName}) {
+  ProfilesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? displayName,
+    Value<String>? peerId,
+  }) {
     return ProfilesCompanion(
       id: id ?? this.id,
       displayName: displayName ?? this.displayName,
+      peerId: peerId ?? this.peerId,
     );
   }
 
@@ -612,6 +645,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     if (displayName.present) {
       map['display_name'] = Variable<String>(displayName.value);
     }
+    if (peerId.present) {
+      map['peer_id'] = Variable<String>(peerId.value);
+    }
     return map;
   }
 
@@ -619,7 +655,8 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   String toString() {
     return (StringBuffer('ProfilesCompanion(')
           ..write('id: $id, ')
-          ..write('displayName: $displayName')
+          ..write('displayName: $displayName, ')
+          ..write('peerId: $peerId')
           ..write(')'))
         .toString();
   }
@@ -633,6 +670,7 @@ class _$ProfileInsertable implements Insertable<Profile> {
     return ProfilesCompanion(
       id: Value(_object.id),
       displayName: Value(_object.displayName),
+      peerId: Value(_object.peerId),
     ).toColumns(false);
   }
 }
@@ -1075,9 +1113,17 @@ typedef $$MessagesTableProcessedTableManager =
       PrefetchHooks Function()
     >;
 typedef $$ProfilesTableCreateCompanionBuilder =
-    ProfilesCompanion Function({Value<int> id, required String displayName});
+    ProfilesCompanion Function({
+      Value<int> id,
+      required String displayName,
+      required String peerId,
+    });
 typedef $$ProfilesTableUpdateCompanionBuilder =
-    ProfilesCompanion Function({Value<int> id, Value<String> displayName});
+    ProfilesCompanion Function({
+      Value<int> id,
+      Value<String> displayName,
+      Value<String> peerId,
+    });
 
 class $$ProfilesTableFilterComposer
     extends Composer<_$AppDatabase, $ProfilesTable> {
@@ -1095,6 +1141,11 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<String> get displayName => $composableBuilder(
     column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get peerId => $composableBuilder(
+    column: $table.peerId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1117,6 +1168,11 @@ class $$ProfilesTableOrderingComposer
     column: $table.displayName,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get peerId => $composableBuilder(
+    column: $table.peerId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProfilesTableAnnotationComposer
@@ -1135,6 +1191,9 @@ class $$ProfilesTableAnnotationComposer
     column: $table.displayName,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get peerId =>
+      $composableBuilder(column: $table.peerId, builder: (column) => column);
 }
 
 class $$ProfilesTableTableManager
@@ -1167,12 +1226,22 @@ class $$ProfilesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> displayName = const Value.absent(),
-              }) => ProfilesCompanion(id: id, displayName: displayName),
+                Value<String> peerId = const Value.absent(),
+              }) => ProfilesCompanion(
+                id: id,
+                displayName: displayName,
+                peerId: peerId,
+              ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String displayName,
-              }) => ProfilesCompanion.insert(id: id, displayName: displayName),
+                required String peerId,
+              }) => ProfilesCompanion.insert(
+                id: id,
+                displayName: displayName,
+                peerId: peerId,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (

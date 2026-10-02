@@ -16,11 +16,10 @@ class NetworkService {
   final Map<Object, List<StreamSubscription<Object>>> _subscriptionsByOwner =
       {};
 
-  void start() {
-    _engineSubscription ??= _initiator.initialize().listen(
-      _events.add,
-      onError: _events.addError,
-    );
+  void start(String peerId) {
+    _engineSubscription ??= _initiator
+        .initialize(peerId: peerId)
+        .listen(_events.add, onError: _events.addError);
   }
 
   void on<T extends AntennaDomainEvent>(
@@ -34,7 +33,9 @@ class NetworkService {
     (_subscriptionsByOwner[owner] ??= []).add(subscription);
   }
 
-  String get localPeerId => _initiator.localPeerId();
+  Future<bool> checkStartup(String peerId) {
+    return _initiator.checkStartup(peerId: peerId);
+  }
 
   Future<void> send(AntennaDomainCommand command) async =>
       _initiator.sendCommand(command: command);

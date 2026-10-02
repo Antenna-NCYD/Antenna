@@ -30,11 +30,16 @@ class _AppStart extends State<AppStart> {
     ProfileRepository profileRepository,
     NetworkService networkService,
   ) async {
-    if (!await profileRepository.anyProfile()) return false;
-
     final profile = await profileRepository.getProfile();
+    if (profile == null) return false;
+
+    if (!await networkService.checkStartup(profile.peerId)) {
+      await profileRepository.deleteProfile();
+      return false;
+    }
+
     await profileRepository.syncWithNetwork(profile);
-    networkService.start();
+    networkService.start(profile.peerId);
     return true;
   }
 

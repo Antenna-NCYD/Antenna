@@ -8,15 +8,16 @@ import 'antenna_config.dart';
 import 'antenna_domain_command.dart';
 import 'antenna_domain_event.dart';
 import 'model/discovered_peer.dart';
+import 'model/peer_info.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `build_swarm`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>
 abstract class AntennaInitiator implements RustOpaqueInterface {
-  Stream<AntennaDomainEvent> initialize();
+  Future<bool> checkStartup({required String peerId});
 
-  String localPeerId();
+  Stream<AntennaDomainEvent> initialize({required String peerId});
 
   // HINT: Make it `#[frb(sync)]` to let it become the default constructor of Dart class.
   static Future<AntennaInitiator> newInstance({

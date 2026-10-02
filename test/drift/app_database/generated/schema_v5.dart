@@ -632,8 +632,16 @@ class Profiles extends Table with TableInfo<Profiles, ProfilesData> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  late final GeneratedColumn<String> peerId = GeneratedColumn<String>(
+    'peer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL UNIQUE',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, displayName];
+  List<GeneratedColumn> get $columns => [id, displayName, peerId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -653,6 +661,10 @@ class Profiles extends Table with TableInfo<Profiles, ProfilesData> {
         DriftSqlType.string,
         data['${effectivePrefix}display_name'],
       )!,
+      peerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}peer_id'],
+      )!,
     );
   }
 
@@ -668,17 +680,27 @@ class Profiles extends Table with TableInfo<Profiles, ProfilesData> {
 class ProfilesData extends DataClass implements Insertable<ProfilesData> {
   final int id;
   final String displayName;
-  const ProfilesData({required this.id, required this.displayName});
+  final String peerId;
+  const ProfilesData({
+    required this.id,
+    required this.displayName,
+    required this.peerId,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['display_name'] = Variable<String>(displayName);
+    map['peer_id'] = Variable<String>(peerId);
     return map;
   }
 
   ProfilesCompanion toCompanion(bool nullToAbsent) {
-    return ProfilesCompanion(id: Value(id), displayName: Value(displayName));
+    return ProfilesCompanion(
+      id: Value(id),
+      displayName: Value(displayName),
+      peerId: Value(peerId),
+    );
   }
 
   factory ProfilesData.fromJson(
@@ -689,6 +711,7 @@ class ProfilesData extends DataClass implements Insertable<ProfilesData> {
     return ProfilesData(
       id: serializer.fromJson<int>(json['id']),
       displayName: serializer.fromJson<String>(json['displayName']),
+      peerId: serializer.fromJson<String>(json['peerId']),
     );
   }
   @override
@@ -697,19 +720,23 @@ class ProfilesData extends DataClass implements Insertable<ProfilesData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'displayName': serializer.toJson<String>(displayName),
+      'peerId': serializer.toJson<String>(peerId),
     };
   }
 
-  ProfilesData copyWith({int? id, String? displayName}) => ProfilesData(
-    id: id ?? this.id,
-    displayName: displayName ?? this.displayName,
-  );
+  ProfilesData copyWith({int? id, String? displayName, String? peerId}) =>
+      ProfilesData(
+        id: id ?? this.id,
+        displayName: displayName ?? this.displayName,
+        peerId: peerId ?? this.peerId,
+      );
   ProfilesData copyWithCompanion(ProfilesCompanion data) {
     return ProfilesData(
       id: data.id.present ? data.id.value : this.id,
       displayName: data.displayName.present
           ? data.displayName.value
           : this.displayName,
+      peerId: data.peerId.present ? data.peerId.value : this.peerId,
     );
   }
 
@@ -717,46 +744,59 @@ class ProfilesData extends DataClass implements Insertable<ProfilesData> {
   String toString() {
     return (StringBuffer('ProfilesData(')
           ..write('id: $id, ')
-          ..write('displayName: $displayName')
+          ..write('displayName: $displayName, ')
+          ..write('peerId: $peerId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, displayName);
+  int get hashCode => Object.hash(id, displayName, peerId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ProfilesData &&
           other.id == this.id &&
-          other.displayName == this.displayName);
+          other.displayName == this.displayName &&
+          other.peerId == this.peerId);
 }
 
 class ProfilesCompanion extends UpdateCompanion<ProfilesData> {
   final Value<int> id;
   final Value<String> displayName;
+  final Value<String> peerId;
   const ProfilesCompanion({
     this.id = const Value.absent(),
     this.displayName = const Value.absent(),
+    this.peerId = const Value.absent(),
   });
   ProfilesCompanion.insert({
     this.id = const Value.absent(),
     required String displayName,
-  }) : displayName = Value(displayName);
+    required String peerId,
+  }) : displayName = Value(displayName),
+       peerId = Value(peerId);
   static Insertable<ProfilesData> custom({
     Expression<int>? id,
     Expression<String>? displayName,
+    Expression<String>? peerId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (displayName != null) 'display_name': displayName,
+      if (peerId != null) 'peer_id': peerId,
     });
   }
 
-  ProfilesCompanion copyWith({Value<int>? id, Value<String>? displayName}) {
+  ProfilesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? displayName,
+    Value<String>? peerId,
+  }) {
     return ProfilesCompanion(
       id: id ?? this.id,
       displayName: displayName ?? this.displayName,
+      peerId: peerId ?? this.peerId,
     );
   }
 
@@ -769,6 +809,9 @@ class ProfilesCompanion extends UpdateCompanion<ProfilesData> {
     if (displayName.present) {
       map['display_name'] = Variable<String>(displayName.value);
     }
+    if (peerId.present) {
+      map['peer_id'] = Variable<String>(peerId.value);
+    }
     return map;
   }
 
@@ -776,7 +819,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfilesData> {
   String toString() {
     return (StringBuffer('ProfilesCompanion(')
           ..write('id: $id, ')
-          ..write('displayName: $displayName')
+          ..write('displayName: $displayName, ')
+          ..write('peerId: $peerId')
           ..write(')'))
         .toString();
   }

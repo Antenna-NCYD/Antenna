@@ -2,6 +2,7 @@ pub mod shared;
 
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
+use rust_lib_antenna::api::model::peer_info::PeerInfo;
 use shared::test_engine;
 
 #[tokio::test]
@@ -13,11 +14,15 @@ async fn discovery_exchanges_peer_info() {
     let peer_b_id = engine_b.get_local_peer_id();
 
     tx_a.send(AntennaDomainCommand::SyncProfile {
-        display_name: "Alice".to_string(),
+        info: PeerInfo {
+            display_name: "Alice".to_string(),
+        },
     })
     .unwrap();
     tx_b.send(AntennaDomainCommand::SyncProfile {
-        display_name: "Bob".to_string(),
+        info: PeerInfo {
+            display_name: "Bob".to_string(),
+        },
     })
     .unwrap();
 
@@ -40,8 +45,8 @@ async fn discovery_exchanges_peer_info() {
     })
     .await;
     test_engine::wait_for(&sink_a, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, name } = e {
-            peer_id == &peer_b_id && name == "Bob"
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = e {
+            peer_id == &peer_b_id && info.display_name == "Bob"
         } else {
             false
         }
@@ -57,8 +62,8 @@ async fn discovery_exchanges_peer_info() {
     })
     .await;
     test_engine::wait_for(&sink_b, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, name } = e {
-            peer_id == &peer_a_id && name == "Alice"
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = e {
+            peer_id == &peer_a_id && info.display_name == "Alice"
         } else {
             false
         }

@@ -8,8 +8,6 @@ class PeerIdentityRepository {
 
   final NetworkService _networkService;
 
-  String get localPeerId => _networkService.localPeerId;
-
   void _onPeerIdentified(PeerIdentifiedEvent event) {}
 
   void dispose() => _networkService.off(this);

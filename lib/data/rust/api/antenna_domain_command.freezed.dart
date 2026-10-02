@@ -56,15 +56,15 @@ extension AntennaDomainCommandPatterns on AntennaDomainCommand {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,TResult Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that);case AntennaDomainCommand_StartCall() when startCall != null:
+case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
-return fetchDiscoveredPeers(_that);case _:
+return fetchDiscoveredPeers(_that);case AntennaDomainCommand_SyncProfile() when syncProfile != null:
+return syncProfile(_that);case _:
   return orElse();
 
 }
@@ -82,15 +82,15 @@ return fetchDiscoveredPeers(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_SyncProfile value)  syncProfile,required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)  fetchDiscoveredPeers,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_FetchDiscoveredPeers value)  fetchDiscoveredPeers,required TResult Function( AntennaDomainCommand_SyncProfile value)  syncProfile,}){
 final _that = this;
 switch (_that) {
-case AntennaDomainCommand_SyncProfile():
-return syncProfile(_that);case AntennaDomainCommand_StartCall():
+case AntennaDomainCommand_StartCall():
 return startCall(_that);case AntennaDomainCommand_EndCall():
 return endCall(_that);case AntennaDomainCommand_PublishIdentity():
 return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers():
-return fetchDiscoveredPeers(_that);}
+return fetchDiscoveredPeers(_that);case AntennaDomainCommand_SyncProfile():
+return syncProfile(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -104,15 +104,15 @@ return fetchDiscoveredPeers(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_FetchDiscoveredPeers value)?  fetchDiscoveredPeers,TResult? Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,}){
 final _that = this;
 switch (_that) {
-case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that);case AntennaDomainCommand_StartCall() when startCall != null:
+case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity(_that);case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
-return fetchDiscoveredPeers(_that);case _:
+return fetchDiscoveredPeers(_that);case AntennaDomainCommand_SyncProfile() when syncProfile != null:
+return syncProfile(_that);case _:
   return null;
 
 }
@@ -129,14 +129,14 @@ return fetchDiscoveredPeers(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String displayName)?  syncProfile,TResult Function( String peerId,  String address)?  startCall,TResult Function( String peerId)?  endCall,TResult Function()?  publishIdentity,TResult Function()?  fetchDiscoveredPeers,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String address)?  startCall,TResult Function( String peerId)?  endCall,TResult Function()?  publishIdentity,TResult Function()?  fetchDiscoveredPeers,TResult Function( PeerInfo info)?  syncProfile,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that.displayName);case AntennaDomainCommand_StartCall() when startCall != null:
+case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
-return fetchDiscoveredPeers();case _:
+return fetchDiscoveredPeers();case AntennaDomainCommand_SyncProfile() when syncProfile != null:
+return syncProfile(_that.info);case _:
   return orElse();
 
 }
@@ -154,14 +154,14 @@ return fetchDiscoveredPeers();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String displayName)  syncProfile,required TResult Function( String peerId,  String address)  startCall,required TResult Function( String peerId)  endCall,required TResult Function()  publishIdentity,required TResult Function()  fetchDiscoveredPeers,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String address)  startCall,required TResult Function( String peerId)  endCall,required TResult Function()  publishIdentity,required TResult Function()  fetchDiscoveredPeers,required TResult Function( PeerInfo info)  syncProfile,}) {final _that = this;
 switch (_that) {
-case AntennaDomainCommand_SyncProfile():
-return syncProfile(_that.displayName);case AntennaDomainCommand_StartCall():
+case AntennaDomainCommand_StartCall():
 return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall():
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity():
 return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers():
-return fetchDiscoveredPeers();}
+return fetchDiscoveredPeers();case AntennaDomainCommand_SyncProfile():
+return syncProfile(_that.info);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -175,86 +175,18 @@ return fetchDiscoveredPeers();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String displayName)?  syncProfile,TResult? Function( String peerId,  String address)?  startCall,TResult? Function( String peerId)?  endCall,TResult? Function()?  publishIdentity,TResult? Function()?  fetchDiscoveredPeers,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String address)?  startCall,TResult? Function( String peerId)?  endCall,TResult? Function()?  publishIdentity,TResult? Function()?  fetchDiscoveredPeers,TResult? Function( PeerInfo info)?  syncProfile,}) {final _that = this;
 switch (_that) {
-case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that.displayName);case AntennaDomainCommand_StartCall() when startCall != null:
+case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.address);case AntennaDomainCommand_EndCall() when endCall != null:
 return endCall(_that.peerId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity();case AntennaDomainCommand_FetchDiscoveredPeers() when fetchDiscoveredPeers != null:
-return fetchDiscoveredPeers();case _:
+return fetchDiscoveredPeers();case AntennaDomainCommand_SyncProfile() when syncProfile != null:
+return syncProfile(_that.info);case _:
   return null;
 
 }
 }
-
-}
-
-/// @nodoc
-
-
-class AntennaDomainCommand_SyncProfile extends AntennaDomainCommand {
-  const AntennaDomainCommand_SyncProfile({required this.displayName}): super._();
-  
-
- final  String displayName;
-
-/// Create a copy of AntennaDomainCommand
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$AntennaDomainCommand_SyncProfileCopyWith<AntennaDomainCommand_SyncProfile> get copyWith => _$AntennaDomainCommand_SyncProfileCopyWithImpl<AntennaDomainCommand_SyncProfile>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_SyncProfile&&(identical(other.displayName, displayName) || other.displayName == displayName));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,displayName);
-}
-
-@override
-String toString() {
-    return 'AntennaDomainCommand.syncProfile(displayName: $displayName)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $AntennaDomainCommand_SyncProfileCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
-  factory $AntennaDomainCommand_SyncProfileCopyWith(AntennaDomainCommand_SyncProfile value, $Res Function(AntennaDomainCommand_SyncProfile) _then) = _$AntennaDomainCommand_SyncProfileCopyWithImpl;
-@useResult
-$Res call({
- String displayName
-});
-
-
-
-
-}
-/// @nodoc
-class _$AntennaDomainCommand_SyncProfileCopyWithImpl<$Res>
-    implements $AntennaDomainCommand_SyncProfileCopyWith<$Res> {
-  _$AntennaDomainCommand_SyncProfileCopyWithImpl(this._self, this._then);
-
-  final AntennaDomainCommand_SyncProfile _self;
-  final $Res Function(AntennaDomainCommand_SyncProfile) _then;
-
-/// Create a copy of AntennaDomainCommand
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? displayName = null,}) {
-  return _then(AntennaDomainCommand_SyncProfile(
-displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
 
 }
 
@@ -459,5 +391,73 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class AntennaDomainCommand_SyncProfile extends AntennaDomainCommand {
+  const AntennaDomainCommand_SyncProfile({required this.info}): super._();
+  
+
+ final  PeerInfo info;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainCommand_SyncProfileCopyWith<AntennaDomainCommand_SyncProfile> get copyWith => _$AntennaDomainCommand_SyncProfileCopyWithImpl<AntennaDomainCommand_SyncProfile>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_SyncProfile&&(identical(other.info, info) || other.info == info));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,info);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.syncProfile(info: $info)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainCommand_SyncProfileCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
+  factory $AntennaDomainCommand_SyncProfileCopyWith(AntennaDomainCommand_SyncProfile value, $Res Function(AntennaDomainCommand_SyncProfile) _then) = _$AntennaDomainCommand_SyncProfileCopyWithImpl;
+@useResult
+$Res call({
+ PeerInfo info
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainCommand_SyncProfileCopyWithImpl<$Res>
+    implements $AntennaDomainCommand_SyncProfileCopyWith<$Res> {
+  _$AntennaDomainCommand_SyncProfileCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainCommand_SyncProfile _self;
+  final $Res Function(AntennaDomainCommand_SyncProfile) _then;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? info = null,}) {
+  return _then(AntennaDomainCommand_SyncProfile(
+info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
+as PeerInfo,
+  ));
+}
+
+
+}
 
 // dart format on

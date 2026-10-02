@@ -21,8 +21,8 @@ class CreateProfileViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _profileRepository.createProfile(trimmed);
-      _networkService.start();
+      final profile = await _profileRepository.createProfile(trimmed);
+      _networkService.start(profile.peerId);
       return true;
     } finally {
       _isSaving = false;

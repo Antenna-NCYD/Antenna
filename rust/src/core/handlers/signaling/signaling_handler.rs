@@ -75,8 +75,8 @@ impl AntennaEngine {
             }
 
             // Discovery
-            AntennaSignalingResponse::PeerInfo { name } => {
-                self.handle_discovery_peer_info_response(from_peer_id.to_string(), name)
+            AntennaSignalingResponse::PeerInfo { info } => {
+                self.handle_discovery_peer_info_response(from_peer_id, info)
             }
         }
     }

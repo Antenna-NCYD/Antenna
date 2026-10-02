@@ -275,7 +275,7 @@ final class Schema5 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [],
-      columns: [_column_0, _column_10],
+      columns: [_column_0, _column_10, _column_11],
       attachedDatabase: database,
     ),
     alias: null,
@@ -288,6 +288,8 @@ class Shape3 extends i0.VersionedTable {
       columnsByName['id']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<String> get displayName =>
       columnsByName['display_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get peerId =>
+      columnsByName['peer_id']! as i1.GeneratedColumn<String>;
 }
 
 i1.GeneratedColumn<String> _column_10(String aliasedName) =>
@@ -297,6 +299,14 @@ i1.GeneratedColumn<String> _column_10(String aliasedName) =>
       false,
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_11(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'peer_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL UNIQUE',
     );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,

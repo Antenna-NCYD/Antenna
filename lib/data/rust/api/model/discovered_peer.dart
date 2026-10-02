@@ -5,24 +5,25 @@
 
 import '../../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'peer_info.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `fmt`
 // These functions are ignored (category: IgnoreBecauseType): `from`
 
 class DiscoveredPeerModel {
-  final String name;
+  final PeerInfo? peerInfo;
   final Set<String> multiaddrs;
 
-  const DiscoveredPeerModel({required this.name, required this.multiaddrs});
+  const DiscoveredPeerModel({this.peerInfo, required this.multiaddrs});
 
   @override
-  int get hashCode => name.hashCode ^ multiaddrs.hashCode;
+  int get hashCode => peerInfo.hashCode ^ multiaddrs.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is DiscoveredPeerModel &&
           runtimeType == other.runtimeType &&
-          name == other.name &&
+          peerInfo == other.peerInfo &&
           multiaddrs == other.multiaddrs;
 }

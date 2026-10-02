@@ -12,9 +12,7 @@ impl AntennaEngine {
             AntennaDomainCommand::EndCall { peer_id } => self.end_call(&peer_id),
             AntennaDomainCommand::PublishIdentity => self.publish_identity(),
             AntennaDomainCommand::FetchDiscoveredPeers => self.handle_fetch_discovered_peers(),
-            AntennaDomainCommand::SyncProfile { display_name } => {
-                self.profile.handle_sync_profile(display_name)
-            }
+            AntennaDomainCommand::SyncProfile { info } => self.profile.update(info),
         }
     }
 }

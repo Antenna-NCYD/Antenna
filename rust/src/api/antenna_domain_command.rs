@@ -1,7 +1,6 @@
-pub enum AntennaDomainCommand {
-    // Profile
-    SyncProfile { display_name: String },
+use crate::api::model::peer_info::PeerInfo;
 
+pub enum AntennaDomainCommand {
     // Meeting
     StartCall { peer_id: String, address: String },
     EndCall { peer_id: String },
@@ -11,4 +10,5 @@ pub enum AntennaDomainCommand {
 
     // Discovery
     FetchDiscoveredPeers,
+    SyncProfile { info: PeerInfo },
 }

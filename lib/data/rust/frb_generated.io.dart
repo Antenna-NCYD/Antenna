@@ -6,8 +6,10 @@
 import 'api/antenna_config.dart';
 import 'api/antenna_domain_command.dart';
 import 'api/antenna_domain_event.dart';
+import 'api/antenna_identity.dart';
 import 'api/antenna_initiator.dart';
 import 'api/model/discovered_peer.dart';
+import 'api/model/peer_info.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
@@ -77,12 +79,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AntennaDomainEvent dco_decode_antenna_domain_event(dynamic raw);
 
   @protected
+  bool dco_decode_bool(dynamic raw);
+
+  @protected
   AntennaConfig dco_decode_box_autoadd_antenna_config(dynamic raw);
 
   @protected
   AntennaDomainCommand dco_decode_box_autoadd_antenna_domain_command(
     dynamic raw,
   );
+
+  @protected
+  PeerInfo dco_decode_box_autoadd_peer_info(dynamic raw);
 
   @protected
   DiscoveredPeerModel dco_decode_discovered_peer_model(dynamic raw);
@@ -96,6 +104,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   List<(String, DiscoveredPeerModel)>
   dco_decode_list_record_string_discovered_peer_model(dynamic raw);
+
+  @protected
+  PeerInfo? dco_decode_opt_box_autoadd_peer_info(dynamic raw);
+
+  @protected
+  PeerInfo dco_decode_peer_info(dynamic raw);
 
   @protected
   (String, DiscoveredPeerModel) dco_decode_record_string_discovered_peer_model(
@@ -168,6 +182,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
   AntennaConfig sse_decode_box_autoadd_antenna_config(
     SseDeserializer deserializer,
   );
@@ -176,6 +193,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AntennaDomainCommand sse_decode_box_autoadd_antenna_domain_command(
     SseDeserializer deserializer,
   );
+
+  @protected
+  PeerInfo sse_decode_box_autoadd_peer_info(SseDeserializer deserializer);
 
   @protected
   DiscoveredPeerModel sse_decode_discovered_peer_model(
@@ -195,6 +215,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PeerInfo? sse_decode_opt_box_autoadd_peer_info(SseDeserializer deserializer);
+
+  @protected
+  PeerInfo sse_decode_peer_info(SseDeserializer deserializer);
+
+  @protected
   (String, DiscoveredPeerModel) sse_decode_record_string_discovered_peer_model(
     SseDeserializer deserializer,
   );
@@ -210,9 +236,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
-
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
   void sse_encode_AnyhowException(
@@ -282,6 +305,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_antenna_config(
     AntennaConfig self,
     SseSerializer serializer,
@@ -290,6 +316,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_antenna_domain_command(
     AntennaDomainCommand self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_peer_info(
+    PeerInfo self,
     SseSerializer serializer,
   );
 
@@ -315,6 +347,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_peer_info(
+    PeerInfo? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_peer_info(PeerInfo self, SseSerializer serializer);
+
+  @protected
   void sse_encode_record_string_discovered_peer_model(
     (String, DiscoveredPeerModel) self,
     SseSerializer serializer,
@@ -331,9 +372,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
 }
 
 // Section: wire_class

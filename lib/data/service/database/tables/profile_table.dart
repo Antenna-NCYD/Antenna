@@ -6,4 +6,5 @@ import '../../../../domain/models/profile.dart';
 class Profiles extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get displayName => text()();
+  TextColumn get peerId => text().unique()();
 }
