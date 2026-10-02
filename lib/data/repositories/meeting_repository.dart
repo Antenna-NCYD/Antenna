@@ -7,5 +7,5 @@ class MeetingRepository {
   final NetworkService _networkService;
 
   Future<void> startCall({required String peerId}) =>
-      _networkService.send(StartCallCommand(peerId: peerId, address: ''));
+      _networkService.send(StartCallCommand(peerId: peerId));
 }

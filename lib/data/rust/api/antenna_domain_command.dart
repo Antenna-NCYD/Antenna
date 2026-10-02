@@ -12,10 +12,14 @@ part 'antenna_domain_command.freezed.dart';
 sealed class AntennaDomainCommand with _$AntennaDomainCommand {
   const AntennaDomainCommand._();
 
-  const factory AntennaDomainCommand.startCall({
-    required String peerId,
-    required String address,
-  }) = AntennaDomainCommand_StartCall;
+  const factory AntennaDomainCommand.startCall({required String peerId}) =
+      AntennaDomainCommand_StartCall;
+  const factory AntennaDomainCommand.acceptCall({required String peerId}) =
+      AntennaDomainCommand_AcceptCall;
+  const factory AntennaDomainCommand.refuseCall({required String peerId}) =
+      AntennaDomainCommand_RefuseCall;
+  const factory AntennaDomainCommand.cancelCall({required String peerId}) =
+      AntennaDomainCommand_CancelCall;
   const factory AntennaDomainCommand.endCall({required String peerId}) =
       AntennaDomainCommand_EndCall;
   const factory AntennaDomainCommand.publishIdentity() =

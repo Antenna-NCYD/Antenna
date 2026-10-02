@@ -21,19 +21,23 @@ pub fn setup_engine() -> (
     (AntennaEngine::new(swarm, rx, sink.clone()), tx, sink)
 }
 
-pub async fn wait_for<F>(sink: &Arc<MockEventSink>, condition: F) -> AntennaDomainEvent
+pub async fn wait_for<F>(
+    sink: &Arc<MockEventSink>,
+    seconds: u64,
+    condition: F,
+) -> Result<AntennaDomainEvent, String>
 where
     F: Fn(&AntennaDomainEvent) -> bool,
 {
     let start = std::time::Instant::now();
-    while start.elapsed() < Duration::from_secs(20) {
+    while start.elapsed() < Duration::from_secs(seconds) {
         {
             let events = sink.events.lock().unwrap();
             if let Some(event) = events.iter().find(|&e| condition(e)) {
-                return event.clone();
+                return Ok(event.clone());
             }
         }
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
-    panic!("Timeout waiting for event");
+    Err("Timeout waiting for event".to_string())
 }

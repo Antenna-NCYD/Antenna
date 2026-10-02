@@ -3,6 +3,7 @@ use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::NetworkBehaviour;
 use libp2p::{dcutr, identify, mdns, ping, relay, request_response, PeerId, StreamProtocol};
+use std::time::Duration;
 
 // TODO : à le déplacer
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
@@ -36,7 +37,7 @@ impl AntennaBehaviour {
             mdns,
             signaling: json::Behaviour::<AntennaSignalingRequest, AntennaSignalingResponse>::new(
                 [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
-                request_response::Config::default(),
+                request_response::Config::default().with_request_timeout(Duration::from_secs(5)),
             ),
         }
     }

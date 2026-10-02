@@ -1,6 +1,9 @@
 pub enum AntennaDomainCommand {
     // Meeting
-    StartCall { peer_id: String, address: String },
+    StartCall { peer_id: String },
+    AcceptCall { peer_id: String },
+    RefuseCall { peer_id: String },
+    CancelCall { peer_id: String },
     EndCall { peer_id: String },
 
     // Identify

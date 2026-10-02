@@ -17,6 +17,24 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
 
   const factory AntennaDomainEvent.text(String field0) =
       AntennaDomainEvent_Text;
+  const factory AntennaDomainEvent.outboundFailure({
+    required String peerId,
+    required String error,
+  }) = AntennaDomainEvent_OutboundFailure;
+  const factory AntennaDomainEvent.callingPeer({required String peerId}) =
+      AntennaDomainEvent_CallingPeer;
+  const factory AntennaDomainEvent.receivedCallOffer({required String peerId}) =
+      AntennaDomainEvent_ReceivedCallOffer;
+  const factory AntennaDomainEvent.peerIsRinging({required String peerId}) =
+      AntennaDomainEvent_PeerIsRinging;
+  const factory AntennaDomainEvent.callAccepted({required String peerId}) =
+      AntennaDomainEvent_CallAccepted;
+  const factory AntennaDomainEvent.callRefused({required String peerId}) =
+      AntennaDomainEvent_CallRefused;
+  const factory AntennaDomainEvent.callCanceled({required String peerId}) =
+      AntennaDomainEvent_CallCanceled;
+  const factory AntennaDomainEvent.callEnded({required String peerId}) =
+      AntennaDomainEvent_CallEnded;
   const factory AntennaDomainEvent.peerDiscovered({
     required String peerId,
     required String address,

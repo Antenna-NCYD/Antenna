@@ -1,11 +1,11 @@
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent};
-use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::call_event_sink::CallEventSink;
 use crate::data::discovered_peer::DiscoveredPeer;
 use futures::StreamExt;
-use libp2p::swarm::{dial_opts, SwarmEvent};
+use libp2p::core::transport::ListenerId;
+use libp2p::swarm::SwarmEvent;
 use libp2p::{Multiaddr, Swarm};
 use libp2p_identity::PeerId;
 use std::collections::HashMap;
@@ -18,9 +18,8 @@ pub struct AntennaEngine {
     domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
 
-    pub(crate) our_dialable_multiaddrs: Vec<Multiaddr>,
+    pub(crate) our_dialable_multiaddrs: HashMap<ListenerId, Multiaddr>,
     pub(crate) discovered_peers: HashMap<PeerId, DiscoveredPeer>,
-    pub(crate) pending_outbound_requests: HashMap<PeerId, Vec<AntennaSignalingRequest>>,
 }
 
 impl AntennaEngine {
@@ -32,9 +31,8 @@ impl AntennaEngine {
         Self {
             swarm,
             domain_cmd_rx,
-            pending_outbound_requests: HashMap::new(),
             event_sink,
-            our_dialable_multiaddrs: vec![],
+            our_dialable_multiaddrs: HashMap::new(),
             discovered_peers: HashMap::new(),
         }
     }
@@ -50,6 +48,14 @@ impl AntennaEngine {
         self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
         self.swarm
             .listen_on("/ip4/0.0.0.0/udp/0/webrtc-direct".parse()?)?;
+        Ok(())
+    }
+
+    pub fn stop_listening(&mut self) -> anyhow::Result<()> {
+        for listenner_id in self.our_dialable_multiaddrs.keys() {
+            self.swarm.remove_listener(*listenner_id);
+        }
+        self.our_dialable_multiaddrs.clear();
         Ok(())
     }
 
@@ -81,7 +87,10 @@ impl AntennaEngine {
             } => self.handle_incoming_connection(send_back_addr),
             SwarmEvent::IncomingConnectionError { .. } => {}
             SwarmEvent::OutgoingConnectionError { .. } => {}
-            SwarmEvent::NewListenAddr { address, .. } => self.handle_new_listen_addr(address),
+            SwarmEvent::NewListenAddr {
+                address,
+                listener_id,
+            } => self.handle_new_listen_addr(address, listener_id),
             SwarmEvent::ExpiredListenAddr { .. } => {}
             SwarmEvent::ListenerClosed { .. } => {}
             SwarmEvent::ListenerError { .. } => {}
@@ -93,33 +102,6 @@ impl AntennaEngine {
                 self.handle_new_external_addr_of_peer(&peer_id, address)
             }
             _ => {}
-        }
-    }
-
-    pub fn send_swarm_request(
-        &mut self,
-        req: AntennaSignalingRequest,
-        target_peer_id: &PeerId,
-        target_multiaddr: &Multiaddr,
-    ) {
-        if self.swarm.is_connected(target_peer_id) {
-            let _ = self
-                .swarm
-                .behaviour_mut()
-                .signaling
-                .send_request(target_peer_id, req);
-        } else {
-            self.pending_outbound_requests
-                .entry(*target_peer_id)
-                .or_default()
-                .push(req);
-
-            let mut addresses = Vec::<Multiaddr>::new();
-            addresses.push(target_multiaddr.clone());
-            let dial_opts = dial_opts::DialOpts::peer_id(*target_peer_id)
-                .addresses(addresses)
-                .build();
-            let _ = self.swarm.dial(dial_opts);
         }
     }
 }
