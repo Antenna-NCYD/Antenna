@@ -6,8 +6,6 @@ stages:
 
 variables:
   PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
-  RUST_SHARED_CACHE: "$HOME/gitlab-shared-cache"
-  RUST_SHARED_CACHE_WINDOWS: "Z:\\gitlab-shared-cache"
 
 workflow:
   rules:
@@ -65,28 +63,42 @@ unit_test_flutter:
 
 .rust_vars:
   variables:
-    CARGO_HOME: "$RUST_SHARED_CACHE/cargo"
-    CARGO_TARGET_DIR: "$RUST_SHARED_CACHE/target"
-    RUST_TARGET_DIR: "$RUST_SHARED_CACHE/target"
-  resource_group: rust_shared_cache
+    RUST_PLATFORM: unix
 
 .rust_vars_windows:
   variables:
-    CARGO_HOME: "$RUST_SHARED_CACHE_WINDOWS\\cargo"
-    CARGO_TARGET_DIR: "$RUST_SHARED_CACHE_WINDOWS\\target"
-    RUST_TARGET_DIR: "$RUST_SHARED_CACHE_WINDOWS\\target"
-  resource_group: rust_shared_cache
+    CARGO_HOME: "Z:\\gitlab-shared-cache\\cargo"
+    CARGO_TARGET_DIR: "Z:\\gitlab-shared-cache\\target"
+    RUST_TARGET_DIR: "Z:\\gitlab-shared-cache\\target"
+    RUST_PLATFORM: windows
 
 .rust_base:
   extends: .rust_vars
+
+.rust_setup_unix:
+  extends: .rust_base
   before_script:
+    - export RUST_SHARED_CACHE="${HOME}/gitlab-shared-cache"
+    - export CARGO_HOME="${RUST_SHARED_CACHE}/cargo"
+    - export CARGO_TARGET_DIR="${RUST_SHARED_CACHE}/target"
+    - export RUST_TARGET_DIR="${RUST_SHARED_CACHE}/target"
     - cd rust
     - rustc --version
     - cargo --version
 
+.rust_setup_windows:
+  extends:
+    - .rust_base
+    - .rust_vars_windows
+  before_script:
+    - cd rust
+    - rustc --version
+    - cargo --version
+    - git config --global core.longPaths true
+
 rust_prebuild_linux:
   stage: prebuild
-  extends: .rust_base
+  extends: .rust_setup_unix
   tags:
     - linux
   script:
@@ -97,7 +109,7 @@ rust_prebuild_linux:
 
 rust_prebuild_macos:
   stage: prebuild
-  extends: .rust_base
+  extends: .rust_setup_unix
   tags:
     - macos
   script:
@@ -110,9 +122,7 @@ rust_prebuild_macos:
 
 rust_prebuild_windows:
   stage: prebuild
-  extends:
-    - .rust_base
-    - .rust_vars_windows
+  extends: .rust_setup_windows
   tags:
     - windows
   script:
@@ -122,24 +132,27 @@ rust_prebuild_windows:
     - cargo build --release --target x86_64-linux-android
 
 rust_format:
-  extends: .rust_base
+  extends: .rust_setup_unix
   stage: quality
+  resource_group: rust_shared_cache
   tags:
-    - rust
+    - linux
   script:
     - cargo fmt --check
 
 rust_analyze:
-  extends: .rust_base
+  extends: .rust_setup_unix
   stage: quality
+  resource_group: rust_shared_cache
   tags:
-    - rust
+    - linux
   script:
     - cargo clippy -- -D warnings
 
 .rust_test:
   extends: .rust_base
   stage: test
+  resource_group: rust_shared_cache
   needs: ["rust_prebuild_linux", "rust_prebuild_macos", "rust_prebuild_windows"]
   variables:
     RUSTC_BOOTSTRAP: "1"
@@ -150,33 +163,41 @@ rust_analyze:
       junit: rust/rust-report.xml
 
 unit_test_rust:
-  extends: .rust_test
+  extends: 
+    - .rust_test
+    - .rust_setup_unix
   tags:
-    - rust
+    - linux
   script:
     - cargo test --lib -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
 integration_test_rust:
-  extends: .rust_test
+  extends: 
+    - .rust_test
+    - .rust_setup_unix
   tags:
-    - rust
+    - linux
   script:
     - cargo test --test '*' -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
-multiplatform_test:
-  extends: .rust_test
+multiplatform_test_unix:
+  extends: 
+    - .rust_test
+    - .rust_setup_unix
   parallel:
     matrix:
-      - PLATFORM: windows
-        CARGO_HOME: "$RUST_SHARED_CACHE_WINDOWS\\cargo"
-        CARGO_TARGET_DIR: "$RUST_SHARED_CACHE_WINDOWS\\target"
-        RUST_TARGET_DIR: "$RUST_SHARED_CACHE_WINDOWS\\target"
       - PLATFORM: [macos, linux]
-        CARGO_HOME: "$RUST_SHARED_CACHE/cargo"
-        CARGO_TARGET_DIR: "$RUST_SHARED_CACHE/target"
-        RUST_TARGET_DIR: "$RUST_SHARED_CACHE/target"
   tags:
     - $PLATFORM
+  script:
+    - cargo test --lib --features multiplatform-tests -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+
+multiplatform_test_windows:
+  extends: 
+    - .rust_test
+    - .rust_setup_windows
+  tags:
+    - windows
   script:
     - cargo test --lib --features multiplatform-tests -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
@@ -185,9 +206,16 @@ build_android:
     - .flutter_base
     - .rust_vars
   stage: build
+  resource_group: rust_shared_cache
   needs: ["analyze", "unit_test_flutter", "unit_test_rust", "rust_prebuild_linux"]
   tags:
     - flutter
+  before_script:
+    - !reference [.flutter_base, before_script]
+    - export RUST_SHARED_CACHE="${HOME}/gitlab-shared-cache"
+    - export CARGO_HOME="${RUST_SHARED_CACHE}/cargo"
+    - export CARGO_TARGET_DIR="${RUST_SHARED_CACHE}/target"
+    - export RUST_TARGET_DIR="${RUST_SHARED_CACHE}/target"
   script:
     - flutter build apk --release
   artifacts:
@@ -200,9 +228,16 @@ build_linux:
     - .flutter_base
     - .rust_vars
   stage: build
+  resource_group: rust_shared_cache
   needs: ["analyze", "unit_test_flutter", "unit_test_rust", "rust_prebuild_linux"]
   tags:
     - linux
+  before_script:
+    - !reference [.flutter_base, before_script]
+    - export RUST_SHARED_CACHE="${HOME}/gitlab-shared-cache"
+    - export CARGO_HOME="${RUST_SHARED_CACHE}/cargo"
+    - export CARGO_TARGET_DIR="${RUST_SHARED_CACHE}/target"
+    - export RUST_TARGET_DIR="${RUST_SHARED_CACHE}/target"
   script:
     - flutter build linux --release
   artifacts:
@@ -216,6 +251,7 @@ build_windows:
     - .manual_build_rules
     - .rust_vars_windows
   stage: build
+  resource_group: rust_shared_cache
   needs: ["analyze", "unit_test_flutter", "unit_test_rust", "rust_prebuild_windows"]
   tags:
     - windows
@@ -231,6 +267,7 @@ build_macos:
    - .flutter_base
    - .rust_vars
  stage: build
+ resource_group: rust_shared_cache
  needs: ["unit_test_flutter", "unit_test_rust", "rust_prebuild_macos"]
  tags:
    - macos
@@ -241,6 +278,12 @@ build_macos:
    paths:
      - .pub-cache/
      - ios/Pods/
+ before_script:
+   - !reference [.flutter_base, before_script]
+   - export RUST_SHARED_CACHE="${HOME}/gitlab-shared-cache"
+   - export CARGO_HOME="${RUST_SHARED_CACHE}/cargo"
+   - export CARGO_TARGET_DIR="${RUST_SHARED_CACHE}/target"
+   - export RUST_TARGET_DIR="${RUST_SHARED_CACHE}/target"
  script:
    - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
    - flutter build macos --release
@@ -254,6 +297,7 @@ build_ios:
    - .flutter_base
    - .rust_vars
  stage: build
+ resource_group: rust_shared_cache
  needs: ["unit_test_flutter", "unit_test_rust", "rust_prebuild_macos"]
  tags:
    - ios
@@ -264,6 +308,12 @@ build_ios:
    paths:
      - .pub-cache/
      - ios/Pods/
+ before_script:
+   - !reference [.flutter_base, before_script]
+   - export RUST_SHARED_CACHE="${HOME}/gitlab-shared-cache"
+   - export CARGO_HOME="${RUST_SHARED_CACHE}/cargo"
+   - export CARGO_TARGET_DIR="${RUST_SHARED_CACHE}/target"
+   - export RUST_TARGET_DIR="${RUST_SHARED_CACHE}/target"
  script:
    - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
    - flutter build ios --release --no-codesign
