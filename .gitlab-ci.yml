@@ -1,10 +1,13 @@
 stages:
+  - prebuild
   - quality
   - test
   - build
 
 variables:
   PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+  RUST_SHARED_CACHE: "$HOME/gitlab-shared-cache"
+  RUST_SHARED_CACHE_WINDOWS: "Z:\\gitlab-shared-cache"
 
 workflow:
   rules:
@@ -60,20 +63,63 @@ unit_test_flutter:
     reports:
       junit: flutter-report.xml
 
+.rust_vars:
+  variables:
+    CARGO_HOME: "$RUST_SHARED_CACHE/cargo"
+    CARGO_TARGET_DIR: "$RUST_SHARED_CACHE/target"
+    RUST_TARGET_DIR: "$RUST_SHARED_CACHE/target"
+  resource_group: rust_shared_cache
+
+.rust_vars_windows:
+  variables:
+    CARGO_HOME: "$RUST_SHARED_CACHE_WINDOWS\\cargo"
+    CARGO_TARGET_DIR: "$RUST_SHARED_CACHE_WINDOWS\\target"
+    RUST_TARGET_DIR: "$RUST_SHARED_CACHE_WINDOWS\\target"
+  resource_group: rust_shared_cache
+
 .rust_base:
-  cache:
-    key:
-      files:
-        - Cargo.lock
-    paths:
-      - .cargo/registry/index/
-      - .cargo/registry/cache/
-      - .cargo/git/db/
-      - target/
+  extends: .rust_vars
   before_script:
     - cd rust
     - rustc --version
     - cargo --version
+
+rust_prebuild_linux:
+  stage: prebuild
+  extends: .rust_base
+  tags:
+    - linux
+  script:
+    - rustup target add x86_64-unknown-linux-gnu aarch64-linux-android armv7-linux-androideabi
+    - cargo build --release --target x86_64-unknown-linux-gnu
+    - cargo build --release --target aarch64-linux-android
+    - cargo build --release --target armv7-linux-androideabi
+
+rust_prebuild_macos:
+  stage: prebuild
+  extends: .rust_base
+  tags:
+    - macos
+  script:
+    - rustup target add x86_64-apple-darwin aarch64-apple-darwin aarch64-apple-ios x86_64-apple-ios aarch64-apple-ios-sim
+    - cargo build --release --target x86_64-apple-darwin
+    - cargo build --release --target aarch64-apple-darwin
+    - cargo build --release --target aarch64-apple-ios
+    - cargo build --release --target x86_64-apple-ios
+    - cargo build --release --target aarch64-apple-ios-sim
+
+rust_prebuild_windows:
+  stage: prebuild
+  extends:
+    - .rust_base
+    - .rust_vars_windows
+  tags:
+    - windows
+  script:
+    - rustup target add x86_64-pc-windows-msvc i686-linux-android x86_64-linux-android
+    - cargo build --release --target x86_64-pc-windows-msvc
+    - cargo build --release --target i686-linux-android
+    - cargo build --release --target x86_64-linux-android
 
 rust_format:
   extends: .rust_base
@@ -94,12 +140,12 @@ rust_analyze:
 .rust_test:
   extends: .rust_base
   stage: test
-  needs: []
+  needs: ["rust_prebuild_linux", "rust_prebuild_macos", "rust_prebuild_windows"]
   variables:
     RUSTC_BOOTSTRAP: "1"
   artifacts:
     when: always
-    expire_in: 1 week
+    expire_in: 2 days
     reports:
       junit: rust/rust-report.xml
 
@@ -121,7 +167,14 @@ multiplatform_test:
   extends: .rust_test
   parallel:
     matrix:
-      - PLATFORM: [windows, macos, linux]
+      - PLATFORM: windows
+        CARGO_HOME: "$RUST_SHARED_CACHE_WINDOWS\\cargo"
+        CARGO_TARGET_DIR: "$RUST_SHARED_CACHE_WINDOWS\\target"
+        RUST_TARGET_DIR: "$RUST_SHARED_CACHE_WINDOWS\\target"
+      - PLATFORM: [macos, linux]
+        CARGO_HOME: "$RUST_SHARED_CACHE/cargo"
+        CARGO_TARGET_DIR: "$RUST_SHARED_CACHE/target"
+        RUST_TARGET_DIR: "$RUST_SHARED_CACHE/target"
   tags:
     - $PLATFORM
   script:
@@ -130,8 +183,9 @@ multiplatform_test:
 build_android:
   extends:
     - .flutter_base
+    - .rust_vars
   stage: build
-  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust", "rust_prebuild_linux"]
   tags:
     - flutter
   script:
@@ -144,8 +198,9 @@ build_android:
 build_linux:
   extends:
     - .flutter_base
+    - .rust_vars
   stage: build
-  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust", "rust_prebuild_linux"]
   tags:
     - linux
   script:
@@ -159,8 +214,9 @@ build_windows:
   extends:
     - .flutter_base
     - .manual_build_rules
+    - .rust_vars_windows
   stage: build
-  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
+  needs: ["analyze", "unit_test_flutter", "unit_test_rust", "rust_prebuild_windows"]
   tags:
     - windows
   script:
@@ -173,20 +229,17 @@ build_windows:
 build_macos:
  extends:
    - .flutter_base
+   - .rust_vars
  stage: build
- needs: ["unit_test_flutter", "unit_test_rust"]
+ needs: ["unit_test_flutter", "unit_test_rust", "rust_prebuild_macos"]
  tags:
    - macos
  variables:
    PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
-   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
-   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/macos/target"
  cache:
    key: "${CI_COMMIT_REF_SLUG}-macos"
    paths:
      - .pub-cache/
-     - .cargo/
-     - ios/target/
      - ios/Pods/
  script:
    - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
@@ -199,20 +252,17 @@ build_macos:
 build_ios:
  extends:
    - .flutter_base
+   - .rust_vars
  stage: build
- needs: ["unit_test_flutter", "unit_test_rust"]
+ needs: ["unit_test_flutter", "unit_test_rust", "rust_prebuild_macos"]
  tags:
    - ios
  variables:
    PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
-   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
-   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/ios/target"
  cache:
    key: "${CI_COMMIT_REF_SLUG}-ios"
    paths:
      - .pub-cache/
-     - .cargo/
-     - ios/target/
      - ios/Pods/
  script:
    - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
