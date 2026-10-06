@@ -9,6 +9,7 @@ variables:
   CARGO_TARGET_DIR: "${CI_BUILDS_DIR}/../gitlab-shared-cache/target/${CI_PROJECT_NAME}"
   CARGOKIT_TARGET_TEMP_DIR: "${CI_BUILDS_DIR}/../gitlab-shared-cache/target/${CI_PROJECT_NAME}"
   GIT_CONFIG_PARAMETERS: "'core.longPaths=true'"
+  CARGO_INCREMENTAL: "true"
 
 workflow:
   rules:
@@ -16,10 +17,21 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "web"'
     - when: always
 
+
 .flutter_base:
-  before_script:
-    - flutter --version
-    - flutter pub get
+  rules:
+  - if: $CI_RUNNER_TAGS =~ /windows/
+    before_script:
+      - if ($env:PUB_CACHE) { Remove-Item Env:\PUB_CACHE }
+      - if ($env:CARGO_HOME) { Remove-Item Env:\CARGO_HOME }
+      - if ($env:CARGO_TARGET_DIR) { Remove-Item Env:\CARGO_TARGET_DIR }
+      - if ($env:CARGOKIT_TARGET_TEMP_DIR) { Remove-Item Env:\CARGOKIT_TARGET_TEMP_DIR }
+      - flutter --version
+      - flutter pub get
+  - if: $CI_RUNNER_TAGS =~ /linux/ || $CI_RUNNER_TAGS =~ /macos/
+    before_script:
+      - flutter --version
+      - flutter pub get
 
 .manual_build_rules:
   rules:
@@ -112,10 +124,11 @@ multiplatform_test:
   parallel:
     matrix:
       - PLATFORM: windows
-        PUB_CACHE: "Z:/gitlab-shared-cache/flutter"
-        CARGO_HOME: "Z:/gitlab-shared-cache/cargo"
-        CARGO_TARGET_DIR: "Z:/gitlab-shared-cache/target/${CI_PROJECT_NAME}"
-        CARGOKIT_TARGET_TEMP_DIR: "Z:/gitlab-shared-cache/target/${CI_PROJECT_NAME}"
+        PUB_CACHE: ""
+        CARGO_HOME: ""
+        CARGO_TARGET_DIR: ""
+        CARGOKIT_TARGET_TEMP_DIR: ""
+        GIT_CONFIG_PARAMETERS: ""
       - PLATFORM: [macos, linux]
   tags:
     - $PLATFORM
@@ -157,11 +170,8 @@ build_windows:
   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - windows
-  variables:
-    PUB_CACHE: "Z:/gitlab-shared-cache/flutter"
-    CARGO_HOME: "Z:/gitlab-shared-cache/cargo"
-    CARGO_TARGET_DIR: "Z:/gitlab-shared-cache/target/${CI_PROJECT_NAME}"
-    CARGOKIT_TARGET_TEMP_DIR: "Z:/gitlab-shared-cache/target/${CI_PROJECT_NAME}"
+  inherit:
+    variables: false
   script:
     - flutter build windows --release
   artifacts:
@@ -192,7 +202,7 @@ build_ios:
  tags:
    - ios
  script:
-   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)w
+   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
    - flutter build ios --release --no-codesign
  artifacts:
    paths:
