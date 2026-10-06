@@ -74,11 +74,13 @@ abstract class CargoKitBuildTask extends DefaultTask {
             executable path
             args "build-gradle"
             environment "CARGOKIT_ROOT_PROJECT_DIR", rootProjectDir
-            environment "CARGOKIT_TOOL_TEMP_DIR", "${buildDir}/build_tool"
+            environment "CARGOKIT_TOOL_TEMP_DIR", System.getenv("CARGOKIT_TOOL_TEMP_DIR") ?: "${buildDir}/build_tool"
             environment "CARGOKIT_MANIFEST_DIR", manifestDir
             environment "CARGOKIT_CONFIGURATION", buildMode
-            environment "CARGOKIT_TARGET_TEMP_DIR", buildDir
+            environment "CARGOKIT_TARGET_TEMP_DIR", System.getenv("CARGOKIT_TARGET_TEMP_DIR") ?: buildDir
             environment "CARGOKIT_OUTPUT_DIR", outputDir
+            if (System.getenv("CARGO_HOME")) environment "CARGO_HOME", System.getenv("CARGO_HOME")
+            if (System.getenv("PUB_CACHE")) environment "PUB_CACHE", System.getenv("PUB_CACHE")
             environment "CARGOKIT_NDK_VERSION", ndkVersion
             environment "CARGOKIT_SDK_DIR", sdkDirectory
             environment "CARGOKIT_COMPILE_SDK_VERSION", compileSdkVersion

@@ -112,10 +112,10 @@ multiplatform_test:
   parallel:
     matrix:
       - PLATFORM: windows
-        PUB_CACHE: 'Z:\gitlab-shared-cache\flutter'
-        CARGO_HOME: 'Z:\gitlab-shared-cache\cargo'
-        CARGO_TARGET_DIR: 'Z:\gitlab-shared-cache\target\${CI_PROJECT_NAME}'
-        CARGOKIT_TARGET_TEMP_DIR: 'Z:\gitlab-shared-cache\target\${CI_PROJECT_NAME}'
+        PUB_CACHE: "Z:/gitlab-shared-cache/flutter"
+        CARGO_HOME: "Z:/gitlab-shared-cache/cargo"
+        CARGO_TARGET_DIR: "Z:/gitlab-shared-cache/target/${CI_PROJECT_NAME}"
+        CARGOKIT_TARGET_TEMP_DIR: "Z:/gitlab-shared-cache/target/${CI_PROJECT_NAME}"
       - PLATFORM: [macos, linux]
   tags:
     - $PLATFORM
@@ -153,16 +153,15 @@ build_linux:
 build_windows:
   extends:
     - .flutter_base
-    - .manual_build_rules
   stage: build
   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
     - windows
   variables:
-    PUB_CACHE: 'Z:\gitlab-shared-cache\flutter'
-    CARGO_HOME: 'Z:\gitlab-shared-cache\cargo'
-    CARGO_TARGET_DIR: 'Z:\gitlab-shared-cache\target\${CI_PROJECT_NAME}'
-    CARGOKIT_TARGET_TEMP_DIR: 'Z:\gitlab-shared-cache\target\${CI_PROJECT_NAME}'
+    PUB_CACHE: "Z:/gitlab-shared-cache/flutter"
+    CARGO_HOME: "Z:/gitlab-shared-cache/cargo"
+    CARGO_TARGET_DIR: "Z:/gitlab-shared-cache/target/${CI_PROJECT_NAME}"
+    CARGOKIT_TARGET_TEMP_DIR: "Z:/gitlab-shared-cache/target/${CI_PROJECT_NAME}"
   script:
     - flutter build windows --release
   artifacts:
