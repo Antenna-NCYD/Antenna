@@ -39,23 +39,27 @@ workflow:
       allow_failure: true
 
 format:
-  extends: .flutter_base
+#  extends: .flutter_base
   stage: quality
   tags:
     - flutter
   script:
     - dart format --output=none --set-exit-if-changed .
+  rules:
+    - !reference [.flutter_base, rules]
 
 analyze:
-  extends: .flutter_base
+#  extends: .flutter_base
   stage: quality
   tags:
     - flutter
   script:
     - flutter analyze
+  rules:
+    - !reference [ .flutter_base, rules ]
 
 unit_test_flutter:
-  extends: .flutter_base
+#  extends: .flutter_base
   stage: test
   needs: []
   tags:
@@ -70,6 +74,8 @@ unit_test_flutter:
     expire_in: 1 week
     reports:
       junit: flutter-report.xml
+  rules:
+    - !reference [ .flutter_base, rules ]
 
 .rust_base:
   before_script:
@@ -136,8 +142,8 @@ multiplatform_test:
     - cargo test --lib --features multiplatform-tests -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
 build_android:
-  extends:
-    - .flutter_base
+#  extends:
+#    - .flutter_base
   stage: build
   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
@@ -148,10 +154,12 @@ build_android:
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
     expire_in: 1 week
+  rules:
+    - !reference [ .flutter_base, rules ]
 
 build_linux:
-  extends:
-    - .flutter_base
+#  extends:
+#    - .flutter_base
   stage: build
   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
@@ -162,10 +170,12 @@ build_linux:
     paths:
       - build/linux/x64/release/bundle
     expire_in: 1 week
+  rules:
+    - !reference [ .flutter_base, rules ]
 
 build_windows:
-  extends:
-    - .flutter_base
+#  extends:
+#    - .flutter_base
   stage: build
   needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
   tags:
@@ -178,10 +188,12 @@ build_windows:
     paths:
       - build/windows/x64/runner/Release
     expire_in: 1 week
+  rules:
+    - !reference [ .flutter_base, rules ]
 
 build_macos:
- extends:
-   - .flutter_base
+# extends:
+#   - .flutter_base
  stage: build
  needs: ["unit_test_flutter", "unit_test_rust"]
  tags:
@@ -193,10 +205,12 @@ build_macos:
    paths:
      - build/macos/Build/Products/Release/*.app/
    expire_in: 2 day
+   rules:
+     - !reference [ .flutter_base, rules ]
 
 build_ios:
- extends:
-   - .flutter_base
+# extends:
+#   - .flutter_base
  stage: build
  needs: ["unit_test_flutter", "unit_test_rust"]
  tags:
@@ -208,3 +222,5 @@ build_ios:
    paths:
      - build/ios/iphoneos
    expire_in: 2 day
+   rules:
+     - !reference [ .flutter_base, rules ]
