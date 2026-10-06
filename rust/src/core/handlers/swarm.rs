@@ -1,11 +1,7 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::AntennaBehaviourEvent;
 use crate::core::antenna_engine::AntennaEngine;
-use crate::data::antenna_request::AntennaSignalingRequest;
-use libp2p::core::transport::ListenerId;
-use libp2p::multiaddr::Protocol;
-use libp2p::Multiaddr;
-use libp2p_identity::PeerId;
+use libp2p::{Multiaddr, PeerId};
 
 impl AntennaEngine {
     pub(crate) fn handle_connection_established(&mut self, peer_id: &PeerId) {
@@ -27,57 +23,5 @@ impl AntennaEngine {
             AntennaBehaviourEvent::Signaling(e) => self.handle_signaling(e),
             _ => {}
         }
-    }
-
-    pub(crate) fn handle_new_external_addr_of_peer(
-        &mut self,
-        peer_id: &PeerId,
-        address: Multiaddr,
-    ) {
-        // Sent to client, initial (minimal) information to flutter before asking
-        // more info to peer
-        self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
-            peer_id: peer_id.to_string(),
-            address: address.to_string(),
-        });
-
-        // Inserts discovered peer if missing. Otherwise pushes multiaddr
-        self.discovered_peers
-            .entry(*peer_id)
-            .or_default()
-            .multiaddrs
-            .insert(address.clone());
-
-        // Ask peer for more information about itself
-        if !self.discovered_peers.get(peer_id).unwrap().has_sent_request
-            && !self.discovered_peers.get(peer_id).unwrap().has_info
-        {
-            let req = AntennaSignalingRequest::AskPeerInfo {
-                from_multiaddrs: self
-                    .our_dialable_multiaddrs
-                    .iter()
-                    .map(|a| a.1.to_string())
-                    .collect(),
-            };
-            let _ = self
-                .swarm
-                .behaviour_mut()
-                .signaling
-                .send_request(peer_id, req);
-
-            self.discovered_peers
-                .get_mut(peer_id)
-                .unwrap()
-                .has_sent_request = true;
-        }
-    }
-
-    pub(crate) fn handle_new_listen_addr(&mut self, address: Multiaddr, listenner_id: ListenerId) {
-        // Indicates our interface that we listen locally.
-        let mut full_multiaddr = address.clone();
-        full_multiaddr.push(Protocol::P2p(*self.swarm.local_peer_id()));
-
-        self.our_dialable_multiaddrs
-            .insert(listenner_id, full_multiaddr);
     }
 }

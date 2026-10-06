@@ -8,7 +8,6 @@ import 'api/antenna_domain_command.dart';
 import 'api/antenna_domain_event.dart';
 import 'api/antenna_identity.dart';
 import 'api/antenna_initiator.dart';
-import 'api/model/discovered_peer.dart';
 import 'api/model/peer_info.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -50,17 +49,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Map<String, DiscoveredPeerModel>
-  dco_decode_Map_String_discovered_peer_model_None(dynamic raw);
-
-  @protected
   AntennaInitiator
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
     dynamic raw,
   );
-
-  @protected
-  Set<String> dco_decode_Set_String_None(dynamic raw);
 
   @protected
   RustStreamSink<AntennaDomainEvent>
@@ -93,28 +85,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PeerInfo dco_decode_box_autoadd_peer_info(dynamic raw);
 
   @protected
-  DiscoveredPeerModel dco_decode_discovered_peer_model(dynamic raw);
-
-  @protected
-  List<String> dco_decode_list_String(dynamic raw);
-
-  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
-  List<(String, DiscoveredPeerModel)>
-  dco_decode_list_record_string_discovered_peer_model(dynamic raw);
-
-  @protected
-  PeerInfo? dco_decode_opt_box_autoadd_peer_info(dynamic raw);
-
-  @protected
   PeerInfo dco_decode_peer_info(dynamic raw);
-
-  @protected
-  (String, DiscoveredPeerModel) dco_decode_record_string_discovered_peer_model(
-    dynamic raw,
-  );
 
   @protected
   int dco_decode_u_8(dynamic raw);
@@ -147,19 +121,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Map<String, DiscoveredPeerModel>
-  sse_decode_Map_String_discovered_peer_model_None(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   AntennaInitiator
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
     SseDeserializer deserializer,
   );
-
-  @protected
-  Set<String> sse_decode_Set_String_None(SseDeserializer deserializer);
 
   @protected
   RustStreamSink<AntennaDomainEvent>
@@ -198,32 +163,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PeerInfo sse_decode_box_autoadd_peer_info(SseDeserializer deserializer);
 
   @protected
-  DiscoveredPeerModel sse_decode_discovered_peer_model(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<String> sse_decode_list_String(SseDeserializer deserializer);
-
-  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
-  List<(String, DiscoveredPeerModel)>
-  sse_decode_list_record_string_discovered_peer_model(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  PeerInfo? sse_decode_opt_box_autoadd_peer_info(SseDeserializer deserializer);
-
-  @protected
   PeerInfo sse_decode_peer_info(SseDeserializer deserializer);
-
-  @protected
-  (String, DiscoveredPeerModel) sse_decode_record_string_discovered_peer_model(
-    SseDeserializer deserializer,
-  );
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
@@ -265,20 +208,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_Map_String_discovered_peer_model_None(
-    Map<String, DiscoveredPeerModel> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
     AntennaInitiator self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_Set_String_None(Set<String> self, SseSerializer serializer);
 
   @protected
   void sse_encode_StreamSink_antenna_domain_event_Sse(
@@ -326,40 +260,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_discovered_peer_model(
-    DiscoveredPeerModel self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_String(List<String> self, SseSerializer serializer);
-
-  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
   );
 
   @protected
-  void sse_encode_list_record_string_discovered_peer_model(
-    List<(String, DiscoveredPeerModel)> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_peer_info(
-    PeerInfo? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_peer_info(PeerInfo self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_record_string_discovered_peer_model(
-    (String, DiscoveredPeerModel) self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);

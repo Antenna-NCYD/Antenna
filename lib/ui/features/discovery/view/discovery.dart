@@ -1,5 +1,6 @@
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
+import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/ui/features/appel/view/appel.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
@@ -20,13 +21,13 @@ class _Discovery extends State<Discovery> {
     super.initState();
   }
 
-  void _openPopup(BuildContext pageContext, String username) {
+  void _openPopup(BuildContext pageContext, DiscoveredPeer peer) {
     showDialog(
       context: pageContext,
       barrierDismissible: true,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Center(child: Text(username)),
+          title: Center(child: Text(peer.label)),
           content: const Text(
             'This is the content inside your pop-up window.',
             textAlign: TextAlign.center,
@@ -39,12 +40,12 @@ class _Discovery extends State<Discovery> {
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
 
-                    widget.discoveryViewModel.startCall(peerId: username);
+                    widget.discoveryViewModel.startCall(peerId: peer.peerId);
 
                     Navigator.push(
                       pageContext,
                       MaterialPageRoute(
-                        builder: (context) => CallPage(username: username),
+                        builder: (context) => CallPage(username: peer.label),
                       ),
                     );
                   },
@@ -61,7 +62,7 @@ class _Discovery extends State<Discovery> {
                 IconButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
-                    _openMessages(pageContext, username);
+                    _openMessages(pageContext, peer);
                   },
                   icon: const Icon(Icons.message_rounded),
                   tooltip: 'Message',
@@ -88,17 +89,17 @@ class _Discovery extends State<Discovery> {
       body: ListenableBuilder(
         listenable: widget.discoveryViewModel,
         builder: (context, _) {
-          final users = widget.discoveryViewModel.users;
+          final peers = widget.discoveryViewModel.peers;
           return ListView.builder(
             padding: const EdgeInsets.all(8),
-            itemCount: users.length,
+            itemCount: peers.length,
             itemBuilder: (context, index) {
-              final username = users[index];
+              final peer = peers[index];
 
               return ListTile(
-                title: Text(username),
+                title: Text(peer.label),
                 onTap: () {
-                  _openPopup(context, username);
+                  _openPopup(context, peer);
                 },
               );
             },
@@ -108,7 +109,7 @@ class _Discovery extends State<Discovery> {
     );
   }
 
-  void _openMessages(BuildContext pageContext, String username) {
+  void _openMessages(BuildContext pageContext, DiscoveredPeer peer) {
     final messagesRepository = pageContext.read<MessagesRepository>();
 
     Navigator.push(
@@ -117,10 +118,10 @@ class _Discovery extends State<Discovery> {
         builder: (context) => MessagesScreen(
           viewModel: MessagesViewModel(
             messagesRepository: messagesRepository,
-            conversationId: 'current-user-$username',
+            conversationId: 'current-user-${peer.peerId}',
             currentUserId: 'current-user',
-            receiverId: username,
-            contactName: username,
+            receiverId: peer.peerId,
+            contactName: peer.label,
           ),
         ),
       ),

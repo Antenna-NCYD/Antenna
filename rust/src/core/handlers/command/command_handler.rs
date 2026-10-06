@@ -24,7 +24,6 @@ impl AntennaEngine {
             AntennaDomainCommand::PublishIdentity => self.publish_identity(),
 
             // Discovery
-            AntennaDomainCommand::FetchDiscoveredPeers => self.handle_fetch_discovered_peers(),
             AntennaDomainCommand::SyncProfile { info } => self.profile.update(info),
         }
     }

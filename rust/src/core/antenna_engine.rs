@@ -3,13 +3,10 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent};
 use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::call_event_sink::CallEventSink;
-use crate::data::discovered_peer::DiscoveredPeer;
 use futures::StreamExt;
 use libp2p::core::transport::ListenerId;
 use libp2p::swarm::SwarmEvent;
-use libp2p::{Multiaddr, Swarm};
-use libp2p_identity::PeerId;
-use std::collections::HashMap;
+use libp2p::Swarm;
 use std::sync::Arc;
 use tokio::sync::mpsc;
 
@@ -19,8 +16,7 @@ pub struct AntennaEngine {
     domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
 
-    pub(crate) our_dialable_multiaddrs: HashMap<ListenerId, Multiaddr>,
-    pub(crate) discovered_peers: HashMap<PeerId, DiscoveredPeer>,
+    listener_ids: Vec<ListenerId>,
 
     pub(crate) profile: ProfileComponent,
 }
@@ -35,8 +31,7 @@ impl AntennaEngine {
             swarm,
             domain_cmd_rx,
             event_sink,
-            our_dialable_multiaddrs: HashMap::new(),
-            discovered_peers: HashMap::new(),
+            listener_ids: Vec::new(),
             profile: ProfileComponent::default(),
         }
     }
@@ -47,19 +42,23 @@ impl AntennaEngine {
 
     /// Listens on all available network interfaces.
     pub fn listen_default(&mut self) -> anyhow::Result<()> {
-        self.swarm
+        let quic = self
+            .swarm
             .listen_on("/ip4/0.0.0.0/udp/0/quic-v1".parse()?)?;
-        self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
-        self.swarm
+        let tcp = self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
+        let webrtc = self
+            .swarm
             .listen_on("/ip4/0.0.0.0/udp/0/webrtc-direct".parse()?)?;
+
+        self.listener_ids = vec![quic, tcp, webrtc];
         Ok(())
     }
 
     pub fn stop_listening(&mut self) -> anyhow::Result<()> {
-        for listenner_id in self.our_dialable_multiaddrs.keys() {
-            self.swarm.remove_listener(*listenner_id);
+        for listener_id in &self.listener_ids {
+            self.swarm.remove_listener(*listener_id);
         }
-        self.our_dialable_multiaddrs.clear();
+        self.listener_ids.clear();
         Ok(())
     }
 
@@ -91,10 +90,7 @@ impl AntennaEngine {
             } => self.handle_incoming_connection(send_back_addr),
             SwarmEvent::IncomingConnectionError { .. } => {}
             SwarmEvent::OutgoingConnectionError { .. } => {}
-            SwarmEvent::NewListenAddr {
-                address,
-                listener_id,
-            } => self.handle_new_listen_addr(address, listener_id),
+            SwarmEvent::NewListenAddr { .. } => {}
             SwarmEvent::ExpiredListenAddr { .. } => {}
             SwarmEvent::ListenerClosed { .. } => {}
             SwarmEvent::ListenerError { .. } => {}
@@ -102,9 +98,7 @@ impl AntennaEngine {
             SwarmEvent::NewExternalAddrCandidate { .. } => {}
             SwarmEvent::ExternalAddrConfirmed { .. } => {}
             SwarmEvent::ExternalAddrExpired { .. } => {}
-            SwarmEvent::NewExternalAddrOfPeer { peer_id, address } => {
-                self.handle_new_external_addr_of_peer(&peer_id, address)
-            }
+            SwarmEvent::NewExternalAddrOfPeer { .. } => {}
             _ => {}
         }
     }

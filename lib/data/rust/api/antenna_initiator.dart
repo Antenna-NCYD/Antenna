@@ -7,7 +7,6 @@ import '../frb_generated.dart';
 import 'antenna_config.dart';
 import 'antenna_domain_command.dart';
 import 'antenna_domain_event.dart';
-import 'model/discovered_peer.dart';
 import 'model/peer_info.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
