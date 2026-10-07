@@ -12,4 +12,5 @@ typedef PeerIdentifiedEvent = AntennaDomainEvent_PeerIdentified;
 typedef PeerInfoAcquiredEvent = AntennaDomainEvent_PeerInfoAcquired;
 typedef PeerIsRingingEvent = AntennaDomainEvent_PeerIsRinging;
 typedef ReceivedCallOfferEvent = AntennaDomainEvent_ReceivedCallOffer;
+typedef ReceivedIceCandidateEvent = AntennaDomainEvent_ReceivedIceCandidate;
 typedef TextEvent = AntennaDomainEvent_Text;

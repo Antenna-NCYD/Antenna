@@ -414,14 +414,18 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
         match tag_ {
             0 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_sdp = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::StartCall {
                     peer_id: var_peerId,
+                    sdp: var_sdp,
                 };
             }
             1 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_sdp = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::AcceptCall {
                     peer_id: var_peerId,
+                    sdp: var_sdp,
                 };
             }
             2 => {
@@ -443,9 +447,16 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 };
             }
             5 => {
-                return crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity;
+                let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_candidate = <String>::sse_decode(deserializer);
+                let mut var_sdpMLineIndex = <i32>::sse_decode(deserializer);
+                let mut var_sdpMId = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::SendIceCandidate{peer_id: var_peerId, candidate: var_candidate, sdp_m_line_index: var_sdpMLineIndex, sdp_m_id: var_sdpMId};
             }
             6 => {
+                return crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity;
+            }
+            7 => {
                 let mut var_info =
                     <crate::api::model::peer_info::PeerInfo>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile {
@@ -484,8 +495,10 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
             }
             3 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_sdp = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::ReceivedCallOffer {
                     peer_id: var_peerId,
+                    sdp: var_sdp,
                 };
             }
             4 => {
@@ -496,8 +509,10 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
             }
             5 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_sdp = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::CallAccepted {
                     peer_id: var_peerId,
+                    sdp: var_sdp,
                 };
             }
             6 => {
@@ -520,11 +535,18 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
             }
             9 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_candidate = <String>::sse_decode(deserializer);
+                let mut var_sdpMLineIndex = <i32>::sse_decode(deserializer);
+                let mut var_sdpMId = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::ReceivedIceCandidate{peer_id: var_peerId, candidate: var_candidate, sdp_m_line_index: var_sdpMLineIndex, sdp_m_id: var_sdpMId};
+            }
+            10 => {
+                let mut var_peerId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::PeerDiscovered {
                     peer_id: var_peerId,
                 };
             }
-            10 => {
+            11 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_info =
                     <crate::api::model::peer_info::PeerInfo>::sse_decode(deserializer);
@@ -533,13 +555,13 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
                     info: var_info,
                 };
             }
-            11 => {
+            12 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired {
                     peer_id: var_peerId,
                 };
             }
-            12 => {
+            13 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_agentVersion = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
@@ -558,6 +580,13 @@ impl SseDecode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_u8().unwrap() != 0
+    }
+}
+
+impl SseDecode for i32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
     }
 }
 
@@ -599,13 +628,6 @@ impl SseDecode for usize {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_u64::<NativeEndian>().unwrap() as _
-    }
-}
-
-impl SseDecode for i32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
     }
 }
 
@@ -702,12 +724,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::antenna_config::AntennaConfig
 impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::AntennaDomainCommand {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
-            crate::api::antenna_domain_command::AntennaDomainCommand::StartCall { peer_id } => {
-                [0.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
-            }
-            crate::api::antenna_domain_command::AntennaDomainCommand::AcceptCall { peer_id } => {
-                [1.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
-            }
+            crate::api::antenna_domain_command::AntennaDomainCommand::StartCall {
+                peer_id,
+                sdp,
+            } => [
+                0.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                sdp.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::antenna_domain_command::AntennaDomainCommand::AcceptCall {
+                peer_id,
+                sdp,
+            } => [
+                1.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                sdp.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::api::antenna_domain_command::AntennaDomainCommand::RefuseCall { peer_id } => {
                 [2.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
@@ -717,11 +751,24 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::Anten
             crate::api::antenna_domain_command::AntennaDomainCommand::EndCall { peer_id } => {
                 [4.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
+            crate::api::antenna_domain_command::AntennaDomainCommand::SendIceCandidate {
+                peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            } => [
+                5.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                candidate.into_into_dart().into_dart(),
+                sdp_m_line_index.into_into_dart().into_dart(),
+                sdp_m_id.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity => {
-                [5.into_dart()].into_dart()
+                [6.into_dart()].into_dart()
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { info } => {
-                [6.into_dart(), info.into_into_dart().into_dart()].into_dart()
+                [7.into_dart(), info.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -759,14 +806,25 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
             crate::api::antenna_domain_event::AntennaDomainEvent::CallingPeer { peer_id } => {
                 [2.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::ReceivedCallOffer { peer_id } => {
-                [3.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
-            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::ReceivedCallOffer {
+                peer_id,
+                sdp,
+            } => [
+                3.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                sdp.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerIsRinging { peer_id } => {
                 [4.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::CallAccepted { peer_id } => {
-                [5.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
+            crate::api::antenna_domain_event::AntennaDomainEvent::CallAccepted { peer_id, sdp } => {
+                [
+                    5.into_dart(),
+                    peer_id.into_into_dart().into_dart(),
+                    sdp.into_into_dart().into_dart(),
+                ]
+                .into_dart()
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::CallRefused { peer_id } => {
                 [6.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
@@ -777,26 +835,39 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
             crate::api::antenna_domain_event::AntennaDomainEvent::CallEnded { peer_id } => {
                 [8.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
+            crate::api::antenna_domain_event::AntennaDomainEvent::ReceivedIceCandidate {
+                peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            } => [
+                9.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                candidate.into_into_dart().into_dart(),
+                sdp_m_line_index.into_into_dart().into_dart(),
+                sdp_m_id.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerDiscovered { peer_id } => {
-                [9.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
+                [10.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerInfoAcquired {
                 peer_id,
                 info,
             } => [
-                10.into_dart(),
+                11.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 info.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
-                [11.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
+                [12.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
                 peer_id,
                 agent_version,
             } => [
-                12.into_dart(),
+                13.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 agent_version.into_into_dart().into_dart(),
             ]
@@ -891,13 +962,21 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         match self {
-            crate::api::antenna_domain_command::AntennaDomainCommand::StartCall { peer_id } => {
+            crate::api::antenna_domain_command::AntennaDomainCommand::StartCall {
+                peer_id,
+                sdp,
+            } => {
                 <i32>::sse_encode(0, serializer);
                 <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(sdp, serializer);
             }
-            crate::api::antenna_domain_command::AntennaDomainCommand::AcceptCall { peer_id } => {
+            crate::api::antenna_domain_command::AntennaDomainCommand::AcceptCall {
+                peer_id,
+                sdp,
+            } => {
                 <i32>::sse_encode(1, serializer);
                 <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(sdp, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::RefuseCall { peer_id } => {
                 <i32>::sse_encode(2, serializer);
@@ -911,11 +990,23 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 <i32>::sse_encode(4, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
-            crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity => {
+            crate::api::antenna_domain_command::AntennaDomainCommand::SendIceCandidate {
+                peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            } => {
                 <i32>::sse_encode(5, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(candidate, serializer);
+                <i32>::sse_encode(sdp_m_line_index, serializer);
+                <String>::sse_encode(sdp_m_id, serializer);
+            }
+            crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity => {
+                <i32>::sse_encode(6, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { info } => {
-                <i32>::sse_encode(6, serializer);
+                <i32>::sse_encode(7, serializer);
                 <crate::api::model::peer_info::PeerInfo>::sse_encode(info, serializer);
             }
             _ => {
@@ -945,17 +1036,22 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 <i32>::sse_encode(2, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::ReceivedCallOffer { peer_id } => {
+            crate::api::antenna_domain_event::AntennaDomainEvent::ReceivedCallOffer {
+                peer_id,
+                sdp,
+            } => {
                 <i32>::sse_encode(3, serializer);
                 <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(sdp, serializer);
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerIsRinging { peer_id } => {
                 <i32>::sse_encode(4, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::CallAccepted { peer_id } => {
+            crate::api::antenna_domain_event::AntennaDomainEvent::CallAccepted { peer_id, sdp } => {
                 <i32>::sse_encode(5, serializer);
                 <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(sdp, serializer);
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::CallRefused { peer_id } => {
                 <i32>::sse_encode(6, serializer);
@@ -969,27 +1065,39 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 <i32>::sse_encode(8, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::PeerDiscovered { peer_id } => {
+            crate::api::antenna_domain_event::AntennaDomainEvent::ReceivedIceCandidate {
+                peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            } => {
                 <i32>::sse_encode(9, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(candidate, serializer);
+                <i32>::sse_encode(sdp_m_line_index, serializer);
+                <String>::sse_encode(sdp_m_id, serializer);
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerDiscovered { peer_id } => {
+                <i32>::sse_encode(10, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerInfoAcquired {
                 peer_id,
                 info,
             } => {
-                <i32>::sse_encode(10, serializer);
+                <i32>::sse_encode(11, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <crate::api::model::peer_info::PeerInfo>::sse_encode(info, serializer);
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
-                <i32>::sse_encode(11, serializer);
+                <i32>::sse_encode(12, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
                 peer_id,
                 agent_version,
             } => {
-                <i32>::sse_encode(12, serializer);
+                <i32>::sse_encode(13, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(agent_version, serializer);
             }
@@ -1004,6 +1112,13 @@ impl SseEncode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_u8(self as _).unwrap();
+    }
+}
+
+impl SseEncode for i32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
     }
 }
 
@@ -1043,13 +1158,6 @@ impl SseEncode for usize {
             .cursor
             .write_u64::<NativeEndian>(self as _)
             .unwrap();
-    }
-}
-
-impl SseEncode for i32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
     }
 }
 
