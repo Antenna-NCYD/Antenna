@@ -45,7 +45,7 @@ class _Discovery extends State<Discovery> {
                     Navigator.push(
                       pageContext,
                       MaterialPageRoute(
-                        builder: (context) => CallPage(username: peer.label),
+                        builder: (context) => CallPage(username: peer.label, peerId: peer.peerId),
                       ),
                     );
                   },

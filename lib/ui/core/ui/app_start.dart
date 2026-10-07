@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/profile_repository.dart';
 import '../../../data/service/network_service.dart';
+import '../../../data/service/webrtc_service.dart';
+import '../../features/appel/view/appel.dart';
 import '../../features/profile/view/create_profile.dart';
 import '../../features/profile/view_models/create_profile_vm.dart';
 import 'nav_bar.dart';
@@ -17,13 +21,30 @@ class AppStart extends StatefulWidget {
 class _AppStart extends State<AppStart> {
   late final Future<bool> _hasProfile;
 
+  StreamSubscription? _callSubscription;
+
+  late final WebRTCService _webRTCService;
+
   @override
   void initState() {
     super.initState();
+
+    _webRTCService = context.read<WebRTCService>();
+
     _hasProfile = _startWithExistingProfile(
       context.read<ProfileRepository>(),
       context.read<NetworkService>(),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _listenForCalls();
+    });
+  }
+
+  @override
+  void dispose() {
+    _callSubscription?.cancel();
+    super.dispose();
   }
 
   Future<bool> _startWithExistingProfile(
@@ -41,6 +62,26 @@ class _AppStart extends State<AppStart> {
     await profileRepository.syncWithNetwork(profile);
     networkService.start(profile.peerId);
     return true;
+  }
+
+  void _listenForCalls() {
+    _callSubscription = _webRTCService.callState.listen((state) {
+      if (state == 'ringing' && mounted) {
+        final peerId = _webRTCService.remotePeerId;
+        if (peerId != null) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CallPage(
+                username: peerId,
+                peerId: peerId,
+                isIncoming: true,
+              ),
+            ),
+          );
+        }
+      }
+    });
   }
 
   @override

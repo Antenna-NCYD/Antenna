@@ -22,6 +22,9 @@ class WebRTCService {
   String? _pendingSdpOffer;
   String? _remotePeerId;
 
+  String? get remotePeerId => _remotePeerId;
+  Stream<String> get callState => _callStateController.stream;
+
   WebRTCService() {
 
   }
@@ -32,13 +35,26 @@ class WebRTCService {
     _callStateController.add('ringing');
   }
 
-  Future<void> acceptedCall(CallAcceptedEvent event) async {
+  Future<void> reveicedAcceptedCall(CallAcceptedEvent event) async {
     if (_peerConnection == null)
       return;
 
     _callStateController.add('accepted');
 
     await _peerConnection!.setRemoteDescription(RTCSessionDescription(event.sdp, 'answer'));
+  }
+
+  Future<RTCSessionDescription?> acceptCall(Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback) async {
+    if (_remotePeerId == null || _pendingSdpOffer == null)
+      return null;
+
+    await _initializePeerConnection(sendIceCallback);
+    await _peerConnection!.setRemoteDescription(RTCSessionDescription(_pendingSdpOffer!, 'offer'));
+    RTCSessionDescription answer = await _peerConnection!.createAnswer();
+    await _peerConnection!.setLocalDescription(answer);
+    _callStateController.add('accepted');
+    _pendingSdpOffer = null;
+    return answer;
   }
 
   Future<void> receiveCandidate(ReceivedIceCandidateEvent event) async {

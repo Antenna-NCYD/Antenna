@@ -73,6 +73,7 @@ async fn meeting_calling() {
     _tx_alice
         .send(AntennaDomainCommand::StartCall {
             peer_id: peer_bob_id.to_string(),
+            sdp: "".to_string(),
         })
         .unwrap();
 
@@ -84,7 +85,7 @@ async fn meeting_calling() {
         }
     });
     let wait4 = test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::ReceivedCallOffer { peer_id } = e {
+        if let AntennaDomainEvent::ReceivedCallOffer { peer_id, .. } = e {
             peer_id == &peer_alice_id
         } else {
             false
@@ -103,6 +104,7 @@ async fn meeting_calling() {
     _tx_bob
         .send(AntennaDomainCommand::AcceptCall {
             peer_id: peer_alice_id.to_string(),
+            sdp: "".to_string(),
         })
         .unwrap();
 
@@ -204,6 +206,7 @@ async fn meeting_refuse_call() {
     _tx_alice
         .send(AntennaDomainCommand::StartCall {
             peer_id: peer_bob_id.to_string(),
+            sdp: "".to_string(),
         })
         .unwrap();
 
@@ -215,7 +218,7 @@ async fn meeting_refuse_call() {
         }
     });
     let wait4 = test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::ReceivedCallOffer { peer_id } = e {
+        if let AntennaDomainEvent::ReceivedCallOffer { peer_id, .. } = e {
             *peer_id == peer_alice_id
         } else {
             false
@@ -312,6 +315,7 @@ async fn meeting_cancel_call() {
     _tx_alice
         .send(AntennaDomainCommand::StartCall {
             peer_id: peer_bob_id.to_string(),
+            sdp: "".to_string(),
         })
         .unwrap();
 
@@ -323,7 +327,7 @@ async fn meeting_cancel_call() {
         }
     });
     let wait4 = test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::ReceivedCallOffer { peer_id } = e {
+        if let AntennaDomainEvent::ReceivedCallOffer { peer_id, .. } = e {
             *peer_id == peer_alice_id
         } else {
             false

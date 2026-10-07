@@ -19,7 +19,8 @@ impl AntennaEngine {
                 self.handle_command_cancel_call(&peer_id)
             }
             AntennaDomainCommand::EndCall { peer_id } => self.handle_command_end_call(&peer_id),
-            AntennaDomainCommand::SendIceCandidate { peer_id, candidate, sdp_m_line_index, sdp_m_id } => todo!(),
+            AntennaDomainCommand::SendIceCandidate { peer_id, candidate, sdp_m_line_index, sdp_m_id } =>
+                self.handle_command_send_ice_candidate(&peer_id, candidate, sdp_m_line_index, sdp_m_id),
 
             // identity
             AntennaDomainCommand::PublishIdentity => self.publish_identity(),
