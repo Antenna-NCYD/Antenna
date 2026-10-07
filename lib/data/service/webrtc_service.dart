@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+
+import '../../domain/models/antenna_events.g.dart';
 
 typedef PeerId = String;
 typedef SDP = String;
@@ -9,17 +12,45 @@ class WebRTCService {
 
   final StreamController<MediaStream?> _localStreamController = StreamController.broadcast();
   final StreamController<MediaStream?> _remoteStreamController = StreamController.broadcast();
-
+  final StreamController<String> _callStateController = StreamController.broadcast();
 
   // For now, we only consider one on one calls. However, we need to keep in
   // mind that we will implement group calls
   // TODO : Group call implementation, structure might change
   RTCPeerConnection? _peerConnection;
   MediaStream? _localStream;
+  String? _pendingSdpOffer;
   String? _remotePeerId;
 
   WebRTCService() {
 
+  }
+
+  void receiveCall(ReceivedCallOfferEvent event) {
+    _remotePeerId = event.peerId;
+    _pendingSdpOffer = event.sdp;
+    _callStateController.add('ringing');
+  }
+
+  Future<void> acceptedCall(CallAcceptedEvent event) async {
+    if (_peerConnection == null)
+      return;
+
+    _callStateController.add('accepted');
+
+    await _peerConnection!.setRemoteDescription(RTCSessionDescription(event.sdp, 'answer'));
+  }
+
+  Future<void> receiveCandidate(ReceivedIceCandidateEvent event) async {
+    if (_peerConnection == null)
+      return;
+
+    await _peerConnection!.addCandidate(RTCIceCandidate(event.candidate, event.sdpMId, event.sdpMLineIndex));
+  }
+
+  void endCall() {
+    _cleanup();
+    _callStateController.add('ended');
   }
 
   Future<SDP> initializeCall(String peerId, Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback) async {
@@ -27,6 +58,7 @@ class WebRTCService {
     await _initializePeerConnection(sendIceCallback);
     RTCSessionDescription offer = await _peerConnection!.createOffer();
     await _peerConnection!.setLocalDescription(offer);
+    _callStateController.add("calling");
     return offer.sdp!;
   }
 
@@ -65,5 +97,16 @@ class WebRTCService {
     });
 
     _localStreamController.add(_localStream);
+  }
+
+  void _cleanup() {
+    _localStream?.getTracks().forEach((track) => track.stop());
+    _localStream?.dispose();
+    _localStream = null;
+    _peerConnection?.close();
+    _peerConnection = null;
+    _remotePeerId = null;
+    _localStreamController.add(null);
+    _remoteStreamController.add(null);
   }
 }
