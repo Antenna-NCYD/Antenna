@@ -6,8 +6,7 @@ use crate::core::antenna_behavior::AntennaBehaviour;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::core::tokio_runtime;
 use crate::frb_generated::StreamSink;
-use libp2p::{noise, tcp, yamux, Swarm, SwarmBuilder};
-use libp2p_identity::PeerId;
+use libp2p::{identity, noise, tcp, yamux, PeerId, Swarm, SwarmBuilder};
 use libp2p_webrtc::tokio::Certificate;
 use std::sync::Arc;
 use std::time::Duration;
@@ -76,7 +75,7 @@ impl AntennaInitiator {
     }
 
     #[flutter_rust_bridge::frb(ignore)]
-    pub fn build_swarm(keypair: libp2p_identity::Keypair) -> Swarm<AntennaBehaviour> {
+    pub fn build_swarm(keypair: identity::Keypair) -> Swarm<AntennaBehaviour> {
         let local_peer_id = PeerId::from(keypair.public());
 
         let certificate = Certificate::generate(&mut rand::rng()).unwrap();

@@ -11,5 +11,5 @@ pub enum AntennaSignalingRequest {
     CallEnded,
 
     // Signaling for peer discovery
-    AskPeerInfo { from_multiaddrs: Vec<String> },
+    AskPeerInfo,
 }

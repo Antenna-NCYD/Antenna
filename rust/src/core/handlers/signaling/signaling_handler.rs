@@ -7,7 +7,7 @@ use libp2p::request_response::{
     InboundRequestId, OutboundFailure, OutboundRequestId, ResponseChannel,
 };
 use libp2p::swarm::ConnectionId;
-use libp2p_identity::PeerId;
+use libp2p::PeerId;
 
 impl AntennaEngine {
     /// Handles signaling request response event.
@@ -80,12 +80,8 @@ impl AntennaEngine {
             AntennaSignalingRequest::CallEnded => self.handle_meeting_call_ended(from_peer_id),
 
             // Discovery
-            AntennaSignalingRequest::AskPeerInfo { from_multiaddrs } => {
-                self.handle_discovery_peer_info_request(
-                    from_peer_id.to_string(),
-                    &from_multiaddrs,
-                    channel,
-                );
+            AntennaSignalingRequest::AskPeerInfo => {
+                self.handle_discovery_peer_info_request(channel)
             }
         }
     }

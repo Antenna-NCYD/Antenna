@@ -1,42 +1,51 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
-use libp2p::mdns::Event;
+use crate::data::antenna_request::AntennaSignalingRequest;
+use libp2p::{mdns::Event, Multiaddr, PeerId};
+use std::collections::HashSet;
 
 impl AntennaEngine {
     pub(crate) fn handle_mdns(&mut self, event: Event) {
         match event {
             Event::Discovered(list) => {
-                for (peer_id, multiaddr) in list {
-                    self.swarm.add_peer_address(peer_id, multiaddr.clone());
+                for peer_id in Self::unique_peers(&list) {
+                    let new_addrs = list.iter().filter(|(id, _)| *id == peer_id).count();
+                    if self.mdns_addr_count(&peer_id) == new_addrs {
+                        self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
+                            peer_id: peer_id.to_string(),
+                        });
 
-                    // Text for debugging
-                    self.event_sink.emit(AntennaDomainEvent::Text(format!(
-                        "mDNS découvre: {multiaddr}"
-                    )));
+                        let _ = self
+                            .swarm
+                            .behaviour_mut()
+                            .signaling
+                            .send_request(&peer_id, AntennaSignalingRequest::AskPeerInfo);
+                    }
                 }
             }
+
             Event::Expired(list) => {
-                for (peer_id, multiaddr) in list {
-                    let Some(discovered_peer) = self.discovered_peers.get_mut(&peer_id) else {
-                        continue;
-                    };
-
-                    discovered_peer.multiaddrs.remove(&multiaddr);
-
-                    if discovered_peer.multiaddrs.is_empty() {
-                        self.discovered_peers.remove(&peer_id);
+                for peer_id in Self::unique_peers(&list) {
+                    if self.mdns_addr_count(&peer_id) == 0 {
                         self.event_sink.emit(AntennaDomainEvent::PeerExpired {
                             peer_id: peer_id.to_string(),
                         });
-                    } else {
-                        self.event_sink
-                            .emit(AntennaDomainEvent::PeerExpireMultiaddr {
-                                peer_id: peer_id.to_string(),
-                                multiaddr: multiaddr.to_string(),
-                            });
                     }
                 }
             }
         }
+    }
+
+    fn mdns_addr_count(&self, peer_id: &PeerId) -> usize {
+        self.swarm
+            .behaviour()
+            .mdns
+            .discovered_nodes()
+            .filter(|id| *id == peer_id)
+            .count()
+    }
+
+    fn unique_peers(list: &[(PeerId, Multiaddr)]) -> HashSet<PeerId> {
+        list.iter().map(|(id, _)| *id).collect()
     }
 }

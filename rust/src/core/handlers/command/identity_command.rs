@@ -1,5 +1,5 @@
 use crate::core::antenna_engine::AntennaEngine;
-use libp2p_identity::PeerId;
+use libp2p::PeerId;
 
 impl AntennaEngine {
     pub(super) fn publish_identity(&mut self) {

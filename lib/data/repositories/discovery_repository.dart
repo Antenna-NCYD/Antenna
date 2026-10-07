@@ -15,44 +15,34 @@ class DiscoveryRepository extends ChangeNotifier {
 
   List<DiscoveredPeer> get discoveredPeers => _discoveredPeers.values.toList();
 
+  DiscoveredPeer? find(PeerId peerId) => _discoveredPeers[peerId];
+
   DiscoveryRepository(this._networkService) {
     _networkService.on<PeerDiscoveredEvent>(this, _handleDiscoveredPeer);
     _networkService.on<PeerInfoAcquiredEvent>(this, _handlePeerInfoAcquired);
-    _networkService.on<AllDiscoveredPeersEvent>(this, _handleTruthSource);
     _networkService.on<PeerExpiredEvent>(this, _handleExpiredPeer);
-    _networkService.on<PeerExpireMultiaddrEvent>(this, _handleExpiredMultiaddr);
   }
 
   /// Newly discovered peer. We only have its peerId for now
   void _handleDiscoveredPeer(PeerDiscoveredEvent event) {
     if (!_discoveredPeers.containsKey(event.peerId)) {
-      _discoveredPeers[event.peerId] = DiscoveredPeer();
+      _discoveredPeers[event.peerId] = DiscoveredPeer(peerId: event.peerId);
     }
 
-    _discoveredPeers[event.peerId]!.name = event.peerId;
-    _discoveredPeers[event.peerId]!.multiaddrs.add(event.address);
     notifyListeners();
   }
 
   /// Got more information about the peer that we discovered
   void _handlePeerInfoAcquired(PeerInfoAcquiredEvent event) {
     if (!_discoveredPeers.containsKey(event.peerId)) {
-      _logger.w(
-        "Received peer info without getting its address first.. Shouldn't have happenned.",
-      );
-      _discoveredPeers[event.peerId] = DiscoveredPeer();
+      _logger.w("Ignored peer info of undiscovered peer ${event.peerId}");
+      return;
     }
 
-    _discoveredPeers[event.peerId]!.name = event.info.displayName;
-    notifyListeners();
-  }
-
-  /// Truth source that comes from rust side.
-  void _handleTruthSource(AllDiscoveredPeersEvent event) {
-    _discoveredPeers.clear();
-    event.peers.forEach((peerId, dp) {
-      _discoveredPeers[peerId] = DiscoveredPeer.from(dp);
-    });
+    _discoveredPeers[event.peerId] = DiscoveredPeer(
+      peerId: event.peerId,
+      displayName: event.info.displayName,
+    );
     notifyListeners();
   }
 
@@ -64,17 +54,6 @@ class DiscoveryRepository extends ChangeNotifier {
       return;
     }
     notifyListeners();
-  }
-
-  void _handleExpiredMultiaddr(PeerExpireMultiaddrEvent event) {
-    if (!_discoveredPeers.containsKey(event.peerId)) {
-      _logger.w(
-        "Got expired multiaddr for ${event.peerId} but there's no match for it.",
-      );
-      return;
-    }
-    _discoveredPeers[event.peerId]!.multiaddrs.remove(event.multiaddr);
-    // No need to notify client
   }
 
   @override

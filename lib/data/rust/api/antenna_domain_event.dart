@@ -4,7 +4,6 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
-import 'model/discovered_peer.dart';
 import 'model/peer_info.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
@@ -36,21 +35,12 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
       AntennaDomainEvent_CallCanceled;
   const factory AntennaDomainEvent.callEnded({required String peerId}) =
       AntennaDomainEvent_CallEnded;
-  const factory AntennaDomainEvent.peerDiscovered({
-    required String peerId,
-    required String address,
-  }) = AntennaDomainEvent_PeerDiscovered;
+  const factory AntennaDomainEvent.peerDiscovered({required String peerId}) =
+      AntennaDomainEvent_PeerDiscovered;
   const factory AntennaDomainEvent.peerInfoAcquired({
     required String peerId,
     required PeerInfo info,
   }) = AntennaDomainEvent_PeerInfoAcquired;
-  const factory AntennaDomainEvent.allDiscoveredPeers({
-    required Map<String, DiscoveredPeerModel> peers,
-  }) = AntennaDomainEvent_AllDiscoveredPeers;
-  const factory AntennaDomainEvent.peerExpireMultiaddr({
-    required String peerId,
-    required String multiaddr,
-  }) = AntennaDomainEvent_PeerExpireMultiaddr;
   const factory AntennaDomainEvent.peerExpired({required String peerId}) =
       AntennaDomainEvent_PeerExpired;
   const factory AntennaDomainEvent.peerIdentified({

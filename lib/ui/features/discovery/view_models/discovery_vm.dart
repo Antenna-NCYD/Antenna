@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/data/repositories/discovery_repository.dart';
 import 'package:antenna/data/repositories/meeting_repository.dart';
 
@@ -16,8 +17,7 @@ class DiscoveryViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  List<String> get users =>
-      _discoveryRepository.discoveredPeers.map((peer) => peer.name).toList();
+  List<DiscoveredPeer> get peers => _discoveryRepository.discoveredPeers;
 
   Future<void> startCall({required String peerId}) =>
       _meetingRepository.startCall(peerId: peerId);

@@ -1,7 +1,7 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
-use libp2p_identity::PeerId;
+use libp2p::PeerId;
 
 impl AntennaEngine {
     pub(super) fn handle_command_send_call_offer(&mut self, target_peer_id: &String) {

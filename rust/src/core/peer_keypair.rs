@@ -1,5 +1,6 @@
 use crate::device_identity::secure_storage::{SecureStorage, SecureStorageError};
-use libp2p_identity::{DecodingError, Keypair, PeerId};
+use libp2p::identity::{DecodingError, Keypair};
+use libp2p::PeerId;
 
 const PEER_KEYPAIR_SECRET_PREFIX: &str = "antenna.peer-keypair.";
 

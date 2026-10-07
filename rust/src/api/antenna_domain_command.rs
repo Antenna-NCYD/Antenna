@@ -12,6 +12,5 @@ pub enum AntennaDomainCommand {
     PublishIdentity,
 
     // Discovery
-    FetchDiscoveredPeers,
     SyncProfile { info: PeerInfo },
 }

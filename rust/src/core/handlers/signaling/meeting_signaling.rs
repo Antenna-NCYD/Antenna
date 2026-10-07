@@ -2,7 +2,7 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::ResponseChannel;
-use libp2p_identity::PeerId;
+use libp2p::PeerId;
 
 impl AntennaEngine {
     pub(super) fn handle_meeting_call_offer(

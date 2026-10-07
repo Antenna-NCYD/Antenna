@@ -11,12 +11,3 @@ impl CallEventSink for StreamSink<AntennaDomainEvent> {
         self.add(event).unwrap();
     }
 }
-
-// impl CallEventSink for StreamSink<String> {
-//     fn emit(&self, event: AntennaDomainEvent) {
-//         let str = serde_json::to_string(&event);
-//         if let Ok(str) = str {
-//             let _ = self.add(str).unwrap();
-//         }
-//     }
-// }

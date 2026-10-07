@@ -1,7 +1,8 @@
 use crate::api::antenna_config::AntennaConfig;
 use crate::core::peer_keypair;
 use crate::device_identity::secure_storage;
-use libp2p_identity::{Keypair, PeerId};
+use libp2p::identity::Keypair;
+use libp2p::PeerId;
 
 pub async fn create_identity(config: AntennaConfig) -> anyhow::Result<String> {
     let storage = secure_storage::platform_storage(&config.app_data_dir)?;
