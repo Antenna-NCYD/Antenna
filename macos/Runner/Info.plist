@@ -28,5 +28,9 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSCameraUsageDescription</key>
+    <string>Camera access is needed so other participants can see you</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Microphone access is needed so other participants can hear you</string>
 </dict>
 </plist>
