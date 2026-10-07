@@ -19,6 +19,6 @@ class DiscoveryViewModel extends ChangeNotifier {
 
   List<DiscoveredPeer> get peers => _discoveryRepository.discoveredPeers;
 
-  Future<void> startCall({required String peerId}) =>
-      _meetingRepository.startCall(peerId: peerId);
+  Future<void> startCall(String peerId) =>
+      _meetingRepository.startCall(peerId);
 }

@@ -40,7 +40,7 @@ class _Discovery extends State<Discovery> {
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
 
-                    widget.discoveryViewModel.startCall(peerId: peer.peerId);
+                    widget.discoveryViewModel.startCall(peer.peerId);
 
                     Navigator.push(
                       pageContext,

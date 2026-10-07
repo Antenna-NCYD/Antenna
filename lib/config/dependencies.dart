@@ -1,3 +1,4 @@
+import 'package:antenna/data/service/webrtc_service.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
@@ -30,6 +31,7 @@ List<SingleChildWidget> providers({
   Provider(create: (context) => MessagesService()),
   Provider(create: (context) => MessagesRepository(context.read())),
   Provider(create: (context) => NetworkService(initiator), lazy: false),
+  Provider(create: (context) => WebRTCService(), lazy: false),
   Provider(
     create: (context) => PeerIdentityRepository(context.read()),
     dispose: (context, repository) => repository.dispose(),
@@ -40,7 +42,7 @@ List<SingleChildWidget> providers({
     dispose: (context, repository) => repository.dispose(),
     lazy: false,
   ),
-  Provider(create: (context) => MeetingRepository(context.read())),
+  Provider(create: (context) => MeetingRepository(context.read(), context.read())),
   Provider(
     create: (context) =>
         ProfileRepository(context.read(), context.read(), context.read()),
