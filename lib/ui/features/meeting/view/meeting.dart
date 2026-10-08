@@ -21,6 +21,11 @@ class Meeting extends StatefulWidget {
 }
 
 class _MeetingState extends State<Meeting> {
+  // Sometimes, the callstate can fluctuate between ending and another state.
+  // Which can pop the page more than once (and creates a black screen).
+  // _isEndingCall is to make sure that the Navigator pops the page only once.
+  bool _isEndingCall = false;
+
   @override
   void initState() {
     super.initState();
@@ -37,10 +42,11 @@ class _MeetingState extends State<Meeting> {
         final state =
             snapshot.data ?? (widget.isIncoming ? 'ringing' : 'calling');
 
-        if (state == 'ended') {
+        if (state == 'ended' && !_isEndingCall) {
+          _isEndingCall = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
-              Navigator.of(context, rootNavigator: true).pop(context);
+              Navigator.of(context).pop();
             }
           });
         }
