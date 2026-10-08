@@ -27,4 +27,16 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
       AntennaDomainCommand_PublishIdentity;
   const factory AntennaDomainCommand.syncProfile({required PeerInfo info}) =
       AntennaDomainCommand_SyncProfile;
+  const factory AntennaDomainCommand.createGroupChat({
+    required String chatId,
+    required Set<String> peerIds,
+  }) = AntennaDomainCommand_CreateGroupChat;
+  const factory AntennaDomainCommand.inviteToGroupChat({
+    required String chatId,
+    required Set<String> peerIds,
+  }) = AntennaDomainCommand_InviteToGroupChat;
+  const factory AntennaDomainCommand.sendGroupChatMessage({
+    required String chatId,
+    required String content,
+  }) = AntennaDomainCommand_SendGroupChatMessage;
 }

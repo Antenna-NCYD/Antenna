@@ -21,6 +21,7 @@ impl AntennaEngine {
             AntennaBehaviourEvent::Mdns(e) => self.handle_mdns(e),
             AntennaBehaviourEvent::Identify(e) => self.handle_identify(e),
             AntennaBehaviourEvent::Signaling(e) => self.handle_signaling(e),
+            AntennaBehaviourEvent::Gossipsub(e) => self.handle_gossipsub(e),
             _ => {}
         }
     }

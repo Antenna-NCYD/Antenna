@@ -1,5 +1,4 @@
 use crate::api::model::peer_info::PeerInfo;
-
 /// Events used to communicate from rust's side to the flutter's side
 #[derive(Debug, Clone)]
 pub enum AntennaDomainEvent {
@@ -49,5 +48,21 @@ pub enum AntennaDomainEvent {
     PeerIdentified {
         peer_id: String,
         agent_version: String,
+    },
+
+    // Chat Room
+    GroupChatJoined {
+        chat_id: String,
+    },
+
+    GroupChatMessageSent {
+        message_id: String,
+    },
+
+    GroupChatMessageReceived {
+        message_id: String,
+        chat_id: String,
+        peer_id: String,
+        content: String,
     },
 }
