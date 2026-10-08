@@ -1,9 +1,9 @@
+import 'package:antenna/data/repositories/group_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/repositories/contacts_repository.dart';
 import '../../../data/repositories/discovery_repository.dart';
 import '../../../data/repositories/meeting_repository.dart';
-import '../../../data/service/contacts_service.dart';
 import '../../features/discovery/view/discovery.dart';
 import '../../features/discovery/view_models/discovery_vm.dart';
 import '../../features/home/view/home.dart';
@@ -20,12 +20,14 @@ class _NavBar extends State<NavBar> {
   late final List<Widget> pages;
 
   late final DiscoveryViewModel _discoveryRepository;
+  late final ContactsViewModel _contactsViewModel;
 
   int currentPage = 0;
 
   @override
   void dispose() {
     _discoveryRepository.dispose();
+    _contactsViewModel.dispose();
     super.dispose();
   }
 
@@ -35,13 +37,15 @@ class _NavBar extends State<NavBar> {
     _discoveryRepository = DiscoveryViewModel(
       context.read<DiscoveryRepository>(),
       context.read<MeetingRepository>(),
+      context.read<GroupRepository>(),
     );
+    _contactsViewModel = ContactsViewModel(
+      context.read<ContactsRepository>(),
+      context.read<GroupRepository>(),
+    );
+
     pages = [
-      Home(
-        contactsViewModel: ContactsViewModel(
-          ContactsRepository(ContactsService()),
-        ),
-      ),
+      Home(contactsViewModel: _contactsViewModel),
       Discovery(discoveryViewModel: _discoveryRepository),
     ];
   }

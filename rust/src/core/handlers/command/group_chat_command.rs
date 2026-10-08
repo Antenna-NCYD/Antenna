@@ -1,0 +1,53 @@
+use crate::api::antenna_domain_event::AntennaDomainEvent;
+use crate::core::antenna_engine::AntennaEngine;
+use crate::data::antenna_request::AntennaSignalingRequest;
+use libp2p::gossipsub;
+use libp2p::PeerId;
+use std::collections::HashSet;
+
+impl AntennaEngine {
+    pub(super) fn handle_command_create_group_chat(
+        &mut self,
+        chat_id: String,
+        peer_ids: HashSet<String>,
+    ) {
+        let topic = gossipsub::IdentTopic::new(&chat_id);
+        let _ = self.swarm.behaviour_mut().gossipsub.subscribe(&topic);
+
+        self.handle_command_group_chat_invite(chat_id, peer_ids);
+    }
+
+    pub(super) fn handle_command_group_chat_invite(
+        &mut self,
+        chat_id: String,
+        peer_ids: HashSet<String>,
+    ) {
+        for string_peer_id in peer_ids {
+            let Ok(peer_id) = string_peer_id.parse::<PeerId>() else {
+                continue;
+            };
+            let _ = self.swarm.behaviour_mut().signaling.send_request(
+                &peer_id,
+                AntennaSignalingRequest::GroupChatInvite {
+                    chat_id: chat_id.clone(),
+                },
+            );
+        }
+    }
+
+    pub(super) fn handle_send_group_chat_message(&mut self, chat_id: String, content: String) {
+        let topic = gossipsub::IdentTopic::new(&chat_id);
+
+        if let Ok(message_id) = self
+            .swarm
+            .behaviour_mut()
+            .gossipsub
+            .publish(topic.clone(), content.as_bytes())
+        {
+            self.event_sink
+                .emit(AntennaDomainEvent::GroupChatMessageSent {
+                    message_id: message_id.to_string(),
+                });
+        }
+    }
+}
