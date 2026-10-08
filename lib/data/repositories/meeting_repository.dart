@@ -26,16 +26,16 @@ class MeetingRepository {
   Stream<String> get callState => _webRTCService.callState;
 
   void _handleReceivedCall(ReceivedCallOfferEvent event) {
-    _webRTCService.receiveCall(event);
+     _webRTCService.receiveCall(event);
   }
-  void _handleAcceptedCall(CallAcceptedEvent event) {
-    _webRTCService.reveicedAcceptedCall(event);
+  Future<void> _handleAcceptedCall(CallAcceptedEvent event) async {
+    await _webRTCService.receivedAcceptedCall(event);
   }
-  void _handleReceivedIceCandidate(ReceivedIceCandidateEvent event) {
-    _webRTCService.receiveCandidate(event);
+  Future<void> _handleReceivedIceCandidate(ReceivedIceCandidateEvent event) async {
+    await _webRTCService.receiveCandidate(event);
   }
-  void _handleEndCall(AntennaDomainEvent event) {
-    _webRTCService.endCall();
+  Future<void> _handleEndCall(AntennaDomainEvent event) async {
+    await _webRTCService.endCall();
   }
 
   Future<void> startCall(String peerId) async {

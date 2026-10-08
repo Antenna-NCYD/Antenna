@@ -1,12 +1,14 @@
 import 'dart:async';
 
+import 'package:antenna/data/repositories/meeting_repository.dart';
+import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/profile_repository.dart';
 import '../../../data/service/network_service.dart';
 import '../../../data/service/webrtc_service.dart';
-import '../../features/appel/view/appel.dart';
+import '../../features/meeting/view/meeting.dart';
 import '../../features/profile/view/create_profile.dart';
 import '../../features/profile/view_models/create_profile_vm.dart';
 import 'nav_bar.dart';
@@ -68,12 +70,16 @@ class _AppStart extends State<AppStart> {
     _callSubscription = _webRTCService.callState.listen((state) {
       if (state == 'ringing' && mounted) {
         final peerId = _webRTCService.remotePeerId;
+
+        MeetingViewModel meetingVM = MeetingViewModel(context.read<MeetingRepository>());
+
         if (peerId != null) {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => CallPage(
-                username: peerId,
+              builder: (context) => Meeting(
+                meetingViewModel: meetingVM,
+                username: peerId, // FIXME: En attendant
                 peerId: peerId,
                 isIncoming: true,
               ),

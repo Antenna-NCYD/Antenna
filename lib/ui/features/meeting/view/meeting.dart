@@ -1,45 +1,48 @@
+import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../../../data/repositories/meeting_repository.dart';
 
-class CallPage extends StatefulWidget {
-  const CallPage({
+class Meeting extends StatefulWidget {
+
+  Meeting({
     super.key,
+    required this._meetingViewModel,
     required this.username,
     required this.peerId,
     this.isIncoming = false,
   });
+
+  final MeetingViewModel _meetingViewModel;
 
   final String username;
   final String peerId;
   final bool isIncoming;
 
   @override
-  State<CallPage> createState() => _CallPageState();
+  State<Meeting> createState() => _MeetingState();
 }
 
-class _CallPageState extends State<CallPage> {
-  late final MeetingRepository _meetingRepository;
+class _MeetingState extends State<Meeting> {
 
   @override
   void initState() {
     super.initState();
-    _meetingRepository = context.read<MeetingRepository>();
     if (!widget.isIncoming) {
-      _meetingRepository.startCall(widget.peerId);
+      widget._meetingViewModel.startCall(widget.peerId);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<String>(
-      stream: _meetingRepository.callState,
+      stream: widget._meetingViewModel.callState,
       builder: (context, snapshot) {
         final state = snapshot.data ?? (widget.isIncoming ? 'ringing' : 'calling');
 
         if (state == 'ended') {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) Navigator.pop(context);
+            if (mounted) {
+              Navigator.of(context, rootNavigator: true).pop(context);
+            }
           });
         }
 
@@ -81,8 +84,8 @@ class _CallPageState extends State<CallPage> {
                       Padding(
                         padding: const EdgeInsets.only(right: 24),
                         child: IconButton.filled(
-                          onPressed: () {
-                            _meetingRepository.acceptCall();
+                          onPressed: () async {
+                            await widget._meetingViewModel.acceptCall();
                           },
                           icon: const Icon(Icons.call),
                           iconSize: 32,
@@ -96,7 +99,7 @@ class _CallPageState extends State<CallPage> {
                       ),
                     IconButton.filled(
                       onPressed: () {
-                        _meetingRepository.endCall();
+                        widget._meetingViewModel.endCall();
                       },
                       icon: const Icon(Icons.call_end_rounded),
                       iconSize: 32,

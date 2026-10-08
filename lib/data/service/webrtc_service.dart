@@ -9,9 +9,6 @@ typedef PeerId = String;
 typedef SDP = String;
 
 class WebRTCService {
-
-  final StreamController<MediaStream?> _localStreamController = StreamController.broadcast();
-  final StreamController<MediaStream?> _remoteStreamController = StreamController.broadcast();
   final StreamController<String> _callStateController = StreamController.broadcast();
 
   // For now, we only consider one on one calls. However, we need to keep in
@@ -25,9 +22,7 @@ class WebRTCService {
   String? get remotePeerId => _remotePeerId;
   Stream<String> get callState => _callStateController.stream;
 
-  WebRTCService() {
-
-  }
+  WebRTCService() {}
 
   void receiveCall(ReceivedCallOfferEvent event) {
     _remotePeerId = event.peerId;
@@ -35,7 +30,7 @@ class WebRTCService {
     _callStateController.add('ringing');
   }
 
-  Future<void> reveicedAcceptedCall(CallAcceptedEvent event) async {
+  Future<void> receivedAcceptedCall(CallAcceptedEvent event) async {
     if (_peerConnection == null)
       return;
 
@@ -64,12 +59,13 @@ class WebRTCService {
     await _peerConnection!.addCandidate(RTCIceCandidate(event.candidate, event.sdpMId, event.sdpMLineIndex));
   }
 
-  void endCall() {
-    _cleanup();
+  Future<void> endCall() async {
+    await _cleanup();
     _callStateController.add('ended');
   }
 
   Future<SDP> initializeCall(String peerId, Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback) async {
+    //await _cleanup();
     _remotePeerId = peerId;
     await _initializePeerConnection(sendIceCallback);
     RTCSessionDescription offer = await _peerConnection!.createOffer();
@@ -93,18 +89,8 @@ class WebRTCService {
       }
     };
 
-    _peerConnection!.onTrack = (event) {
-      if (event.streams.isNotEmpty) {
-        _remoteStreamController.add(event.streams[0]);
-      }
-    };
-
     _localStream = await navigator.mediaDevices.getUserMedia({
-      'audio': {
-        'echoCancellation': true,
-        'noiseSuppression': true,
-        'autoGainControl': false,
-      },
+      'audio': true,
       'video': false,
     });
 
@@ -112,17 +98,15 @@ class WebRTCService {
       _peerConnection!.addTrack(track, _localStream!);
     });
 
-    _localStreamController.add(_localStream);
   }
 
-  void _cleanup() {
+  Future<void> _cleanup() async {
     _localStream?.getTracks().forEach((track) => track.stop());
-    _localStream?.dispose();
+    await _localStream?.dispose();
     _localStream = null;
-    _peerConnection?.close();
+    await _peerConnection?.close();
+    await _peerConnection?.dispose();
     _peerConnection = null;
     _remotePeerId = null;
-    _localStreamController.add(null);
-    _remoteStreamController.add(null);
   }
 }

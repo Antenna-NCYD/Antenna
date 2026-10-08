@@ -1,11 +1,14 @@
+import 'package:antenna/data/repositories/meeting_repository.dart';
+import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:antenna/data/model/discovered_peer.dart';
-import 'package:antenna/ui/features/appel/view/appel.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/ui/features/messaging/view/messages.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
+
+import '../../meeting/view/meeting.dart';
 
 class Discovery extends StatefulWidget {
   const Discovery({super.key, required this.discoveryViewModel});
@@ -37,15 +40,18 @@ class _Discovery extends State<Discovery> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  onPressed: () {
+                  onPressed: () async {
                     Navigator.of(dialogContext).pop();
 
-                    widget.discoveryViewModel.startCall(peer.peerId);
+                    await widget.discoveryViewModel.startCall(peer.peerId);
 
                     Navigator.push(
                       pageContext,
                       MaterialPageRoute(
-                        builder: (context) => CallPage(username: peer.label, peerId: peer.peerId),
+                        builder: (context) {
+                          MeetingViewModel meetingVM = MeetingViewModel(context.read<MeetingRepository>());
+                          return Meeting(meetingViewModel: meetingVM, username: peer.label, peerId: peer.peerId);
+                        },
                       ),
                     );
                   },
