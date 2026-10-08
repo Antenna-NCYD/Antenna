@@ -23,5 +23,7 @@ pub enum AntennaSignalingRequest {
     AskPeerInfo,
 
     // Group chat
-    GroupChatInvite { chat_id: String },
+    GroupChatInvite {
+        chat_id: String,
+    },
 }
