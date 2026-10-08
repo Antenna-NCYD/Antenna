@@ -14,7 +14,7 @@ impl AntennaEngine {
         // To tell flutter to ring - incoming call
         self.event_sink.emit(AntennaDomainEvent::ReceivedCallOffer {
             peer_id: peer_id.to_string(),
-            sdp
+            sdp,
         });
 
         let res = AntennaSignalingResponse::ReceivedCallAndRinging;
@@ -34,7 +34,7 @@ impl AntennaEngine {
     ) {
         self.event_sink.emit(AntennaDomainEvent::CallAccepted {
             peer_id: from_peer_id.to_string(),
-            sdp
+            sdp,
         });
     }
     pub(super) fn handle_meeting_call_refused(
@@ -65,12 +65,19 @@ impl AntennaEngine {
         });
     }
 
-    pub(super) fn handle_meeting_received_ice_candidate(&mut self, from_peer_id: PeerId, candidate: String, sdp_m_line_index: i32, sdp_m_id: String) {
-        self.event_sink.emit(AntennaDomainEvent::ReceivedIceCandidate {
-            peer_id: from_peer_id.to_string(),
-            candidate,
-            sdp_m_line_index,
-            sdp_m_id,
-        });
+    pub(super) fn handle_meeting_received_ice_candidate(
+        &mut self,
+        from_peer_id: PeerId,
+        candidate: String,
+        sdp_m_line_index: i32,
+        sdp_m_id: String,
+    ) {
+        self.event_sink
+            .emit(AntennaDomainEvent::ReceivedIceCandidate {
+                peer_id: from_peer_id.to_string(),
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            });
     }
 }

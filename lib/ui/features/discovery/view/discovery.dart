@@ -50,8 +50,14 @@ class _Discovery extends State<Discovery> {
                         pageContext,
                         MaterialPageRoute(
                           builder: (context) {
-                            MeetingViewModel meetingVM = MeetingViewModel(context.read<MeetingRepository>());
-                            return Meeting(meetingViewModel: meetingVM, username: peer.label, peerId: peer.peerId);
+                            MeetingViewModel meetingVM = MeetingViewModel(
+                              context.read<MeetingRepository>(),
+                            );
+                            return Meeting(
+                              meetingViewModel: meetingVM,
+                              username: peer.label,
+                              peerId: peer.peerId,
+                            );
                           },
                         ),
                       );

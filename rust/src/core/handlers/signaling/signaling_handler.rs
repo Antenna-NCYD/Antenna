@@ -78,8 +78,16 @@ impl AntennaEngine {
                 self.handle_meeting_call_canceled(from_peer_id)
             }
             AntennaSignalingRequest::CallEnded => self.handle_meeting_call_ended(from_peer_id),
-            AntennaSignalingRequest::IceCandidate {candidate, sdp_m_line_index, sdp_m_id} => 
-                self.handle_meeting_received_ice_candidate(from_peer_id, candidate, sdp_m_line_index, sdp_m_id), 
+            AntennaSignalingRequest::IceCandidate {
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            } => self.handle_meeting_received_ice_candidate(
+                from_peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            ),
 
             // Discovery
             AntennaSignalingRequest::AskPeerInfo => {

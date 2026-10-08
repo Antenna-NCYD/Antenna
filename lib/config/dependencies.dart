@@ -42,7 +42,10 @@ List<SingleChildWidget> providers({
     dispose: (context, repository) => repository.dispose(),
     lazy: false,
   ),
-  Provider(create: (context) => MeetingRepository(context.read(), context.read()), lazy: false),
+  Provider(
+    create: (context) => MeetingRepository(context.read(), context.read()),
+    lazy: false,
+  ),
   Provider(
     create: (context) =>
         ProfileRepository(context.read(), context.read(), context.read()),

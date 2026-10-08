@@ -2,8 +2,7 @@ import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:flutter/material.dart';
 
 class Meeting extends StatefulWidget {
-
-  Meeting({
+  const Meeting({
     super.key,
     required this._meetingViewModel,
     required this.username,
@@ -22,7 +21,6 @@ class Meeting extends StatefulWidget {
 }
 
 class _MeetingState extends State<Meeting> {
-
   @override
   void initState() {
     super.initState();
@@ -36,7 +34,8 @@ class _MeetingState extends State<Meeting> {
     return StreamBuilder<String>(
       stream: widget._meetingViewModel.callState,
       builder: (context, snapshot) {
-        final state = snapshot.data ?? (widget.isIncoming ? 'ringing' : 'calling');
+        final state =
+            snapshot.data ?? (widget.isIncoming ? 'ringing' : 'calling');
 
         if (state == 'ended') {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -74,7 +73,10 @@ class _MeetingState extends State<Meeting> {
                 const SizedBox(height: 8),
                 Text(
                   _getStateText(state),
-                  style: const TextStyle(color: Color(0xFFCCC8D8), fontSize: 16),
+                  style: const TextStyle(
+                    color: Color(0xFFCCC8D8),
+                    fontSize: 16,
+                  ),
                 ),
                 const SizedBox(height: 48),
                 Row(

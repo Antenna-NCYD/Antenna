@@ -17,9 +17,7 @@ impl AntennaEngine {
             peer_id: target_peer_id.to_string(),
         });
 
-        let req = AntennaSignalingRequest::CallOffer {
-            sdp,
-        };
+        let req = AntennaSignalingRequest::CallOffer { sdp };
 
         let _ = self
             .swarm
@@ -29,9 +27,7 @@ impl AntennaEngine {
     }
 
     pub(super) fn handle_command_accept_call(&mut self, target_peer_id: &String, sdp: String) {
-        let req = AntennaSignalingRequest::CallAccepted {
-            sdp,
-        };
+        let req = AntennaSignalingRequest::CallAccepted { sdp };
         self.send_request(target_peer_id, req);
     }
 
@@ -54,7 +50,13 @@ impl AntennaEngine {
         self.send_request(target_peer_id, req);
     }
 
-    pub(super) fn handle_command_send_ice_candidate(&mut self, target_peer_id: &String, candidate: String, sdp_m_line_index: i32, sdp_m_id: String) {
+    pub(super) fn handle_command_send_ice_candidate(
+        &mut self,
+        target_peer_id: &String,
+        candidate: String,
+        sdp_m_line_index: i32,
+        sdp_m_id: String,
+    ) {
         let req = AntennaSignalingRequest::IceCandidate {
             candidate,
             sdp_m_line_index,
@@ -76,6 +78,4 @@ impl AntennaEngine {
             .signaling
             .send_request(&peer_id, req);
     }
-
-
 }

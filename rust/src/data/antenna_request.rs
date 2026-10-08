@@ -4,12 +4,20 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize, Debug)]
 pub enum AntennaSignalingRequest {
     // Signaling for voice calls
-    CallOffer { sdp: String },
-    CallAccepted { sdp: String },
+    CallOffer {
+        sdp: String,
+    },
+    CallAccepted {
+        sdp: String,
+    },
     CallRefused,
     CallCanceled,
     CallEnded,
-    IceCandidate { candidate: String, sdp_m_line_index: i32, sdp_m_id: String },
+    IceCandidate {
+        candidate: String,
+        sdp_m_line_index: i32,
+        sdp_m_id: String,
+    },
 
     // Signaling for peer discovery
     AskPeerInfo,

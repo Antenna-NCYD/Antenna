@@ -71,7 +71,9 @@ class _AppStart extends State<AppStart> {
       if (state == 'ringing' && mounted) {
         final peerId = _webRTCService.remotePeerId;
 
-        MeetingViewModel meetingVM = MeetingViewModel(context.read<MeetingRepository>());
+        MeetingViewModel meetingVM = MeetingViewModel(
+          context.read<MeetingRepository>(),
+        );
 
         if (peerId != null) {
           Navigator.push(

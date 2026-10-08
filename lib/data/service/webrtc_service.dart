@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
@@ -9,7 +8,8 @@ typedef PeerId = String;
 typedef SDP = String;
 
 class WebRTCService {
-  final StreamController<String> _callStateController = StreamController.broadcast();
+  final StreamController<String> _callStateController =
+      StreamController.broadcast();
 
   // For now, we only consider one on one calls. However, we need to keep in
   // mind that we will implement group calls
@@ -22,7 +22,7 @@ class WebRTCService {
   String? get remotePeerId => _remotePeerId;
   Stream<String> get callState => _callStateController.stream;
 
-  WebRTCService() {}
+  WebRTCService();
 
   void receiveCall(ReceivedCallOfferEvent event) {
     _remotePeerId = event.peerId;
@@ -31,20 +31,24 @@ class WebRTCService {
   }
 
   Future<void> receivedAcceptedCall(CallAcceptedEvent event) async {
-    if (_peerConnection == null)
-      return;
+    if (_peerConnection == null) return;
 
     _callStateController.add('accepted');
 
-    await _peerConnection!.setRemoteDescription(RTCSessionDescription(event.sdp, 'answer'));
+    await _peerConnection!.setRemoteDescription(
+      RTCSessionDescription(event.sdp, 'answer'),
+    );
   }
 
-  Future<RTCSessionDescription?> acceptCall(Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback) async {
-    if (_remotePeerId == null || _pendingSdpOffer == null)
-      return null;
+  Future<RTCSessionDescription?> acceptCall(
+    Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback,
+  ) async {
+    if (_remotePeerId == null || _pendingSdpOffer == null) return null;
 
     await _initializePeerConnection(sendIceCallback);
-    await _peerConnection!.setRemoteDescription(RTCSessionDescription(_pendingSdpOffer!, 'offer'));
+    await _peerConnection!.setRemoteDescription(
+      RTCSessionDescription(_pendingSdpOffer!, 'offer'),
+    );
     RTCSessionDescription answer = await _peerConnection!.createAnswer();
     await _peerConnection!.setLocalDescription(answer);
     _callStateController.add('accepted');
@@ -53,10 +57,11 @@ class WebRTCService {
   }
 
   Future<void> receiveCandidate(ReceivedIceCandidateEvent event) async {
-    if (_peerConnection == null)
-      return;
+    if (_peerConnection == null) return;
 
-    await _peerConnection!.addCandidate(RTCIceCandidate(event.candidate, event.sdpMId, event.sdpMLineIndex));
+    await _peerConnection!.addCandidate(
+      RTCIceCandidate(event.candidate, event.sdpMId, event.sdpMLineIndex),
+    );
   }
 
   Future<void> endCall() async {
@@ -64,7 +69,10 @@ class WebRTCService {
     _callStateController.add('ended');
   }
 
-  Future<SDP> initializeCall(String peerId, Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback) async {
+  Future<SDP> initializeCall(
+    String peerId,
+    Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback,
+  ) async {
     //await _cleanup();
     _remotePeerId = peerId;
     await _initializePeerConnection(sendIceCallback);
@@ -74,11 +82,13 @@ class WebRTCService {
     return offer.sdp!;
   }
 
-  Future<void> _initializePeerConnection(Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback) async {
+  Future<void> _initializePeerConnection(
+    Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback,
+  ) async {
     final Map<String, dynamic> config = {
       'iceServers': [
         {'urls': 'stun:stun.l.google.com:19302'},
-      ]
+      ],
     };
 
     _peerConnection = await createPeerConnection(config);
@@ -92,7 +102,8 @@ class WebRTCService {
     _localStream = await navigator.mediaDevices.getUserMedia({
       'audio': {
         'mandatory': {
-          'echoCancellation': true, // Switch to false if testing high-quality music/audio
+          'echoCancellation':
+              true, // Switch to false if testing high-quality music/audio
           'googEchoCancellation': true,
           'googAutoGainControl': true,
           'googNoiseSuppression': true,
@@ -106,7 +117,6 @@ class WebRTCService {
     _localStream!.getTracks().forEach((track) {
       _peerConnection!.addTrack(track, _localStream!);
     });
-
   }
 
   Future<void> _cleanup() async {

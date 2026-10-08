@@ -17,7 +17,10 @@ class MeetingRepository {
   MeetingRepository(this._networkService, this._webRTCService) {
     _networkService.on<ReceivedCallOfferEvent>(this, _handleReceivedCall);
     _networkService.on<CallAcceptedEvent>(this, _handleAcceptedCall);
-    _networkService.on<ReceivedIceCandidateEvent>(this, _handleReceivedIceCandidate);
+    _networkService.on<ReceivedIceCandidateEvent>(
+      this,
+      _handleReceivedIceCandidate,
+    );
     _networkService.on<CallCanceledEvent>(this, _handleEndCall);
     _networkService.on<CallRefusedEvent>(this, _handleEndCall);
     _networkService.on<CallEndedEvent>(this, _handleEndCall);
@@ -26,14 +29,19 @@ class MeetingRepository {
   Stream<String> get callState => _webRTCService.callState;
 
   void _handleReceivedCall(ReceivedCallOfferEvent event) {
-     _webRTCService.receiveCall(event);
+    _webRTCService.receiveCall(event);
   }
+
   Future<void> _handleAcceptedCall(CallAcceptedEvent event) async {
     await _webRTCService.receivedAcceptedCall(event);
   }
-  Future<void> _handleReceivedIceCandidate(ReceivedIceCandidateEvent event) async {
+
+  Future<void> _handleReceivedIceCandidate(
+    ReceivedIceCandidateEvent event,
+  ) async {
     await _webRTCService.receiveCandidate(event);
   }
+
   Future<void> _handleEndCall(AntennaDomainEvent event) async {
     await _webRTCService.endCall();
   }
@@ -44,24 +52,42 @@ class MeetingRepository {
   }
 
   Future<void> acceptCall() async {
-    RTCSessionDescription? answer = await _webRTCService.acceptCall(_sendIceCandidate);
-    _networkService.send(AcceptCallCommand(peerId: _webRTCService.remotePeerId!, sdp: answer!.sdp!));
+    RTCSessionDescription? answer = await _webRTCService.acceptCall(
+      _sendIceCandidate,
+    );
+    _networkService.send(
+      AcceptCallCommand(
+        peerId: _webRTCService.remotePeerId!,
+        sdp: answer!.sdp!,
+      ),
+    );
   }
 
   Future<void> endCall() async {
-    if (_webRTCService.remotePeerId == null)
-      return;
+    if (_webRTCService.remotePeerId == null) return;
 
     _networkService.send(EndCallCommand(peerId: _webRTCService.remotePeerId!));
     _webRTCService.endCall();
   }
 
-  Future<void> _sendCallOffer({required String peerId, required String sdp}) async {
+  Future<void> _sendCallOffer({
+    required String peerId,
+    required String sdp,
+  }) async {
     _networkService.send(StartCallCommand(peerId: peerId, sdp: sdp));
   }
 
-  Future<void> _sendIceCandidate(String remotePeerId, RTCIceCandidate candidate) async {
-    _networkService.send(SendIceCandidateCommand(peerId: remotePeerId, candidate: candidate.candidate!, sdpMLineIndex: candidate.sdpMLineIndex!, sdpMId: candidate.sdpMid!));
+  Future<void> _sendIceCandidate(
+    String remotePeerId,
+    RTCIceCandidate candidate,
+  ) async {
+    _networkService.send(
+      SendIceCandidateCommand(
+        peerId: remotePeerId,
+        candidate: candidate.candidate!,
+        sdpMLineIndex: candidate.sdpMLineIndex!,
+        sdpMId: candidate.sdpMid!,
+      ),
+    );
   }
-
 }
