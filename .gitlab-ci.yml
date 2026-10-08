@@ -22,28 +22,23 @@ workflow:
     - flutter --version
     - flutter pub get
 
-.manual_build_rules:
-  rules:
-    - when: manual
-      allow_failure: true
-
-format:
+quality:dart-format:
   extends: .flutter_base
   stage: quality
   tags:
     - flutter
   script:
-    - dart format --output=none --set-exit-if-changed .
+    - dart run rps check dart-format
 
-analyze:
+quality:dart-analyze:
   extends: .flutter_base
   stage: quality
   tags:
     - flutter
   script:
-    - flutter analyze
+    - dart run rps check dart-analyze
 
-unit_test_flutter:
+test:flutter:
   extends: .flutter_base
   stage: test
   needs: []
@@ -75,7 +70,7 @@ unit_test_flutter:
     - rustc --version
     - cargo --version
 
-rust_format:
+quality:rust-format:
   extends: .rust_base
   stage: quality
   tags:
@@ -83,7 +78,7 @@ rust_format:
   script:
     - cargo fmt --check
 
-rust_analyze:
+quality:rust-clippy:
   extends: .rust_base
   stage: quality
   tags:
@@ -103,21 +98,21 @@ rust_analyze:
     reports:
       junit: rust/rust-report.xml
 
-unit_test_rust:
+test:rust-unit:
   extends: .rust_test
   tags:
     - rust
   script:
     - cargo test --lib -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
-integration_test_rust:
+test:rust-integration:
   extends: .rust_test
   tags:
     - rust
   script:
-    - cargo test --test '*' -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+    - cargo test --test '*' -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
-multiplatform_test:
+test:rust-multiplatform:
   extends: .rust_test
   parallel:
     matrix:
@@ -127,11 +122,11 @@ multiplatform_test:
   script:
     - cargo test --lib --features multiplatform-tests -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
-build_android:
+build:android:
   extends:
     - .flutter_base
   stage: build
-  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
+  needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
   tags:
     - flutter
   script:
@@ -141,11 +136,11 @@ build_android:
       - build/app/outputs/flutter-apk/app-release.apk
     expire_in: 1 week
 
-build_linux:
+build:linux:
   extends:
     - .flutter_base
   stage: build
-  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
+  needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
   tags:
     - linux
   script:
@@ -155,12 +150,11 @@ build_linux:
       - build/linux/x64/release/bundle
     expire_in: 1 week
 
-build_windows:
+build:windows:
   extends:
     - .flutter_base
-    - .manual_build_rules
   stage: build
-  needs: ["analyze", "unit_test_flutter", "unit_test_rust"]
+  needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
   tags:
     - windows
   script:
@@ -170,11 +164,11 @@ build_windows:
       - build/windows/x64/runner/Release
     expire_in: 1 week
 
-build_macos:
+build:macos:
  extends:
    - .flutter_base
  stage: build
- needs: ["unit_test_flutter", "unit_test_rust"]
+ needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
  tags:
    - macos
  variables:
@@ -196,11 +190,11 @@ build_macos:
      - build/macos/Build/Products/Release/*.app/
    expire_in: 2 day
 
-build_ios:
+build:ios:
  extends:
    - .flutter_base
  stage: build
- needs: ["unit_test_flutter", "unit_test_rust"]
+ needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
  tags:
    - ios
  variables:

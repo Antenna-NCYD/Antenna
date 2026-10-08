@@ -62,6 +62,38 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   integration_test:
     sdk: flutter
+  rps: ^0.10.1
+
+scripts:
+  generate:
+    all: dart run rps generate rust-bridge && dart run rps generate build-runner && dart run rps generate event-aliases
+    rust-bridge: flutter_rust_bridge_codegen generate
+    build-runner: dart run build_runner build --delete-conflicting-outputs
+    event-aliases: dart run tool/generate_event_aliases.dart
+    database-migrations: dart run drift_dev make-migrations
+  check:
+    all: dart run rps check dart && dart run rps check rust
+    dart: dart run rps check dart-format && dart run rps check dart-analyze
+    rust: dart run rps check rust-format && dart run rps check rust-clippy
+    dart-format: dart format --output=none --set-exit-if-changed .
+    dart-analyze: flutter analyze
+    rust-format: cargo fmt --manifest-path rust/Cargo.toml --check
+    rust-clippy: cargo clippy --manifest-path rust/Cargo.toml -- -D warnings
+  fix:
+    all: dart run rps fix dart && dart run rps fix rust
+    dart: dart run rps fix dart-analyze && dart run rps fix dart-format
+    rust: dart run rps fix rust-clippy && dart run rps fix rust-format
+    dart-analyze: dart fix --apply
+    dart-format: dart format .
+    rust-clippy: cargo clippy --manifest-path rust/Cargo.toml --fix --allow-dirty --allow-staged
+    rust-format: cargo fmt --manifest-path rust/Cargo.toml
+  test:
+    all: dart run rps test flutter && dart run rps test rust-unit
+    flutter: flutter test
+    rust-unit: cargo test --manifest-path rust/Cargo.toml --lib
+    rust-integration: cargo test --manifest-path rust/Cargo.toml --test "*" -- --test-threads=1
+    rust-multiplatform: cargo test --manifest-path rust/Cargo.toml --lib --features multiplatform-tests -- --test-threads=1
+
 flutter:
 
   # The following line ensures that the Material Icons font is
