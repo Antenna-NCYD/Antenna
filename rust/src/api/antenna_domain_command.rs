@@ -1,4 +1,5 @@
 use crate::api::model::peer_info::PeerInfo;
+use std::collections::HashSet;
 
 pub enum AntennaDomainCommand {
     // Meeting
@@ -32,5 +33,19 @@ pub enum AntennaDomainCommand {
     // Discovery
     SyncProfile {
         info: PeerInfo,
+    },
+
+    // Group Chat
+    CreateGroupChat {
+        chat_id: String,
+        peer_ids: HashSet<String>,
+    },
+    InviteToGroupChat {
+        chat_id: String,
+        peer_ids: HashSet<String>,
+    },
+    SendGroupChatMessage {
+        chat_id: String,
+        content: String,
     },
 }

@@ -96,6 +96,7 @@ class _Discovery extends State<Discovery> {
     );
   }
 
+  ListTileTitleAlignment? titleAlignment;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,6 +116,25 @@ class _Discovery extends State<Discovery> {
                 onTap: () {
                   _openPopup(context, peer);
                 },
+                trailing: PopupMenuButton<ListTileTitleAlignment>(
+                  onSelected: (ListTileTitleAlignment? value) {
+                    setState(() {
+                      titleAlignment = value;
+                    });
+                  },
+                  itemBuilder: (BuildContext context) =>
+                      <PopupMenuEntry<ListTileTitleAlignment>>[
+                        PopupMenuItem<ListTileTitleAlignment>(
+                          value: ListTileTitleAlignment.threeLine,
+                          child: const Text('Add to group'),
+                          onTap: () {
+                            widget.discoveryViewModel.createGroup(
+                              peerId: peer.peerId,
+                            );
+                          },
+                        ),
+                      ],
+                ),
               );
             },
           );

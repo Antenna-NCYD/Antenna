@@ -56,7 +56,7 @@ extension AntennaDomainEventPatterns on AntennaDomainEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainEvent_Text value)?  text,TResult Function( AntennaDomainEvent_OutboundFailure value)?  outboundFailure,TResult Function( AntennaDomainEvent_CallingPeer value)?  callingPeer,TResult Function( AntennaDomainEvent_ReceivedCallOffer value)?  receivedCallOffer,TResult Function( AntennaDomainEvent_PeerIsRinging value)?  peerIsRinging,TResult Function( AntennaDomainEvent_CallAccepted value)?  callAccepted,TResult Function( AntennaDomainEvent_CallRefused value)?  callRefused,TResult Function( AntennaDomainEvent_CallCanceled value)?  callCanceled,TResult Function( AntennaDomainEvent_CallEnded value)?  callEnded,TResult Function( AntennaDomainEvent_ReceivedIceCandidate value)?  receivedIceCandidate,TResult Function( AntennaDomainEvent_PeerDiscovered value)?  peerDiscovered,TResult Function( AntennaDomainEvent_PeerInfoAcquired value)?  peerInfoAcquired,TResult Function( AntennaDomainEvent_PeerExpired value)?  peerExpired,TResult Function( AntennaDomainEvent_PeerIdentified value)?  peerIdentified,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainEvent_Text value)?  text,TResult Function( AntennaDomainEvent_OutboundFailure value)?  outboundFailure,TResult Function( AntennaDomainEvent_CallingPeer value)?  callingPeer,TResult Function( AntennaDomainEvent_ReceivedCallOffer value)?  receivedCallOffer,TResult Function( AntennaDomainEvent_PeerIsRinging value)?  peerIsRinging,TResult Function( AntennaDomainEvent_CallAccepted value)?  callAccepted,TResult Function( AntennaDomainEvent_CallRefused value)?  callRefused,TResult Function( AntennaDomainEvent_CallCanceled value)?  callCanceled,TResult Function( AntennaDomainEvent_CallEnded value)?  callEnded,TResult Function( AntennaDomainEvent_ReceivedIceCandidate value)?  receivedIceCandidate,TResult Function( AntennaDomainEvent_PeerDiscovered value)?  peerDiscovered,TResult Function( AntennaDomainEvent_PeerInfoAcquired value)?  peerInfoAcquired,TResult Function( AntennaDomainEvent_PeerExpired value)?  peerExpired,TResult Function( AntennaDomainEvent_PeerIdentified value)?  peerIdentified,TResult Function( AntennaDomainEvent_GroupChatJoined value)?  groupChatJoined,TResult Function( AntennaDomainEvent_GroupChatMessageSent value)?  groupChatMessageSent,TResult Function( AntennaDomainEvent_GroupChatMessageReceived value)?  groupChatMessageReceived,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text() when text != null:
@@ -73,7 +73,10 @@ return receivedIceCandidate(_that);case AntennaDomainEvent_PeerDiscovered() when
 return peerDiscovered(_that);case AntennaDomainEvent_PeerInfoAcquired() when peerInfoAcquired != null:
 return peerInfoAcquired(_that);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
 return peerExpired(_that);case AntennaDomainEvent_PeerIdentified() when peerIdentified != null:
-return peerIdentified(_that);case _:
+return peerIdentified(_that);case AntennaDomainEvent_GroupChatJoined() when groupChatJoined != null:
+return groupChatJoined(_that);case AntennaDomainEvent_GroupChatMessageSent() when groupChatMessageSent != null:
+return groupChatMessageSent(_that);case AntennaDomainEvent_GroupChatMessageReceived() when groupChatMessageReceived != null:
+return groupChatMessageReceived(_that);case _:
   return orElse();
 
 }
@@ -91,7 +94,7 @@ return peerIdentified(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainEvent_Text value)  text,required TResult Function( AntennaDomainEvent_OutboundFailure value)  outboundFailure,required TResult Function( AntennaDomainEvent_CallingPeer value)  callingPeer,required TResult Function( AntennaDomainEvent_ReceivedCallOffer value)  receivedCallOffer,required TResult Function( AntennaDomainEvent_PeerIsRinging value)  peerIsRinging,required TResult Function( AntennaDomainEvent_CallAccepted value)  callAccepted,required TResult Function( AntennaDomainEvent_CallRefused value)  callRefused,required TResult Function( AntennaDomainEvent_CallCanceled value)  callCanceled,required TResult Function( AntennaDomainEvent_CallEnded value)  callEnded,required TResult Function( AntennaDomainEvent_ReceivedIceCandidate value)  receivedIceCandidate,required TResult Function( AntennaDomainEvent_PeerDiscovered value)  peerDiscovered,required TResult Function( AntennaDomainEvent_PeerInfoAcquired value)  peerInfoAcquired,required TResult Function( AntennaDomainEvent_PeerExpired value)  peerExpired,required TResult Function( AntennaDomainEvent_PeerIdentified value)  peerIdentified,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainEvent_Text value)  text,required TResult Function( AntennaDomainEvent_OutboundFailure value)  outboundFailure,required TResult Function( AntennaDomainEvent_CallingPeer value)  callingPeer,required TResult Function( AntennaDomainEvent_ReceivedCallOffer value)  receivedCallOffer,required TResult Function( AntennaDomainEvent_PeerIsRinging value)  peerIsRinging,required TResult Function( AntennaDomainEvent_CallAccepted value)  callAccepted,required TResult Function( AntennaDomainEvent_CallRefused value)  callRefused,required TResult Function( AntennaDomainEvent_CallCanceled value)  callCanceled,required TResult Function( AntennaDomainEvent_CallEnded value)  callEnded,required TResult Function( AntennaDomainEvent_ReceivedIceCandidate value)  receivedIceCandidate,required TResult Function( AntennaDomainEvent_PeerDiscovered value)  peerDiscovered,required TResult Function( AntennaDomainEvent_PeerInfoAcquired value)  peerInfoAcquired,required TResult Function( AntennaDomainEvent_PeerExpired value)  peerExpired,required TResult Function( AntennaDomainEvent_PeerIdentified value)  peerIdentified,required TResult Function( AntennaDomainEvent_GroupChatJoined value)  groupChatJoined,required TResult Function( AntennaDomainEvent_GroupChatMessageSent value)  groupChatMessageSent,required TResult Function( AntennaDomainEvent_GroupChatMessageReceived value)  groupChatMessageReceived,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text():
@@ -108,7 +111,10 @@ return receivedIceCandidate(_that);case AntennaDomainEvent_PeerDiscovered():
 return peerDiscovered(_that);case AntennaDomainEvent_PeerInfoAcquired():
 return peerInfoAcquired(_that);case AntennaDomainEvent_PeerExpired():
 return peerExpired(_that);case AntennaDomainEvent_PeerIdentified():
-return peerIdentified(_that);}
+return peerIdentified(_that);case AntennaDomainEvent_GroupChatJoined():
+return groupChatJoined(_that);case AntennaDomainEvent_GroupChatMessageSent():
+return groupChatMessageSent(_that);case AntennaDomainEvent_GroupChatMessageReceived():
+return groupChatMessageReceived(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -122,7 +128,7 @@ return peerIdentified(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainEvent_Text value)?  text,TResult? Function( AntennaDomainEvent_OutboundFailure value)?  outboundFailure,TResult? Function( AntennaDomainEvent_CallingPeer value)?  callingPeer,TResult? Function( AntennaDomainEvent_ReceivedCallOffer value)?  receivedCallOffer,TResult? Function( AntennaDomainEvent_PeerIsRinging value)?  peerIsRinging,TResult? Function( AntennaDomainEvent_CallAccepted value)?  callAccepted,TResult? Function( AntennaDomainEvent_CallRefused value)?  callRefused,TResult? Function( AntennaDomainEvent_CallCanceled value)?  callCanceled,TResult? Function( AntennaDomainEvent_CallEnded value)?  callEnded,TResult? Function( AntennaDomainEvent_ReceivedIceCandidate value)?  receivedIceCandidate,TResult? Function( AntennaDomainEvent_PeerDiscovered value)?  peerDiscovered,TResult? Function( AntennaDomainEvent_PeerInfoAcquired value)?  peerInfoAcquired,TResult? Function( AntennaDomainEvent_PeerExpired value)?  peerExpired,TResult? Function( AntennaDomainEvent_PeerIdentified value)?  peerIdentified,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainEvent_Text value)?  text,TResult? Function( AntennaDomainEvent_OutboundFailure value)?  outboundFailure,TResult? Function( AntennaDomainEvent_CallingPeer value)?  callingPeer,TResult? Function( AntennaDomainEvent_ReceivedCallOffer value)?  receivedCallOffer,TResult? Function( AntennaDomainEvent_PeerIsRinging value)?  peerIsRinging,TResult? Function( AntennaDomainEvent_CallAccepted value)?  callAccepted,TResult? Function( AntennaDomainEvent_CallRefused value)?  callRefused,TResult? Function( AntennaDomainEvent_CallCanceled value)?  callCanceled,TResult? Function( AntennaDomainEvent_CallEnded value)?  callEnded,TResult? Function( AntennaDomainEvent_ReceivedIceCandidate value)?  receivedIceCandidate,TResult? Function( AntennaDomainEvent_PeerDiscovered value)?  peerDiscovered,TResult? Function( AntennaDomainEvent_PeerInfoAcquired value)?  peerInfoAcquired,TResult? Function( AntennaDomainEvent_PeerExpired value)?  peerExpired,TResult? Function( AntennaDomainEvent_PeerIdentified value)?  peerIdentified,TResult? Function( AntennaDomainEvent_GroupChatJoined value)?  groupChatJoined,TResult? Function( AntennaDomainEvent_GroupChatMessageSent value)?  groupChatMessageSent,TResult? Function( AntennaDomainEvent_GroupChatMessageReceived value)?  groupChatMessageReceived,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text() when text != null:
@@ -139,7 +145,10 @@ return receivedIceCandidate(_that);case AntennaDomainEvent_PeerDiscovered() when
 return peerDiscovered(_that);case AntennaDomainEvent_PeerInfoAcquired() when peerInfoAcquired != null:
 return peerInfoAcquired(_that);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
 return peerExpired(_that);case AntennaDomainEvent_PeerIdentified() when peerIdentified != null:
-return peerIdentified(_that);case _:
+return peerIdentified(_that);case AntennaDomainEvent_GroupChatJoined() when groupChatJoined != null:
+return groupChatJoined(_that);case AntennaDomainEvent_GroupChatMessageSent() when groupChatMessageSent != null:
+return groupChatMessageSent(_that);case AntennaDomainEvent_GroupChatMessageReceived() when groupChatMessageReceived != null:
+return groupChatMessageReceived(_that);case _:
   return null;
 
 }
@@ -156,7 +165,7 @@ return peerIdentified(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String field0)?  text,TResult Function( String peerId,  String error)?  outboundFailure,TResult Function( String peerId)?  callingPeer,TResult Function( String peerId,  String sdp)?  receivedCallOffer,TResult Function( String peerId)?  peerIsRinging,TResult Function( String peerId,  String sdp)?  callAccepted,TResult Function( String peerId)?  callRefused,TResult Function( String peerId)?  callCanceled,TResult Function( String peerId)?  callEnded,TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  receivedIceCandidate,TResult Function( String peerId)?  peerDiscovered,TResult Function( String peerId,  PeerInfo info)?  peerInfoAcquired,TResult Function( String peerId)?  peerExpired,TResult Function( String peerId,  String agentVersion)?  peerIdentified,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String field0)?  text,TResult Function( String peerId,  String error)?  outboundFailure,TResult Function( String peerId)?  callingPeer,TResult Function( String peerId,  String sdp)?  receivedCallOffer,TResult Function( String peerId)?  peerIsRinging,TResult Function( String peerId,  String sdp)?  callAccepted,TResult Function( String peerId)?  callRefused,TResult Function( String peerId)?  callCanceled,TResult Function( String peerId)?  callEnded,TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  receivedIceCandidate,TResult Function( String peerId)?  peerDiscovered,TResult Function( String peerId,  PeerInfo info)?  peerInfoAcquired,TResult Function( String peerId)?  peerExpired,TResult Function( String peerId,  String agentVersion)?  peerIdentified,TResult Function( String chatId)?  groupChatJoined,TResult Function( String messageId)?  groupChatMessageSent,TResult Function( String messageId,  String chatId,  String peerId,  String content)?  groupChatMessageReceived,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text() when text != null:
 return text(_that.field0);case AntennaDomainEvent_OutboundFailure() when outboundFailure != null:
@@ -172,7 +181,10 @@ return receivedIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_th
 return peerDiscovered(_that.peerId);case AntennaDomainEvent_PeerInfoAcquired() when peerInfoAcquired != null:
 return peerInfoAcquired(_that.peerId,_that.info);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
 return peerExpired(_that.peerId);case AntennaDomainEvent_PeerIdentified() when peerIdentified != null:
-return peerIdentified(_that.peerId,_that.agentVersion);case _:
+return peerIdentified(_that.peerId,_that.agentVersion);case AntennaDomainEvent_GroupChatJoined() when groupChatJoined != null:
+return groupChatJoined(_that.chatId);case AntennaDomainEvent_GroupChatMessageSent() when groupChatMessageSent != null:
+return groupChatMessageSent(_that.messageId);case AntennaDomainEvent_GroupChatMessageReceived() when groupChatMessageReceived != null:
+return groupChatMessageReceived(_that.messageId,_that.chatId,_that.peerId,_that.content);case _:
   return orElse();
 
 }
@@ -190,7 +202,7 @@ return peerIdentified(_that.peerId,_that.agentVersion);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String field0)  text,required TResult Function( String peerId,  String error)  outboundFailure,required TResult Function( String peerId)  callingPeer,required TResult Function( String peerId,  String sdp)  receivedCallOffer,required TResult Function( String peerId)  peerIsRinging,required TResult Function( String peerId,  String sdp)  callAccepted,required TResult Function( String peerId)  callRefused,required TResult Function( String peerId)  callCanceled,required TResult Function( String peerId)  callEnded,required TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)  receivedIceCandidate,required TResult Function( String peerId)  peerDiscovered,required TResult Function( String peerId,  PeerInfo info)  peerInfoAcquired,required TResult Function( String peerId)  peerExpired,required TResult Function( String peerId,  String agentVersion)  peerIdentified,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String field0)  text,required TResult Function( String peerId,  String error)  outboundFailure,required TResult Function( String peerId)  callingPeer,required TResult Function( String peerId,  String sdp)  receivedCallOffer,required TResult Function( String peerId)  peerIsRinging,required TResult Function( String peerId,  String sdp)  callAccepted,required TResult Function( String peerId)  callRefused,required TResult Function( String peerId)  callCanceled,required TResult Function( String peerId)  callEnded,required TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)  receivedIceCandidate,required TResult Function( String peerId)  peerDiscovered,required TResult Function( String peerId,  PeerInfo info)  peerInfoAcquired,required TResult Function( String peerId)  peerExpired,required TResult Function( String peerId,  String agentVersion)  peerIdentified,required TResult Function( String chatId)  groupChatJoined,required TResult Function( String messageId)  groupChatMessageSent,required TResult Function( String messageId,  String chatId,  String peerId,  String content)  groupChatMessageReceived,}) {final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text():
 return text(_that.field0);case AntennaDomainEvent_OutboundFailure():
@@ -206,7 +218,10 @@ return receivedIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_th
 return peerDiscovered(_that.peerId);case AntennaDomainEvent_PeerInfoAcquired():
 return peerInfoAcquired(_that.peerId,_that.info);case AntennaDomainEvent_PeerExpired():
 return peerExpired(_that.peerId);case AntennaDomainEvent_PeerIdentified():
-return peerIdentified(_that.peerId,_that.agentVersion);}
+return peerIdentified(_that.peerId,_that.agentVersion);case AntennaDomainEvent_GroupChatJoined():
+return groupChatJoined(_that.chatId);case AntennaDomainEvent_GroupChatMessageSent():
+return groupChatMessageSent(_that.messageId);case AntennaDomainEvent_GroupChatMessageReceived():
+return groupChatMessageReceived(_that.messageId,_that.chatId,_that.peerId,_that.content);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -220,7 +235,7 @@ return peerIdentified(_that.peerId,_that.agentVersion);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String field0)?  text,TResult? Function( String peerId,  String error)?  outboundFailure,TResult? Function( String peerId)?  callingPeer,TResult? Function( String peerId,  String sdp)?  receivedCallOffer,TResult? Function( String peerId)?  peerIsRinging,TResult? Function( String peerId,  String sdp)?  callAccepted,TResult? Function( String peerId)?  callRefused,TResult? Function( String peerId)?  callCanceled,TResult? Function( String peerId)?  callEnded,TResult? Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  receivedIceCandidate,TResult? Function( String peerId)?  peerDiscovered,TResult? Function( String peerId,  PeerInfo info)?  peerInfoAcquired,TResult? Function( String peerId)?  peerExpired,TResult? Function( String peerId,  String agentVersion)?  peerIdentified,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String field0)?  text,TResult? Function( String peerId,  String error)?  outboundFailure,TResult? Function( String peerId)?  callingPeer,TResult? Function( String peerId,  String sdp)?  receivedCallOffer,TResult? Function( String peerId)?  peerIsRinging,TResult? Function( String peerId,  String sdp)?  callAccepted,TResult? Function( String peerId)?  callRefused,TResult? Function( String peerId)?  callCanceled,TResult? Function( String peerId)?  callEnded,TResult? Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  receivedIceCandidate,TResult? Function( String peerId)?  peerDiscovered,TResult? Function( String peerId,  PeerInfo info)?  peerInfoAcquired,TResult? Function( String peerId)?  peerExpired,TResult? Function( String peerId,  String agentVersion)?  peerIdentified,TResult? Function( String chatId)?  groupChatJoined,TResult? Function( String messageId)?  groupChatMessageSent,TResult? Function( String messageId,  String chatId,  String peerId,  String content)?  groupChatMessageReceived,}) {final _that = this;
 switch (_that) {
 case AntennaDomainEvent_Text() when text != null:
 return text(_that.field0);case AntennaDomainEvent_OutboundFailure() when outboundFailure != null:
@@ -236,7 +251,10 @@ return receivedIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_th
 return peerDiscovered(_that.peerId);case AntennaDomainEvent_PeerInfoAcquired() when peerInfoAcquired != null:
 return peerInfoAcquired(_that.peerId,_that.info);case AntennaDomainEvent_PeerExpired() when peerExpired != null:
 return peerExpired(_that.peerId);case AntennaDomainEvent_PeerIdentified() when peerIdentified != null:
-return peerIdentified(_that.peerId,_that.agentVersion);case _:
+return peerIdentified(_that.peerId,_that.agentVersion);case AntennaDomainEvent_GroupChatJoined() when groupChatJoined != null:
+return groupChatJoined(_that.chatId);case AntennaDomainEvent_GroupChatMessageSent() when groupChatMessageSent != null:
+return groupChatMessageSent(_that.messageId);case AntennaDomainEvent_GroupChatMessageReceived() when groupChatMessageReceived != null:
+return groupChatMessageReceived(_that.messageId,_that.chatId,_that.peerId,_that.content);case _:
   return null;
 
 }
@@ -1205,6 +1223,216 @@ class _$AntennaDomainEvent_PeerIdentifiedCopyWithImpl<$Res>
   return _then(AntennaDomainEvent_PeerIdentified(
 peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
 as String,agentVersion: null == agentVersion ? _self.agentVersion : agentVersion // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainEvent_GroupChatJoined extends AntennaDomainEvent {
+  const AntennaDomainEvent_GroupChatJoined({required this.chatId}): super._();
+  
+
+ final  String chatId;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainEvent_GroupChatJoinedCopyWith<AntennaDomainEvent_GroupChatJoined> get copyWith => _$AntennaDomainEvent_GroupChatJoinedCopyWithImpl<AntennaDomainEvent_GroupChatJoined>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainEvent_GroupChatJoined&&(identical(other.chatId, chatId) || other.chatId == chatId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,chatId);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainEvent.groupChatJoined(chatId: $chatId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainEvent_GroupChatJoinedCopyWith<$Res> implements $AntennaDomainEventCopyWith<$Res> {
+  factory $AntennaDomainEvent_GroupChatJoinedCopyWith(AntennaDomainEvent_GroupChatJoined value, $Res Function(AntennaDomainEvent_GroupChatJoined) _then) = _$AntennaDomainEvent_GroupChatJoinedCopyWithImpl;
+@useResult
+$Res call({
+ String chatId
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainEvent_GroupChatJoinedCopyWithImpl<$Res>
+    implements $AntennaDomainEvent_GroupChatJoinedCopyWith<$Res> {
+  _$AntennaDomainEvent_GroupChatJoinedCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainEvent_GroupChatJoined _self;
+  final $Res Function(AntennaDomainEvent_GroupChatJoined) _then;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? chatId = null,}) {
+  return _then(AntennaDomainEvent_GroupChatJoined(
+chatId: null == chatId ? _self.chatId : chatId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainEvent_GroupChatMessageSent extends AntennaDomainEvent {
+  const AntennaDomainEvent_GroupChatMessageSent({required this.messageId}): super._();
+  
+
+ final  String messageId;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainEvent_GroupChatMessageSentCopyWith<AntennaDomainEvent_GroupChatMessageSent> get copyWith => _$AntennaDomainEvent_GroupChatMessageSentCopyWithImpl<AntennaDomainEvent_GroupChatMessageSent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainEvent_GroupChatMessageSent&&(identical(other.messageId, messageId) || other.messageId == messageId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,messageId);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainEvent.groupChatMessageSent(messageId: $messageId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainEvent_GroupChatMessageSentCopyWith<$Res> implements $AntennaDomainEventCopyWith<$Res> {
+  factory $AntennaDomainEvent_GroupChatMessageSentCopyWith(AntennaDomainEvent_GroupChatMessageSent value, $Res Function(AntennaDomainEvent_GroupChatMessageSent) _then) = _$AntennaDomainEvent_GroupChatMessageSentCopyWithImpl;
+@useResult
+$Res call({
+ String messageId
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainEvent_GroupChatMessageSentCopyWithImpl<$Res>
+    implements $AntennaDomainEvent_GroupChatMessageSentCopyWith<$Res> {
+  _$AntennaDomainEvent_GroupChatMessageSentCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainEvent_GroupChatMessageSent _self;
+  final $Res Function(AntennaDomainEvent_GroupChatMessageSent) _then;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? messageId = null,}) {
+  return _then(AntennaDomainEvent_GroupChatMessageSent(
+messageId: null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainEvent_GroupChatMessageReceived extends AntennaDomainEvent {
+  const AntennaDomainEvent_GroupChatMessageReceived({required this.messageId, required this.chatId, required this.peerId, required this.content}): super._();
+  
+
+ final  String messageId;
+ final  String chatId;
+ final  String peerId;
+ final  String content;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainEvent_GroupChatMessageReceivedCopyWith<AntennaDomainEvent_GroupChatMessageReceived> get copyWith => _$AntennaDomainEvent_GroupChatMessageReceivedCopyWithImpl<AntennaDomainEvent_GroupChatMessageReceived>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainEvent_GroupChatMessageReceived&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.chatId, chatId) || other.chatId == chatId)&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.content, content) || other.content == content));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,messageId,chatId,peerId,content);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainEvent.groupChatMessageReceived(messageId: $messageId, chatId: $chatId, peerId: $peerId, content: $content)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainEvent_GroupChatMessageReceivedCopyWith<$Res> implements $AntennaDomainEventCopyWith<$Res> {
+  factory $AntennaDomainEvent_GroupChatMessageReceivedCopyWith(AntennaDomainEvent_GroupChatMessageReceived value, $Res Function(AntennaDomainEvent_GroupChatMessageReceived) _then) = _$AntennaDomainEvent_GroupChatMessageReceivedCopyWithImpl;
+@useResult
+$Res call({
+ String messageId, String chatId, String peerId, String content
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainEvent_GroupChatMessageReceivedCopyWithImpl<$Res>
+    implements $AntennaDomainEvent_GroupChatMessageReceivedCopyWith<$Res> {
+  _$AntennaDomainEvent_GroupChatMessageReceivedCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainEvent_GroupChatMessageReceived _self;
+  final $Res Function(AntennaDomainEvent_GroupChatMessageReceived) _then;
+
+/// Create a copy of AntennaDomainEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? messageId = null,Object? chatId = null,Object? peerId = null,Object? content = null,}) {
+  return _then(AntennaDomainEvent_GroupChatMessageReceived(
+messageId: null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
+as String,chatId: null == chatId ? _self.chatId : chatId // ignore: cast_nullable_to_non_nullable
+as String,peerId: null == peerId ? _self.peerId : peerId // ignore: cast_nullable_to_non_nullable
+as String,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

@@ -1,3 +1,6 @@
+import 'package:antenna/data/repositories/contacts_repository.dart';
+import 'package:antenna/data/repositories/group_repository.dart';
+import 'package:antenna/data/service/contacts_service.dart';
 import 'package:antenna/data/service/webrtc_service.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -27,6 +30,10 @@ List<SingleChildWidget> providers({
     create: (context) => database,
     dispose: (context, database) => database.close(),
   ),
+  Provider(create: (context) => ContactsService()),
+  Provider(
+    create: (context) => ContactsRepository(context.read<ContactsService>()),
+  ),
   Provider(create: (context) => ExampleRepository(context.read())),
   Provider(create: (context) => MessagesService()),
   Provider(create: (context) => MessagesRepository(context.read())),
@@ -49,5 +56,10 @@ List<SingleChildWidget> providers({
   Provider(
     create: (context) =>
         ProfileRepository(context.read(), context.read(), context.read()),
+  ),
+  ListenableProvider(
+    create: (context) => GroupRepository(context.read()),
+    dispose: (context, repository) => repository.dispose(),
+    lazy: false,
   ),
 ];

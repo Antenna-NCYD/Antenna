@@ -2,7 +2,9 @@ use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::NetworkBehaviour;
-use libp2p::{dcutr, identify, mdns, ping, relay, request_response, PeerId, StreamProtocol};
+use libp2p::{
+    dcutr, gossipsub, identify, mdns, ping, relay, request_response, PeerId, StreamProtocol,
+};
 use std::time::Duration;
 
 // TODO : à le déplacer
@@ -17,6 +19,7 @@ pub struct AntennaBehaviour {
     pub dcutr: dcutr::Behaviour,
     pub mdns: mdns::tokio::Behaviour,
     pub signaling: json::Behaviour<AntennaSignalingRequest, AntennaSignalingResponse>,
+    pub gossipsub: gossipsub::Behaviour,
 }
 
 impl AntennaBehaviour {
@@ -29,6 +32,12 @@ impl AntennaBehaviour {
             identify::Config::new(ANTENNA_PROTOCOL.to_string(), key_pair.public());
         let mdns = mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id).unwrap();
 
+        let gossipsub = gossipsub::Behaviour::new(
+            gossipsub::MessageAuthenticity::Signed(key_pair.clone()),
+            gossipsub::ConfigBuilder::default().build().unwrap(),
+        )
+        .unwrap();
+
         AntennaBehaviour {
             ping: ping::Behaviour::default(),
             identify: identify::Behaviour::new(identify_config),
@@ -39,6 +48,7 @@ impl AntennaBehaviour {
                 [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
                 request_response::Config::default().with_request_timeout(Duration::from_secs(5)),
             ),
+            gossipsub,
         }
     }
 }

@@ -376,6 +376,14 @@ impl SseDecode
     }
 }
 
+impl SseDecode for std::collections::HashSet<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <Vec<String>>::sse_decode(deserializer);
+        return inner.into_iter().collect();
+    }
+}
+
 impl SseDecode
     for StreamSink<
         crate::api::antenna_domain_event::AntennaDomainEvent,
@@ -462,6 +470,24 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 return crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile {
                     info: var_info,
                 };
+            }
+            8 => {
+                let mut var_chatId = <String>::sse_decode(deserializer);
+                let mut var_peerIds = <std::collections::HashSet<String>>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::CreateGroupChat {
+                    chat_id: var_chatId,
+                    peer_ids: var_peerIds,
+                };
+            }
+            9 => {
+                let mut var_chatId = <String>::sse_decode(deserializer);
+                let mut var_peerIds = <std::collections::HashSet<String>>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::InviteToGroupChat{chat_id: var_chatId, peer_ids: var_peerIds};
+            }
+            10 => {
+                let mut var_chatId = <String>::sse_decode(deserializer);
+                let mut var_content = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::SendGroupChatMessage{chat_id: var_chatId, content: var_content};
             }
             _ => {
                 unimplemented!("");
@@ -569,6 +595,23 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
                     agent_version: var_agentVersion,
                 };
             }
+            14 => {
+                let mut var_chatId = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatJoined {
+                    chat_id: var_chatId,
+                };
+            }
+            15 => {
+                let mut var_messageId = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageSent{message_id: var_messageId};
+            }
+            16 => {
+                let mut var_messageId = <String>::sse_decode(deserializer);
+                let mut var_chatId = <String>::sse_decode(deserializer);
+                let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_content = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageReceived{message_id: var_messageId, chat_id: var_chatId, peer_id: var_peerId, content: var_content};
+            }
             _ => {
                 unimplemented!("");
             }
@@ -587,6 +630,18 @@ impl SseDecode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_i32::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<String>::sse_decode(deserializer));
+        }
+        return ans_;
     }
 }
 
@@ -770,6 +825,33 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::Anten
             crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { info } => {
                 [7.into_dart(), info.into_into_dart().into_dart()].into_dart()
             }
+            crate::api::antenna_domain_command::AntennaDomainCommand::CreateGroupChat {
+                chat_id,
+                peer_ids,
+            } => [
+                8.into_dart(),
+                chat_id.into_into_dart().into_dart(),
+                peer_ids.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::antenna_domain_command::AntennaDomainCommand::InviteToGroupChat {
+                chat_id,
+                peer_ids,
+            } => [
+                9.into_dart(),
+                chat_id.into_into_dart().into_dart(),
+                peer_ids.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::antenna_domain_command::AntennaDomainCommand::SendGroupChatMessage {
+                chat_id,
+                content,
+            } => [
+                10.into_dart(),
+                chat_id.into_into_dart().into_dart(),
+                content.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -872,6 +954,25 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
                 agent_version.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatJoined { chat_id } => {
+                [14.into_dart(), chat_id.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageSent {
+                message_id,
+            } => [15.into_dart(), message_id.into_into_dart().into_dart()].into_dart(),
+            crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageReceived {
+                message_id,
+                chat_id,
+                peer_id,
+                content,
+            } => [
+                16.into_dart(),
+                message_id.into_into_dart().into_dart(),
+                chat_id.into_into_dart().into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                content.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -929,6 +1030,13 @@ impl SseEncode
         let (ptr, size) = self.sse_encode_raw();
         <usize>::sse_encode(ptr, serializer);
         <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode for std::collections::HashSet<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<String>>::sse_encode(self.into_iter().collect(), serializer);
     }
 }
 
@@ -1008,6 +1116,30 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
             crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { info } => {
                 <i32>::sse_encode(7, serializer);
                 <crate::api::model::peer_info::PeerInfo>::sse_encode(info, serializer);
+            }
+            crate::api::antenna_domain_command::AntennaDomainCommand::CreateGroupChat {
+                chat_id,
+                peer_ids,
+            } => {
+                <i32>::sse_encode(8, serializer);
+                <String>::sse_encode(chat_id, serializer);
+                <std::collections::HashSet<String>>::sse_encode(peer_ids, serializer);
+            }
+            crate::api::antenna_domain_command::AntennaDomainCommand::InviteToGroupChat {
+                chat_id,
+                peer_ids,
+            } => {
+                <i32>::sse_encode(9, serializer);
+                <String>::sse_encode(chat_id, serializer);
+                <std::collections::HashSet<String>>::sse_encode(peer_ids, serializer);
+            }
+            crate::api::antenna_domain_command::AntennaDomainCommand::SendGroupChatMessage {
+                chat_id,
+                content,
+            } => {
+                <i32>::sse_encode(10, serializer);
+                <String>::sse_encode(chat_id, serializer);
+                <String>::sse_encode(content, serializer);
             }
             _ => {
                 unimplemented!("");
@@ -1101,6 +1233,28 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(agent_version, serializer);
             }
+            crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatJoined { chat_id } => {
+                <i32>::sse_encode(14, serializer);
+                <String>::sse_encode(chat_id, serializer);
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageSent {
+                message_id,
+            } => {
+                <i32>::sse_encode(15, serializer);
+                <String>::sse_encode(message_id, serializer);
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageReceived {
+                message_id,
+                chat_id,
+                peer_id,
+                content,
+            } => {
+                <i32>::sse_encode(16, serializer);
+                <String>::sse_encode(message_id, serializer);
+                <String>::sse_encode(chat_id, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(content, serializer);
+            }
             _ => {
                 unimplemented!("");
             }
@@ -1119,6 +1273,16 @@ impl SseEncode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <String>::sse_encode(item, serializer);
+        }
     }
 }
 

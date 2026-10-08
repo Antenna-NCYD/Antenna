@@ -390,6 +390,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Set<String> dco_decode_Set_String_None(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return Set.from(dco_decode_list_String(raw));
+  }
+
+  @protected
   RustStreamSink<AntennaDomainEvent>
   dco_decode_StreamSink_antenna_domain_event_Sse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -447,6 +453,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 7:
         return AntennaDomainCommand_SyncProfile(
           info: dco_decode_box_autoadd_peer_info(raw[1]),
+        );
+      case 8:
+        return AntennaDomainCommand_CreateGroupChat(
+          chatId: dco_decode_String(raw[1]),
+          peerIds: dco_decode_Set_String_None(raw[2]),
+        );
+      case 9:
+        return AntennaDomainCommand_InviteToGroupChat(
+          chatId: dco_decode_String(raw[1]),
+          peerIds: dco_decode_Set_String_None(raw[2]),
+        );
+      case 10:
+        return AntennaDomainCommand_SendGroupChatMessage(
+          chatId: dco_decode_String(raw[1]),
+          content: dco_decode_String(raw[2]),
         );
       default:
         throw Exception("unreachable");
@@ -517,6 +538,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           peerId: dco_decode_String(raw[1]),
           agentVersion: dco_decode_String(raw[2]),
         );
+      case 14:
+        return AntennaDomainEvent_GroupChatJoined(
+          chatId: dco_decode_String(raw[1]),
+        );
+      case 15:
+        return AntennaDomainEvent_GroupChatMessageSent(
+          messageId: dco_decode_String(raw[1]),
+        );
+      case 16:
+        return AntennaDomainEvent_GroupChatMessageReceived(
+          messageId: dco_decode_String(raw[1]),
+          chatId: dco_decode_String(raw[2]),
+          peerId: dco_decode_String(raw[3]),
+          content: dco_decode_String(raw[4]),
+        );
       default:
         throw Exception("unreachable");
     }
@@ -552,6 +588,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int dco_decode_i_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
+  }
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_String).toList();
   }
 
   @protected
@@ -643,6 +685,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Set<String> sse_decode_Set_String_None(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_list_String(deserializer);
+    return Set.from(inner);
+  }
+
+  @protected
   RustStreamSink<AntennaDomainEvent>
   sse_decode_StreamSink_antenna_domain_event_Sse(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -707,6 +756,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 7:
         var var_info = sse_decode_box_autoadd_peer_info(deserializer);
         return AntennaDomainCommand_SyncProfile(info: var_info);
+      case 8:
+        var var_chatId = sse_decode_String(deserializer);
+        var var_peerIds = sse_decode_Set_String_None(deserializer);
+        return AntennaDomainCommand_CreateGroupChat(
+          chatId: var_chatId,
+          peerIds: var_peerIds,
+        );
+      case 9:
+        var var_chatId = sse_decode_String(deserializer);
+        var var_peerIds = sse_decode_Set_String_None(deserializer);
+        return AntennaDomainCommand_InviteToGroupChat(
+          chatId: var_chatId,
+          peerIds: var_peerIds,
+        );
+      case 10:
+        var var_chatId = sse_decode_String(deserializer);
+        var var_content = sse_decode_String(deserializer);
+        return AntennaDomainCommand_SendGroupChatMessage(
+          chatId: var_chatId,
+          content: var_content,
+        );
       default:
         throw UnimplementedError('');
     }
@@ -790,6 +860,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           peerId: var_peerId,
           agentVersion: var_agentVersion,
         );
+      case 14:
+        var var_chatId = sse_decode_String(deserializer);
+        return AntennaDomainEvent_GroupChatJoined(chatId: var_chatId);
+      case 15:
+        var var_messageId = sse_decode_String(deserializer);
+        return AntennaDomainEvent_GroupChatMessageSent(
+          messageId: var_messageId,
+        );
+      case 16:
+        var var_messageId = sse_decode_String(deserializer);
+        var var_chatId = sse_decode_String(deserializer);
+        var var_peerId = sse_decode_String(deserializer);
+        var var_content = sse_decode_String(deserializer);
+        return AntennaDomainEvent_GroupChatMessageReceived(
+          messageId: var_messageId,
+          chatId: var_chatId,
+          peerId: var_peerId,
+          content: var_content,
+        );
       default:
         throw UnimplementedError('');
     }
@@ -827,6 +916,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
+  }
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -922,6 +1023,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_Set_String_None(Set<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_String(self.toList(), serializer);
+  }
+
+  @protected
   void sse_encode_StreamSink_antenna_domain_event_Sse(
     RustStreamSink<AntennaDomainEvent> self,
     SseSerializer serializer,
@@ -993,6 +1100,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case AntennaDomainCommand_SyncProfile(info: final info):
         sse_encode_i_32(7, serializer);
         sse_encode_box_autoadd_peer_info(info, serializer);
+      case AntennaDomainCommand_CreateGroupChat(
+        chatId: final chatId,
+        peerIds: final peerIds,
+      ):
+        sse_encode_i_32(8, serializer);
+        sse_encode_String(chatId, serializer);
+        sse_encode_Set_String_None(peerIds, serializer);
+      case AntennaDomainCommand_InviteToGroupChat(
+        chatId: final chatId,
+        peerIds: final peerIds,
+      ):
+        sse_encode_i_32(9, serializer);
+        sse_encode_String(chatId, serializer);
+        sse_encode_Set_String_None(peerIds, serializer);
+      case AntennaDomainCommand_SendGroupChatMessage(
+        chatId: final chatId,
+        content: final content,
+      ):
+        sse_encode_i_32(10, serializer);
+        sse_encode_String(chatId, serializer);
+        sse_encode_String(content, serializer);
     }
   }
 
@@ -1073,6 +1201,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(13, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(agentVersion, serializer);
+      case AntennaDomainEvent_GroupChatJoined(chatId: final chatId):
+        sse_encode_i_32(14, serializer);
+        sse_encode_String(chatId, serializer);
+      case AntennaDomainEvent_GroupChatMessageSent(messageId: final messageId):
+        sse_encode_i_32(15, serializer);
+        sse_encode_String(messageId, serializer);
+      case AntennaDomainEvent_GroupChatMessageReceived(
+        messageId: final messageId,
+        chatId: final chatId,
+        peerId: final peerId,
+        content: final content,
+      ):
+        sse_encode_i_32(16, serializer);
+        sse_encode_String(messageId, serializer);
+        sse_encode_String(chatId, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(content, serializer);
     }
   }
 
@@ -1113,6 +1258,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
+  }
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_String(item, serializer);
+    }
   }
 
   @protected

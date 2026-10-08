@@ -93,6 +93,11 @@ impl AntennaEngine {
             AntennaSignalingRequest::AskPeerInfo => {
                 self.handle_discovery_peer_info_request(channel)
             }
+
+            // Group chat
+            AntennaSignalingRequest::GroupChatInvite { chat_id } => {
+                (self).handle_group_chat_invited(chat_id);
+            }
         }
     }
 

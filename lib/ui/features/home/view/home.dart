@@ -1,3 +1,4 @@
+import 'package:antenna/domain/models/group_chat.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
@@ -16,11 +17,13 @@ class Home extends StatefulWidget {
 
 class _Home extends State<Home> {
   List<String> contacts = [];
+  List<GroupChat> groups = [];
 
   @override
   void initState() {
     super.initState();
     _loadUsers();
+    _loadGroups();
   }
 
   Future<void> _loadUsers() async {
@@ -28,6 +31,14 @@ class _Home extends State<Home> {
 
     setState(() {
       contacts = result;
+    });
+  }
+
+  Future<void> _loadGroups() async {
+    final result = await widget.contactsViewModel.getGroups();
+
+    setState(() {
+      groups = result;
     });
   }
 
@@ -104,20 +115,54 @@ class _Home extends State<Home> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Contacts')),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(8),
-        itemCount: contacts.length,
-        itemBuilder: (context, index) {
-          final username = contacts[index];
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text('Contacts', style: TextStyle(fontSize: 18)),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(8),
+              itemCount: contacts.length,
+              itemBuilder: (context, index) {
+                final username = contacts[index];
 
-          return ListTile(
-            title: Text(username),
-            onTap: () {
-              _openPopup(context, username);
-            },
-          );
-        },
+                return ListTile(
+                  title: Text(username),
+                  onTap: () {
+                    _openPopup(context, username);
+                  },
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text('Groups', style: TextStyle(fontSize: 18)),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(8),
+              itemCount: groups.length,
+              itemBuilder: (context, index) {
+                final group = groups[index];
+
+                return ListTile(
+                  title: Text(group.chatID),
+                  onTap: () {
+                    publishMessage(context, group.chatID);
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  Future<void> publishMessage(BuildContext pageContext, String chatID) {
+    return widget.contactsViewModel.publishMessage(chatID);
   }
 }
