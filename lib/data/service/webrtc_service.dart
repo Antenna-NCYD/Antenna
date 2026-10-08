@@ -90,7 +90,16 @@ class WebRTCService {
     };
 
     _localStream = await navigator.mediaDevices.getUserMedia({
-      'audio': true,
+      'audio': {
+        'mandatory': {
+          'echoCancellation': true, // Switch to false if testing high-quality music/audio
+          'googEchoCancellation': true,
+          'googAutoGainControl': true,
+          'googNoiseSuppression': true,
+          'googHighpassFilter': true,
+        },
+        'optional': [],
+      },
       'video': false,
     });
 

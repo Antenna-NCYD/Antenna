@@ -45,15 +45,17 @@ class _Discovery extends State<Discovery> {
 
                     await widget.discoveryViewModel.startCall(peer.peerId);
 
-                    Navigator.push(
-                      pageContext,
-                      MaterialPageRoute(
-                        builder: (context) {
-                          MeetingViewModel meetingVM = MeetingViewModel(context.read<MeetingRepository>());
-                          return Meeting(meetingViewModel: meetingVM, username: peer.label, peerId: peer.peerId);
-                        },
-                      ),
-                    );
+                    if (pageContext.mounted) {
+                      Navigator.push(
+                        pageContext,
+                        MaterialPageRoute(
+                          builder: (context) {
+                            MeetingViewModel meetingVM = MeetingViewModel(context.read<MeetingRepository>());
+                            return Meeting(meetingViewModel: meetingVM, username: peer.label, peerId: peer.peerId);
+                          },
+                        ),
+                      );
+                    }
                   },
                   icon: const Icon(Icons.call),
                   tooltip: 'Call',
