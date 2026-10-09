@@ -7,8 +7,18 @@ import '../../domain/models/antenna_events.g.dart';
 typedef PeerId = String;
 typedef SDP = String;
 
+/// CallState enum is store in `webrtc_service.dart` file to indicate clearly
+/// that it is only changed from there.
+enum CallState {
+  calling,
+  ringing,
+  accepted,
+  answer,
+  ending
+}
+
 class WebRTCService {
-  final StreamController<String> _callStateController =
+  final StreamController<CallState> _callStateController =
       StreamController.broadcast();
 
   // For now, we only consider one on one calls. However, we need to keep in
@@ -28,20 +38,20 @@ class WebRTCService {
   bool _isApplyingCandidates = false;
 
   String? get remotePeerId => _remotePeerId;
-  Stream<String> get callState => _callStateController.stream;
+  Stream<CallState> get callState => _callStateController.stream;
 
   WebRTCService();
 
   void receiveCall(ReceivedCallOfferEvent event) {
     _remotePeerId = event.peerId;
     _pendingSdpOffer = event.sdp;
-    _callStateController.add('ringing');
+    _callStateController.add(CallState.ringing);
   }
 
   Future<void> receivedAcceptedCall(CallAcceptedEvent event) async {
     if (_peerConnection == null) return;
 
-    _callStateController.add('accepted');
+    _callStateController.add(CallState.calling);
 
     await _peerConnection!.setRemoteDescription(
       RTCSessionDescription(event.sdp, 'answer'),
@@ -65,7 +75,7 @@ class WebRTCService {
     RTCSessionDescription answer = await _peerConnection!.createAnswer();
     await _peerConnection!.setLocalDescription(answer);
 
-    _callStateController.add('accepted');
+    _callStateController.add(CallState.accepted);
     _pendingSdpOffer = null;
     return answer;
   }
@@ -96,7 +106,7 @@ class WebRTCService {
 
   Future<void> endCall() async {
     await _cleanup();
-    _callStateController.add('ended');
+    _callStateController.add(CallState.ending);
   }
 
   Future<SDP> initializeCall(
@@ -109,7 +119,7 @@ class WebRTCService {
     RTCSessionDescription offer = await _peerConnection!.createOffer();
     await _peerConnection!.setLocalDescription(offer);
 
-    _callStateController.add("calling");
+    _callStateController.add(CallState.calling);
     return offer.sdp!;
   }
 

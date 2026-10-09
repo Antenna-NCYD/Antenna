@@ -1,3 +1,4 @@
+import 'package:antenna/data/service/webrtc_service.dart';
 import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:flutter/material.dart';
 
@@ -36,11 +37,11 @@ class _MeetingState extends State<Meeting> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<String>(
+    return StreamBuilder<CallState>(
       stream: widget._meetingViewModel.callState,
       builder: (context, snapshot) {
         final state =
-            snapshot.data ?? (widget.isIncoming ? 'ringing' : 'calling');
+            snapshot.data ?? (widget.isIncoming ? CallState.ringing : CallState.calling);
 
         if (state == 'ended' && !_isEndingCall) {
           _isEndingCall = true;
@@ -88,7 +89,7 @@ class _MeetingState extends State<Meeting> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (state == 'ringing')
+                    if (state == CallState.ringing)
                       Padding(
                         padding: const EdgeInsets.only(right: 24),
                         child: IconButton.filled(
@@ -128,15 +129,15 @@ class _MeetingState extends State<Meeting> {
     );
   }
 
-  String _getStateText(String state) {
+  String _getStateText(CallState state) {
     switch (state) {
-      case 'calling':
+      case CallState.calling:
         return 'Calling...';
-      case 'ringing':
+      case CallState.ringing:
         return 'Receiving call';
-      case 'accepted':
+      case CallState.accepted:
         return 'Connected';
-      case 'ended':
+      case CallState.ending:
         return 'Call terminated';
       default:
         return 'Preparing to call';

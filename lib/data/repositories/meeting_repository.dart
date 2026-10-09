@@ -26,7 +26,7 @@ class MeetingRepository {
     _networkService.on<CallEndedEvent>(this, _handleEndCall);
   }
 
-  Stream<String> get callState => _webRTCService.callState;
+  Stream<CallState> get callState => _webRTCService.callState;
 
   void _handleReceivedCall(ReceivedCallOfferEvent event) {
     _webRTCService.receiveCall(event);
