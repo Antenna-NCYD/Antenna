@@ -19,6 +19,14 @@ class WebRTCService {
   String? _pendingSdpOffer;
   String? _remotePeerId;
 
+  // flutter_webtrc sends many ice candidate depending on the number
+  // of available interfaces, tries with ipv6 and ipv4, etc.
+  // When we receive a call offer, and haven't initialized the peer connection
+  // (haven't accepted the call), we store into the buffer.
+  // https://stackoverflow.com/a/29266615
+  final List<RTCIceCandidate> _remoteCandidatesBuffer = [];
+  bool _isApplyingCandidates = false;
+
   String? get remotePeerId => _remotePeerId;
   Stream<String> get callState => _callStateController.stream;
 
@@ -38,6 +46,8 @@ class WebRTCService {
     await _peerConnection!.setRemoteDescription(
       RTCSessionDescription(event.sdp, 'answer'),
     );
+
+    await _applyBufferedCandidates();
   }
 
   Future<RTCSessionDescription?> acceptCall(
@@ -49,19 +59,39 @@ class WebRTCService {
     await _peerConnection!.setRemoteDescription(
       RTCSessionDescription(_pendingSdpOffer!, 'offer'),
     );
+
+    await _applyBufferedCandidates();
+
     RTCSessionDescription answer = await _peerConnection!.createAnswer();
     await _peerConnection!.setLocalDescription(answer);
+
     _callStateController.add('accepted');
     _pendingSdpOffer = null;
     return answer;
   }
 
   Future<void> receiveCandidate(ReceivedIceCandidateEvent event) async {
-    if (_peerConnection == null) return;
-
-    await _peerConnection!.addCandidate(
+    _remoteCandidatesBuffer.add(
       RTCIceCandidate(event.candidate, event.sdpMId, event.sdpMLineIndex),
     );
+    await _applyBufferedCandidates();
+  }
+
+  Future<void> _applyBufferedCandidates() async {
+    if (_peerConnection == null || _isApplyingCandidates) return;
+
+    final remoteDescription = await _peerConnection!.getRemoteDescription();
+    if (remoteDescription == null) return;
+
+    _isApplyingCandidates = true;
+    try {
+      while (_remoteCandidatesBuffer.isNotEmpty) {
+        final candidate = _remoteCandidatesBuffer.removeAt(0);
+        await _peerConnection!.addCandidate(candidate);
+      }
+    } finally {
+      _isApplyingCandidates = false;
+    }
   }
 
   Future<void> endCall() async {
@@ -73,11 +103,12 @@ class WebRTCService {
     String peerId,
     Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback,
   ) async {
-    //await _cleanup();
     _remotePeerId = peerId;
     await _initializePeerConnection(sendIceCallback);
+
     RTCSessionDescription offer = await _peerConnection!.createOffer();
     await _peerConnection!.setLocalDescription(offer);
+
     _callStateController.add("calling");
     return offer.sdp!;
   }
@@ -102,8 +133,7 @@ class WebRTCService {
     _localStream = await navigator.mediaDevices.getUserMedia({
       'audio': {
         'mandatory': {
-          'echoCancellation':
-              true, // Switch to false if testing high-quality music/audio
+          'echoCancellation': true,
           'googEchoCancellation': true,
           'googAutoGainControl': true,
           'googNoiseSuppression': true,
@@ -127,5 +157,8 @@ class WebRTCService {
     await _peerConnection?.dispose();
     _peerConnection = null;
     _remotePeerId = null;
+
+    _remoteCandidatesBuffer.clear();
+    _isApplyingCandidates = false;
   }
 }
