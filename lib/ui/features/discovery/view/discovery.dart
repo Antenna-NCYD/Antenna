@@ -43,8 +43,6 @@ class _Discovery extends State<Discovery> {
                   onPressed: () async {
                     Navigator.of(dialogContext).pop();
 
-                    await widget.discoveryViewModel.startCall(peer.peerId);
-
                     if (pageContext.mounted) {
                       Navigator.push(
                         pageContext,
