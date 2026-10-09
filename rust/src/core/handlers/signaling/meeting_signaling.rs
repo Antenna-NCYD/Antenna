@@ -37,24 +37,9 @@ impl AntennaEngine {
             sdp,
         });
     }
-    pub(super) fn handle_meeting_call_refused(
-        &mut self,
-        _channel: ResponseChannel<AntennaSignalingResponse>,
-        from_peer_id: PeerId,
-    ) {
-        self.event_sink.emit(AntennaDomainEvent::CallRefused {
-            peer_id: from_peer_id.to_string(),
-        });
-    }
 
     pub(super) fn handle_meeting_received_call_and_ringing(&mut self, from_peer_id: PeerId) {
         self.event_sink.emit(AntennaDomainEvent::PeerIsRinging {
-            peer_id: from_peer_id.to_string(),
-        });
-    }
-
-    pub(super) fn handle_meeting_call_canceled(&mut self, from_peer_id: PeerId) {
-        self.event_sink.emit(AntennaDomainEvent::CallCanceled {
             peer_id: from_peer_id.to_string(),
         });
     }

@@ -12,12 +12,6 @@ impl AntennaEngine {
             AntennaDomainCommand::AcceptCall { peer_id, sdp } => {
                 self.handle_command_accept_call(&peer_id, sdp)
             }
-            AntennaDomainCommand::RefuseCall { peer_id } => {
-                self.handle_command_refuse_call(&peer_id)
-            }
-            AntennaDomainCommand::CancelCall { peer_id } => {
-                self.handle_command_cancel_call(&peer_id)
-            }
             AntennaDomainCommand::EndCall { peer_id } => self.handle_command_end_call(&peer_id),
             AntennaDomainCommand::SendIceCandidate {
                 peer_id,

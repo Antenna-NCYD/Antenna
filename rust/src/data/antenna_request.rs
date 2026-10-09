@@ -10,8 +10,6 @@ pub enum AntennaSignalingRequest {
     CallAccepted {
         sdp: String,
     },
-    CallRefused,
-    CallCanceled,
     CallEnded,
     IceCandidate {
         candidate: String,

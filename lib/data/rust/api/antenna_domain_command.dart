@@ -21,10 +21,6 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
     required String peerId,
     required String sdp,
   }) = AntennaDomainCommand_AcceptCall;
-  const factory AntennaDomainCommand.refuseCall({required String peerId}) =
-      AntennaDomainCommand_RefuseCall;
-  const factory AntennaDomainCommand.cancelCall({required String peerId}) =
-      AntennaDomainCommand_CancelCall;
   const factory AntennaDomainCommand.endCall({required String peerId}) =
       AntennaDomainCommand_EndCall;
   const factory AntennaDomainCommand.sendIceCandidate({

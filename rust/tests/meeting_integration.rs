@@ -234,14 +234,15 @@ async fn meeting_refuse_call() {
 
     tokio::try_join!(wait3, wait4, wait5).unwrap();
 
+    // Bob refuses call offer from Alice
     _tx_bob
-        .send(AntennaDomainCommand::RefuseCall {
+        .send(AntennaDomainCommand::EndCall {
             peer_id: peer_alice_id.to_string(),
         })
         .unwrap();
 
     test_engine::wait_for(&sink_alice, seconds, |e| {
-        if let AntennaDomainEvent::CallRefused { peer_id, .. } = e {
+        if let AntennaDomainEvent::CallEnded { peer_id, .. } = e {
             *peer_id == peer_bob_id
         } else {
             false
@@ -343,14 +344,15 @@ async fn meeting_cancel_call() {
 
     tokio::try_join!(wait3, wait4, wait5).unwrap();
 
+    // Alice cancels the call
     _tx_alice
-        .send(AntennaDomainCommand::CancelCall {
+        .send(AntennaDomainCommand::EndCall {
             peer_id: peer_bob_id.to_string(),
         })
         .unwrap();
 
     test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::CallCanceled { peer_id, .. } = e {
+        if let AntennaDomainEvent::CallEnded { peer_id, .. } = e {
             *peer_id == peer_alice_id
         } else {
             false

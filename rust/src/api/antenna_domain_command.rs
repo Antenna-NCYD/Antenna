@@ -11,12 +11,6 @@ pub enum AntennaDomainCommand {
         peer_id: String,
         sdp: String,
     },
-    RefuseCall {
-        peer_id: String,
-    },
-    CancelCall {
-        peer_id: String,
-    },
     EndCall {
         peer_id: String,
     },

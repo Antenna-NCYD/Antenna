@@ -24,12 +24,6 @@ pub enum AntennaDomainEvent {
         peer_id: String,
         sdp: String,
     },
-    CallRefused {
-        peer_id: String,
-    },
-    CallCanceled {
-        peer_id: String,
-    },
     CallEnded {
         peer_id: String,
     },

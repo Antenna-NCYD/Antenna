@@ -21,8 +21,6 @@ class MeetingRepository {
       this,
       _handleReceivedIceCandidate,
     );
-    _networkService.on<CallCanceledEvent>(this, _handleEndCall);
-    _networkService.on<CallRefusedEvent>(this, _handleEndCall);
     _networkService.on<CallEndedEvent>(this, _handleEndCall);
   }
 
@@ -45,12 +43,6 @@ class MeetingRepository {
   Future<void> _handleEndCall(AntennaDomainEvent event) async {
     late String peerId;
     switch (event) {
-      case CallCanceledEvent cce:
-        peerId = cce.peerId;
-        break;
-      case CallRefusedEvent cre:
-        peerId = cre.peerId;
-        break;
       case CallEndedEvent cee:
         peerId = cee.peerId;
         break;

@@ -71,12 +71,6 @@ impl AntennaEngine {
             AntennaSignalingRequest::CallAccepted { sdp } => {
                 self.handle_meeting_call_accepted(channel, from_peer_id, sdp)
             }
-            AntennaSignalingRequest::CallRefused => {
-                self.handle_meeting_call_refused(channel, from_peer_id)
-            }
-            AntennaSignalingRequest::CallCanceled => {
-                self.handle_meeting_call_canceled(from_peer_id)
-            }
             AntennaSignalingRequest::CallEnded => self.handle_meeting_call_ended(from_peer_id),
             AntennaSignalingRequest::IceCandidate {
                 candidate,

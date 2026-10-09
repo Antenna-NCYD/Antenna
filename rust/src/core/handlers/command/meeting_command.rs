@@ -31,11 +31,6 @@ impl AntennaEngine {
         self.send_request(target_peer_id, req);
     }
 
-    pub(super) fn handle_command_cancel_call(&mut self, target_peer_id: &String) {
-        let req = AntennaSignalingRequest::CallCanceled;
-        self.send_request(target_peer_id, req);
-    }
-
     pub(super) fn handle_command_end_call(&mut self, target_peer_id: &String) {
         let req = AntennaSignalingRequest::CallEnded;
         self.send_request(target_peer_id, req);
@@ -45,11 +40,6 @@ impl AntennaEngine {
         self.event_sink.emit(AntennaDomainEvent::CallEnded {
             peer_id: target_peer_id.to_string(),
         });
-    }
-
-    pub(super) fn handle_command_refuse_call(&mut self, target_peer_id: &String) {
-        let req = AntennaSignalingRequest::CallRefused;
-        self.send_request(target_peer_id, req);
     }
 
     pub(super) fn handle_command_send_ice_candidate(

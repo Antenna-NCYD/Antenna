@@ -33,10 +33,6 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
     required String peerId,
     required String sdp,
   }) = AntennaDomainEvent_CallAccepted;
-  const factory AntennaDomainEvent.callRefused({required String peerId}) =
-      AntennaDomainEvent_CallRefused;
-  const factory AntennaDomainEvent.callCanceled({required String peerId}) =
-      AntennaDomainEvent_CallCanceled;
   const factory AntennaDomainEvent.callEnded({required String peerId}) =
       AntennaDomainEvent_CallEnded;
   const factory AntennaDomainEvent.receivedIceCandidate({
