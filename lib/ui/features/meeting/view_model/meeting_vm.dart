@@ -11,5 +11,5 @@ class MeetingViewModel {
   Future<void> startCall(String peerId) async =>
       await _meetingRepository.startCall(peerId);
   Future<void> acceptCall() async => await _meetingRepository.acceptCall();
-  Future<void> endCall() async => await _meetingRepository.endCall();
+  void endCall() => _meetingRepository.endCall();
 }

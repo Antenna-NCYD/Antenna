@@ -70,19 +70,19 @@ class MeetingRepository {
     );
   }
 
-  Future<void> endCall() async {
+  void endCall() {
     if (_webRTCService.remotePeerId == null) return;
 
     // It should provoke a callback to _handleEndCall function
-    await _networkService.send(
+    _networkService.send(
       EndCallCommand(peerId: _webRTCService.remotePeerId!),
     );
   }
 
-  Future<void> _sendCallOffer({
+  void _sendCallOffer({
     required String peerId,
     required String sdp,
-  }) async {
+  }) {
     _networkService.send(StartCallCommand(peerId: peerId, sdp: sdp));
   }
 
