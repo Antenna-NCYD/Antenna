@@ -45,7 +45,7 @@ class WebRTCService {
   Future<void> receivedAcceptedCall(CallAcceptedEvent event) async {
     if (_peerConnection == null) return;
 
-    _callStateController.add(CallState.calling);
+    _callStateController.add(CallState.accepted);
 
     await _peerConnection!.setRemoteDescription(
       RTCSessionDescription(event.sdp, 'answer'),
@@ -58,6 +58,8 @@ class WebRTCService {
     Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback,
   ) async {
     if (_remotePeerId == null || _pendingSdpOffer == null) return null;
+
+    _callStateController.add(CallState.accepted);
 
     await _initializePeerConnection(sendIceCallback);
     await _peerConnection!.setRemoteDescription(
