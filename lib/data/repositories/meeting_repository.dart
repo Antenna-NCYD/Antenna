@@ -74,15 +74,10 @@ class MeetingRepository {
     if (_webRTCService.remotePeerId == null) return;
 
     // It should provoke a callback to _handleEndCall function
-    _networkService.send(
-      EndCallCommand(peerId: _webRTCService.remotePeerId!),
-    );
+    _networkService.send(EndCallCommand(peerId: _webRTCService.remotePeerId!));
   }
 
-  void _sendCallOffer({
-    required String peerId,
-    required String sdp,
-  }) {
+  void _sendCallOffer({required String peerId, required String sdp}) {
     _networkService.send(StartCallCommand(peerId: peerId, sdp: sdp));
   }
 
