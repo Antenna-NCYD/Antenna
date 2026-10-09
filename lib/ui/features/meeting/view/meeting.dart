@@ -36,6 +36,12 @@ class _MeetingState extends State<Meeting> {
   }
 
   @override
+  void dispose() {
+    super.dispose();
+    widget._meetingViewModel.endCall();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return StreamBuilder<CallState>(
       stream: widget._meetingViewModel.callState,
