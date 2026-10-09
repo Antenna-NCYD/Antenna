@@ -43,7 +43,24 @@ class MeetingRepository {
   }
 
   Future<void> _handleEndCall(AntennaDomainEvent event) async {
-    await _webRTCService.endCall();
+    late String peerId;
+    switch (event) {
+      case CallCanceledEvent cce:
+        peerId = cce.peerId;
+        break;
+      case CallRefusedEvent cre:
+        peerId = cre.peerId;
+        break;
+      case CallEndedEvent cee:
+        peerId = cee.peerId;
+        break;
+      default:
+        // TODO : Add error logger here once widely implemented
+    }
+
+    if (peerId == _webRTCService.remotePeerId) {
+      await _webRTCService.endCall();
+    }
   }
 
   Future<void> startCall(String peerId) async {
