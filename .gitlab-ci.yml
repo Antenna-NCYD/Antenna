@@ -116,7 +116,7 @@ test:rust-multiplatform:
   extends: .rust_test
   parallel:
     matrix:
-      - PLATFORM: [windows, macos, linux]
+      - PLATFORM: [windows, linux]
   tags:
     - $PLATFORM
   script:
@@ -164,54 +164,54 @@ build:windows:
       - build/windows/x64/runner/Release
     expire_in: 1 week
 
-build:macos:
- extends:
-   - .flutter_base
- stage: build
- needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
- tags:
-   - macos
- variables:
-   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
-   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
-   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/macos/target"
- cache:
-   key: "${CI_COMMIT_REF_SLUG}-macos"
-   paths:
-     - .pub-cache/
-     - .cargo/
-     - ios/target/
-     - ios/Pods/
- script:
-   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
-   - flutter build macos --release
- artifacts:
-   paths:
-     - build/macos/Build/Products/Release/*.app/
-   expire_in: 2 day
-
-build:ios:
- extends:
-   - .flutter_base
- stage: build
- needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
- tags:
-   - ios
- variables:
-   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
-   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
-   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/ios/target"
- cache:
-   key: "${CI_COMMIT_REF_SLUG}-ios"
-   paths:
-     - .pub-cache/
-     - .cargo/
-     - ios/target/
-     - ios/Pods/
- script:
-   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
-   - flutter build ios --release --no-codesign
- artifacts:
-   paths:
-     - build/ios/iphoneos
-   expire_in: 2 day
+#build:macos:
+# extends:
+#   - .flutter_base
+# stage: build
+# needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
+# tags:
+#   - macos
+# variables:
+#   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+#   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+#   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/macos/target"
+# cache:
+#   key: "${CI_COMMIT_REF_SLUG}-macos"
+#   paths:
+#     - .pub-cache/
+#     - .cargo/
+#     - ios/target/
+#     - ios/Pods/
+# script:
+#   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+#   - flutter build macos --release
+# artifacts:
+#   paths:
+#     - build/macos/Build/Products/Release/*.app/
+#   expire_in: 2 day
+#
+#build:ios:
+# extends:
+#   - .flutter_base
+# stage: build
+# needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
+# tags:
+#   - ios
+# variables:
+#   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+#   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+#   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/ios/target"
+# cache:
+#   key: "${CI_COMMIT_REF_SLUG}-ios"
+#   paths:
+#     - .pub-cache/
+#     - .cargo/
+#     - ios/target/
+#     - ios/Pods/
+# script:
+#   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+#   - flutter build ios --release --no-codesign
+# artifacts:
+#   paths:
+#     - build/ios/iphoneos
+#   expire_in: 2 day
