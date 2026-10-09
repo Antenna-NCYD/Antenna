@@ -94,8 +94,8 @@ class _MeetingState extends State<Meeting> {
                       Padding(
                         padding: const EdgeInsets.only(right: 24),
                         child: IconButton.filled(
-                          onPressed: () async {
-                            await widget._meetingViewModel.acceptCall();
+                          onPressed: () {
+                            widget._meetingViewModel.acceptCall();
                           },
                           icon: const Icon(Icons.call),
                           iconSize: 32,

@@ -30,17 +30,15 @@ class MeetingRepository {
     _webRTCService.receiveCall(event);
   }
 
-  Future<void> _handleAcceptedCall(CallAcceptedEvent event) async {
-    await _webRTCService.receivedAcceptedCall(event);
+  void _handleAcceptedCall(CallAcceptedEvent event) {
+    _webRTCService.receivedAcceptedCall(event);
   }
 
-  Future<void> _handleReceivedIceCandidate(
-    ReceivedIceCandidateEvent event,
-  ) async {
-    await _webRTCService.receiveCandidate(event);
+  void _handleReceivedIceCandidate(ReceivedIceCandidateEvent event) {
+    _webRTCService.receiveCandidate(event);
   }
 
-  Future<void> _handleEndCall(AntennaDomainEvent event) async {
+  void _handleEndCall(AntennaDomainEvent event) {
     late String peerId;
     switch (event) {
       case CallEndedEvent cee:
@@ -51,7 +49,7 @@ class MeetingRepository {
     }
 
     if (peerId == _webRTCService.remotePeerId) {
-      await _webRTCService.endCall();
+      _webRTCService.endCall();
     }
   }
 

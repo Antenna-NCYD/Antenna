@@ -40,25 +40,11 @@ class _Discovery extends State<Discovery> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  onPressed: () async {
+                  onPressed: () {
                     Navigator.of(dialogContext).pop();
 
                     if (pageContext.mounted) {
-                      Navigator.push(
-                        pageContext,
-                        MaterialPageRoute(
-                          builder: (context) {
-                            MeetingViewModel meetingVM = MeetingViewModel(
-                              context.read<MeetingRepository>(),
-                            );
-                            return Meeting(
-                              meetingViewModel: meetingVM,
-                              username: peer.label,
-                              peerId: peer.peerId,
-                            );
-                          },
-                        ),
-                      );
+                      Navigator.push(pageContext, _createMeeting(peer));
                     }
                   },
                   icon: const Icon(Icons.call),
@@ -89,6 +75,21 @@ class _Discovery extends State<Discovery> {
               child: const Text('Close'),
             ),
           ],
+        );
+      },
+    );
+  }
+
+  MaterialPageRoute<dynamic> _createMeeting(DiscoveredPeer peer) {
+    return MaterialPageRoute(
+      builder: (context) {
+        MeetingViewModel meetingVM = MeetingViewModel(
+          context.read<MeetingRepository>(),
+        );
+        return Meeting(
+          meetingViewModel: meetingVM,
+          username: peer.label,
+          peerId: peer.peerId,
         );
       },
     );
