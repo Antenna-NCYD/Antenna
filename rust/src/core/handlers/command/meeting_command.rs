@@ -40,6 +40,8 @@ impl AntennaEngine {
         let req = AntennaSignalingRequest::CallEnded;
         self.send_request(target_peer_id, req);
 
+        // The request has been sent, so we can emit the event
+        // to end the call still open with flutter webrtc.
         self.event_sink.emit(AntennaDomainEvent::CallEnded {
             peer_id: target_peer_id.to_string(),
         });
