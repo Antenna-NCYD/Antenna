@@ -4,7 +4,8 @@ typedef CallAcceptedEvent = AntennaDomainEvent_CallAccepted;
 typedef CallEndedEvent = AntennaDomainEvent_CallEnded;
 typedef CallingPeerEvent = AntennaDomainEvent_CallingPeer;
 typedef GroupChatJoinedEvent = AntennaDomainEvent_GroupChatJoined;
-typedef GroupChatMessageReceivedEvent = AntennaDomainEvent_GroupChatMessageReceived;
+typedef GroupChatMessageReceivedEvent =
+    AntennaDomainEvent_GroupChatMessageReceived;
 typedef GroupChatMessageSentEvent = AntennaDomainEvent_GroupChatMessageSent;
 typedef OutboundFailureEvent = AntennaDomainEvent_OutboundFailure;
 typedef PeerDiscoveredEvent = AntennaDomainEvent_PeerDiscovered;

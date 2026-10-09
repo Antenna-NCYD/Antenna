@@ -9,13 +9,7 @@ typedef SDP = String;
 
 /// CallState enum is store in `webrtc_service.dart` file to indicate clearly
 /// that it is only changed from there.
-enum CallState {
-  calling,
-  ringing,
-  accepted,
-  answer,
-  ending
-}
+enum CallState { calling, ringing, accepted, answer, ended }
 
 class WebRTCService {
   final StreamController<CallState> _callStateController =
@@ -106,7 +100,7 @@ class WebRTCService {
 
   Future<void> endCall() async {
     await _cleanup();
-    _callStateController.add(CallState.ending);
+    _callStateController.add(CallState.ended);
   }
 
   Future<SDP> initializeCall(

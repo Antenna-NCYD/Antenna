@@ -41,9 +41,10 @@ class _MeetingState extends State<Meeting> {
       stream: widget._meetingViewModel.callState,
       builder: (context, snapshot) {
         final state =
-            snapshot.data ?? (widget.isIncoming ? CallState.ringing : CallState.calling);
+            snapshot.data ??
+            (widget.isIncoming ? CallState.ringing : CallState.calling);
 
-        if (state == 'ended' && !_isEndingCall) {
+        if (state == CallState.ended && !_isEndingCall) {
           _isEndingCall = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
@@ -137,7 +138,7 @@ class _MeetingState extends State<Meeting> {
         return 'Receiving call';
       case CallState.accepted:
         return 'Connected';
-      case CallState.ending:
+      case CallState.ended:
         return 'Call terminated';
       default:
         return 'Preparing to call';

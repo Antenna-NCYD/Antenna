@@ -47,7 +47,7 @@ class MeetingRepository {
         peerId = cee.peerId;
         break;
       default:
-        // TODO : Add error logger here once widely implemented
+      // TODO : Add error logger here once widely implemented
     }
 
     if (peerId == _webRTCService.remotePeerId) {
@@ -76,7 +76,9 @@ class MeetingRepository {
     if (_webRTCService.remotePeerId == null) return;
 
     // It should provoke a callback to _handleEndCall function
-    await _networkService.send(EndCallCommand(peerId: _webRTCService.remotePeerId!));
+    await _networkService.send(
+      EndCallCommand(peerId: _webRTCService.remotePeerId!),
+    );
   }
 
   Future<void> _sendCallOffer({

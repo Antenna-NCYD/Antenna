@@ -68,7 +68,7 @@ class _AppStart extends State<AppStart> {
 
   void _listenForCalls() {
     _callSubscription = _webRTCService.callState.listen((state) {
-      if (state == 'ringing' && mounted) {
+      if (state == CallState.ringing && mounted) {
         final peerId = _webRTCService.remotePeerId;
 
         MeetingViewModel meetingVM = MeetingViewModel(
