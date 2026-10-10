@@ -43,7 +43,11 @@ class WebRTCService {
   }
 
   Future<void> receivedAcceptedCall(CallAcceptedEvent event) async {
-    if (_peerConnection == null) return;
+    if (_peerConnection == null &&
+        _remotePeerId != null &&
+        event.peerId == _remotePeerId!) {
+      return;
+    }
 
     _callStateController.add(CallState.accepted);
 
@@ -150,9 +154,9 @@ class WebRTCService {
       'video': false,
     });
 
-    _localStream!.getTracks().forEach((track) {
-      _peerConnection!.addTrack(track, _localStream!);
-    });
+    for (final track in _localStream!.getTracks()) {
+      await _peerConnection!.addTrack(track, _localStream!);
+    }
   }
 
   Future<void> _cleanup() async {
