@@ -36,6 +36,11 @@ impl AntennaEngine {
             AntennaDomainCommand::SendGroupChatMessage { chat_id, content } => {
                 (self).handle_send_group_chat_message(chat_id, content)
             }
+            AntennaDomainCommand::SendDirectMessage {
+                peer_id,
+                message_id,
+                content,
+            } => (self).handle_command_send_direct_message(peer_id, message_id, content),
         }
     }
 }

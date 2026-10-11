@@ -361,7 +361,7 @@ packages:
       sha256: "910f85bce16fb5c6f614e117efa303e85a1731bb0081edf3604a2ae6e9a3cc91"
       url: "https://pub.dev"
     source: hosted
-    version: "0.20.3"
+    version: "0.17.0"
   io:
     dependency: transitive
     description:
@@ -473,7 +473,7 @@ packages:
       sha256: "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
       url: "https://pub.dev"
     source: hosted
-    version: "0.13.1"
+    version: "0.13.0"
   meta:
     dependency: transitive
     description:
@@ -585,7 +585,7 @@ packages:
       sha256: cb3798bef7fc021ac45b308f4b51208a152792445cce0448c9a4ba5879dd8750
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "5.4.0"
   platform:
     dependency: transitive
     description:
@@ -805,7 +805,7 @@ packages:
       sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.14"
+    version: "0.7.12"
   testreport:
     dependency: transitive
     description:
@@ -909,7 +909,7 @@ packages:
       sha256: "80d494c09849dc3f899d227a78c30c5b949b985ededf884cb3f3bcd39f4b447a"
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "5.4.1"
   yaml:
     dependency: transitive
     description:
