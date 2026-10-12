@@ -478,6 +478,12 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 let mut var_content = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::SendGroupChatMessage{chat_id: var_chatId, content: var_content};
             }
+            10 => {
+                let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_messageId = <String>::sse_decode(deserializer);
+                let mut var_content = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::SendDirectMessage{peer_id: var_peerId, message_id: var_messageId, content: var_content};
+            }
             _ => {
                 unimplemented!("");
             }
@@ -589,6 +595,17 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_content = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageReceived{message_id: var_messageId, chat_id: var_chatId, peer_id: var_peerId, content: var_content};
+            }
+            16 => {
+                let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_messageId = <String>::sse_decode(deserializer);
+                let mut var_content = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::DirectMessageReceived{peer_id: var_peerId, message_id: var_messageId, content: var_content};
+            }
+            17 => {
+                let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_messageId = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::DirectMessageAcknowledged{peer_id: var_peerId, message_id: var_messageId};
             }
             _ => {
                 unimplemented!("");
@@ -805,6 +822,17 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::Anten
                 content.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::api::antenna_domain_command::AntennaDomainCommand::SendDirectMessage {
+                peer_id,
+                message_id,
+                content,
+            } => [
+                10.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                message_id.into_into_dart().into_dart(),
+                content.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -900,6 +928,26 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
                 chat_id.into_into_dart().into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 content.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::antenna_domain_event::AntennaDomainEvent::DirectMessageReceived {
+                peer_id,
+                message_id,
+                content,
+            } => [
+                16.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                message_id.into_into_dart().into_dart(),
+                content.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::antenna_domain_event::AntennaDomainEvent::DirectMessageAcknowledged {
+                peer_id,
+                message_id,
+            } => [
+                17.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                message_id.into_into_dart().into_dart(),
             ]
             .into_dart(),
             _ => {
@@ -1050,6 +1098,16 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 <String>::sse_encode(chat_id, serializer);
                 <String>::sse_encode(content, serializer);
             }
+            crate::api::antenna_domain_command::AntennaDomainCommand::SendDirectMessage {
+                peer_id,
+                message_id,
+                content,
+            } => {
+                <i32>::sse_encode(10, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(message_id, serializer);
+                <String>::sse_encode(content, serializer);
+            }
             _ => {
                 unimplemented!("");
             }
@@ -1146,6 +1204,24 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 <String>::sse_encode(chat_id, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(content, serializer);
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::DirectMessageReceived {
+                peer_id,
+                message_id,
+                content,
+            } => {
+                <i32>::sse_encode(16, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(message_id, serializer);
+                <String>::sse_encode(content, serializer);
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::DirectMessageAcknowledged {
+                peer_id,
+                message_id,
+            } => {
+                <i32>::sse_encode(17, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(message_id, serializer);
             }
             _ => {
                 unimplemented!("");
