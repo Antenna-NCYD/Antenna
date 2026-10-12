@@ -15,4 +15,7 @@ pub enum AntennaSignalingRequest {
 
     // Group chat
     GroupChatInvite { chat_id: String },
+
+    //Direct message from 1 peer to another
+    DirectMessage { message_id: String, content: String },
 }

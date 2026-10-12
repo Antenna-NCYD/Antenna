@@ -40,4 +40,11 @@ pub enum AntennaDomainCommand {
         chat_id: String,
         content: String,
     },
+
+    //Direct message
+    SendDirectMessage {
+        peer_id: String,
+        message_id: String,
+        content: String,
+    },
 }

@@ -65,4 +65,15 @@ pub enum AntennaDomainEvent {
         peer_id: String,
         content: String,
     },
+
+    // Direct Message
+    DirectMessageReceived {
+        peer_id: String,
+        message_id: String,
+        content: String,
+    },
+    DirectMessageAcknowledged {
+        peer_id: String,
+        message_id: String,
+    },
 }

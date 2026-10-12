@@ -1,3 +1,4 @@
+mod direct_message_signaling;
 mod discovery_signaling;
 mod group_chat_signaling;
 mod meeting_signaling;
