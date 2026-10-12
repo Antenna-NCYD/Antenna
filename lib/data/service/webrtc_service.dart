@@ -48,6 +48,8 @@ class WebRTCService {
     // Reject unexpected peerId // TODO : Add logger warning message
     if (event.peerId != _remotePeerId!) return;
 
+    _callStateController.add(CallState.accepted);
+
     await _peerConnection!.setRemoteDescription(
       RTCSessionDescription(event.sdp, 'answer'),
     );
