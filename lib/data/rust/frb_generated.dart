@@ -461,6 +461,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           chatId: dco_decode_String(raw[1]),
           content: dco_decode_String(raw[2]),
         );
+      case 9:
+        return AntennaDomainCommand_SendDirectMessage(
+          peerId: dco_decode_String(raw[1]),
+          messageId: dco_decode_String(raw[2]),
+          content: dco_decode_String(raw[3]),
+        );
       default:
         throw Exception("unreachable");
     }
@@ -536,6 +542,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           chatId: dco_decode_String(raw[2]),
           peerId: dco_decode_String(raw[3]),
           content: dco_decode_String(raw[4]),
+        );
+      case 15:
+        return AntennaDomainEvent_DirectMessageReceived(
+          peerId: dco_decode_String(raw[1]),
+          messageId: dco_decode_String(raw[2]),
+          content: dco_decode_String(raw[3]),
+        );
+      case 16:
+        return AntennaDomainEvent_DirectMessageAcknowledged(
+          peerId: dco_decode_String(raw[1]),
+          messageId: dco_decode_String(raw[2]),
         );
       default:
         throw Exception("unreachable");
@@ -755,6 +772,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           chatId: var_chatId,
           content: var_content,
         );
+      case 9:
+        var var_peerId = sse_decode_String(deserializer);
+        var var_messageId = sse_decode_String(deserializer);
+        var var_content = sse_decode_String(deserializer);
+        return AntennaDomainCommand_SendDirectMessage(
+          peerId: var_peerId,
+          messageId: var_messageId,
+          content: var_content,
+        );
       default:
         throw UnimplementedError('');
     }
@@ -850,6 +876,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           chatId: var_chatId,
           peerId: var_peerId,
           content: var_content,
+        );
+      case 15:
+        var var_peerId = sse_decode_String(deserializer);
+        var var_messageId = sse_decode_String(deserializer);
+        var var_content = sse_decode_String(deserializer);
+        return AntennaDomainEvent_DirectMessageReceived(
+          peerId: var_peerId,
+          messageId: var_messageId,
+          content: var_content,
+        );
+      case 16:
+        var var_peerId = sse_decode_String(deserializer);
+        var var_messageId = sse_decode_String(deserializer);
+        return AntennaDomainEvent_DirectMessageAcknowledged(
+          peerId: var_peerId,
+          messageId: var_messageId,
         );
       default:
         throw UnimplementedError('');
@@ -1087,6 +1129,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(8, serializer);
         sse_encode_String(chatId, serializer);
         sse_encode_String(content, serializer);
+      case AntennaDomainCommand_SendDirectMessage(
+        peerId: final peerId,
+        messageId: final messageId,
+        content: final content,
+      ):
+        sse_encode_i_32(9, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(messageId, serializer);
+        sse_encode_String(content, serializer);
     }
   }
 
@@ -1178,6 +1229,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_String(chatId, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(content, serializer);
+      case AntennaDomainEvent_DirectMessageReceived(
+        peerId: final peerId,
+        messageId: final messageId,
+        content: final content,
+      ):
+        sse_encode_i_32(15, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(messageId, serializer);
+        sse_encode_String(content, serializer);
+      case AntennaDomainEvent_DirectMessageAcknowledged(
+        peerId: final peerId,
+        messageId: final messageId,
+      ):
+        sse_encode_i_32(16, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(messageId, serializer);
     }
   }
 

@@ -1,0 +1,41 @@
+use crate::api::antenna_domain_event::AntennaDomainEvent;
+use crate::core::antenna_engine::AntennaEngine;
+use crate::data::antenna_response::AntennaSignalingResponse;
+use libp2p::request_response::ResponseChannel;
+use libp2p::PeerId;
+
+impl AntennaEngine {
+    //handles a direct-message request received from another per
+    pub(super) fn handle_direct_message_request(
+        &mut self,
+        from_peer_id: PeerId,
+        message_id: String,
+        content: String,
+        channel: ResponseChannel<AntennaSignalingResponse>,
+    ) {
+        self.event_sink
+            .emit(AntennaDomainEvent::DirectMessageReceived {
+                peer_id: from_peer_id.to_string(),
+                message_id: message_id.clone(),
+                content,
+            });
+
+        let _ = self.swarm.behaviour_mut().signaling.send_response(
+            channel,
+            AntennaSignalingResponse::DirectMessageAcknowledged { message_id },
+        );
+    }
+
+    //handles Bob's ACK received by Alice
+    pub(super) fn handle_direct_message_acknowledged(
+        &mut self,
+        from_peer_id: PeerId,
+        message_id: String,
+    ) {
+        self.event_sink
+            .emit(AntennaDomainEvent::DirectMessageAcknowledged {
+                peer_id: from_peer_id.to_string(),
+                message_id,
+            })
+    }
+}

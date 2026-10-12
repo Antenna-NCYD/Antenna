@@ -9,4 +9,7 @@ pub enum AntennaSignalingResponse {
 
     // Discovery
     PeerInfo { info: PeerInfo },
+
+    //Direct message
+    DirectMessageAcknowledged { message_id: String },
 }

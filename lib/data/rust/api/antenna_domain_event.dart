@@ -64,4 +64,13 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
     required String peerId,
     required String content,
   }) = AntennaDomainEvent_GroupChatMessageReceived;
+  const factory AntennaDomainEvent.directMessageReceived({
+    required String peerId,
+    required String messageId,
+    required String content,
+  }) = AntennaDomainEvent_DirectMessageReceived;
+  const factory AntennaDomainEvent.directMessageAcknowledged({
+    required String peerId,
+    required String messageId,
+  }) = AntennaDomainEvent_DirectMessageAcknowledged;
 }
