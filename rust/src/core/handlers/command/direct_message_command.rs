@@ -1,4 +1,3 @@
-use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use libp2p::PeerId;
@@ -11,9 +10,8 @@ impl AntennaEngine {
         content: String,
     ) {
         let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
-            self.event_sink.emit(AntennaDomainEvent::Text(format!(
-                "SendDirectMessage: invalid peer_id ({target_peer_id})"
-            )));
+            // TODO: Log invalid peerIds to be done once Rust logging is configured.
+
             return;
         };
 
