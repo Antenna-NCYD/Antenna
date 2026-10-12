@@ -146,8 +146,6 @@ class _MeetingState extends State<Meeting> {
         return 'Connected';
       case CallState.ended:
         return 'Call terminated';
-      default:
-        return 'Preparing to call';
     }
   }
 }

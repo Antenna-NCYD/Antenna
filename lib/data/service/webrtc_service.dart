@@ -9,7 +9,7 @@ typedef SDP = String;
 
 /// CallState enum is store in `webrtc_service.dart` file to indicate clearly
 /// that it is only changed from there.
-enum CallState { calling, ringing, accepted, answer, ended }
+enum CallState { calling, ringing, accepted, ended }
 
 class WebRTCService {
   final StreamController<CallState> _callStateController =
@@ -43,13 +43,10 @@ class WebRTCService {
   }
 
   Future<void> receivedAcceptedCall(CallAcceptedEvent event) async {
-    if (_peerConnection == null &&
-        _remotePeerId != null &&
-        event.peerId == _remotePeerId!) {
-      return;
-    }
+    if (_peerConnection == null && _remotePeerId == null) return;
 
-    _callStateController.add(CallState.accepted);
+    // Reject unexpected peerId // TODO : Add logger warning message
+    if (event.peerId != _remotePeerId!) return;
 
     await _peerConnection!.setRemoteDescription(
       RTCSessionDescription(event.sdp, 'answer'),

@@ -62,11 +62,11 @@ class MeetingRepository {
     RTCSessionDescription? answer = await _webRTCService.acceptCall(
       _sendIceCandidate,
     );
+
+    if (answer == null) return;
+
     _networkService.send(
-      AcceptCallCommand(
-        peerId: _webRTCService.remotePeerId!,
-        sdp: answer!.sdp!,
-      ),
+      AcceptCallCommand(peerId: _webRTCService.remotePeerId!, sdp: answer.sdp!),
     );
   }
 
