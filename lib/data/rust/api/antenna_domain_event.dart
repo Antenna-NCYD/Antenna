@@ -23,18 +23,24 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
   }) = AntennaDomainEvent_OutboundFailure;
   const factory AntennaDomainEvent.callingPeer({required String peerId}) =
       AntennaDomainEvent_CallingPeer;
-  const factory AntennaDomainEvent.receivedCallOffer({required String peerId}) =
-      AntennaDomainEvent_ReceivedCallOffer;
+  const factory AntennaDomainEvent.receivedCallOffer({
+    required String peerId,
+    required String sdp,
+  }) = AntennaDomainEvent_ReceivedCallOffer;
   const factory AntennaDomainEvent.peerIsRinging({required String peerId}) =
       AntennaDomainEvent_PeerIsRinging;
-  const factory AntennaDomainEvent.callAccepted({required String peerId}) =
-      AntennaDomainEvent_CallAccepted;
-  const factory AntennaDomainEvent.callRefused({required String peerId}) =
-      AntennaDomainEvent_CallRefused;
-  const factory AntennaDomainEvent.callCanceled({required String peerId}) =
-      AntennaDomainEvent_CallCanceled;
+  const factory AntennaDomainEvent.callAccepted({
+    required String peerId,
+    required String sdp,
+  }) = AntennaDomainEvent_CallAccepted;
   const factory AntennaDomainEvent.callEnded({required String peerId}) =
       AntennaDomainEvent_CallEnded;
+  const factory AntennaDomainEvent.receivedIceCandidate({
+    required String peerId,
+    required String candidate,
+    required int sdpMLineIndex,
+    required String sdpMId,
+  }) = AntennaDomainEvent_ReceivedIceCandidate;
   const factory AntennaDomainEvent.peerDiscovered({required String peerId}) =
       AntennaDomainEvent_PeerDiscovered;
   const factory AntennaDomainEvent.peerInfoAcquired({

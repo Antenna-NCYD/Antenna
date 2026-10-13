@@ -65,19 +65,23 @@ impl AntennaEngine {
     ) {
         match request {
             // Meeting
-            AntennaSignalingRequest::CallOffer => {
-                self.handle_meeting_call_offer(channel, from_peer_id)
+            AntennaSignalingRequest::CallOffer { sdp } => {
+                self.handle_meeting_call_offer(channel, from_peer_id, sdp)
             }
-            AntennaSignalingRequest::CallAccepted => {
-                self.handle_meeting_call_accepted(channel, from_peer_id)
-            }
-            AntennaSignalingRequest::CallRefused => {
-                self.handle_meeting_call_refused(channel, from_peer_id)
-            }
-            AntennaSignalingRequest::CallCanceled => {
-                self.handle_meeting_call_canceled(from_peer_id)
+            AntennaSignalingRequest::CallAccepted { sdp } => {
+                self.handle_meeting_call_accepted(channel, from_peer_id, sdp)
             }
             AntennaSignalingRequest::CallEnded => self.handle_meeting_call_ended(from_peer_id),
+            AntennaSignalingRequest::IceCandidate {
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            } => self.handle_meeting_received_ice_candidate(
+                from_peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            ),
 
             // Discovery
             AntennaSignalingRequest::AskPeerInfo => {

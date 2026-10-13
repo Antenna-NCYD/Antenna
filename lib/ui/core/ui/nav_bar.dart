@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/repositories/contacts_repository.dart';
 import '../../../data/repositories/discovery_repository.dart';
-import '../../../data/repositories/meeting_repository.dart';
 import '../../features/discovery/view/discovery.dart';
 import '../../features/discovery/view_models/discovery_vm.dart';
 import '../../features/home/view/home.dart';
@@ -36,7 +35,6 @@ class _NavBar extends State<NavBar> {
     super.initState();
     _discoveryRepository = DiscoveryViewModel(
       context.read<DiscoveryRepository>(),
-      context.read<MeetingRepository>(),
       context.read<GroupRepository>(),
     );
     _contactsViewModel = ContactsViewModel(

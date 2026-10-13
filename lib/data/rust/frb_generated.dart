@@ -424,43 +424,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 0:
         return AntennaDomainCommand_StartCall(
           peerId: dco_decode_String(raw[1]),
+          sdp: dco_decode_String(raw[2]),
         );
       case 1:
         return AntennaDomainCommand_AcceptCall(
           peerId: dco_decode_String(raw[1]),
+          sdp: dco_decode_String(raw[2]),
         );
       case 2:
-        return AntennaDomainCommand_RefuseCall(
-          peerId: dco_decode_String(raw[1]),
-        );
+        return AntennaDomainCommand_EndCall(peerId: dco_decode_String(raw[1]));
       case 3:
-        return AntennaDomainCommand_CancelCall(
+        return AntennaDomainCommand_SendIceCandidate(
           peerId: dco_decode_String(raw[1]),
+          candidate: dco_decode_String(raw[2]),
+          sdpMLineIndex: dco_decode_i_32(raw[3]),
+          sdpMId: dco_decode_String(raw[4]),
         );
       case 4:
-        return AntennaDomainCommand_EndCall(peerId: dco_decode_String(raw[1]));
-      case 5:
         return AntennaDomainCommand_PublishIdentity();
-      case 6:
+      case 5:
         return AntennaDomainCommand_SyncProfile(
           info: dco_decode_box_autoadd_peer_info(raw[1]),
         );
-      case 7:
+      case 6:
         return AntennaDomainCommand_CreateGroupChat(
           chatId: dco_decode_String(raw[1]),
           peerIds: dco_decode_Set_String_None(raw[2]),
         );
-      case 8:
+      case 7:
         return AntennaDomainCommand_InviteToGroupChat(
           chatId: dco_decode_String(raw[1]),
           peerIds: dco_decode_Set_String_None(raw[2]),
         );
-      case 9:
+      case 8:
         return AntennaDomainCommand_SendGroupChatMessage(
           chatId: dco_decode_String(raw[1]),
           content: dco_decode_String(raw[2]),
         );
-      case 10:
+      case 9:
         return AntennaDomainCommand_SendDirectMessage(
           peerId: dco_decode_String(raw[1]),
           messageId: dco_decode_String(raw[2]),
@@ -489,6 +490,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 3:
         return AntennaDomainEvent_ReceivedCallOffer(
           peerId: dco_decode_String(raw[1]),
+          sdp: dco_decode_String(raw[2]),
         );
       case 4:
         return AntennaDomainEvent_PeerIsRinging(
@@ -497,57 +499,57 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 5:
         return AntennaDomainEvent_CallAccepted(
           peerId: dco_decode_String(raw[1]),
+          sdp: dco_decode_String(raw[2]),
         );
       case 6:
-        return AntennaDomainEvent_CallRefused(
-          peerId: dco_decode_String(raw[1]),
-        );
+        return AntennaDomainEvent_CallEnded(peerId: dco_decode_String(raw[1]));
       case 7:
-        return AntennaDomainEvent_CallCanceled(
+        return AntennaDomainEvent_ReceivedIceCandidate(
           peerId: dco_decode_String(raw[1]),
+          candidate: dco_decode_String(raw[2]),
+          sdpMLineIndex: dco_decode_i_32(raw[3]),
+          sdpMId: dco_decode_String(raw[4]),
         );
       case 8:
-        return AntennaDomainEvent_CallEnded(peerId: dco_decode_String(raw[1]));
-      case 9:
         return AntennaDomainEvent_PeerDiscovered(
           peerId: dco_decode_String(raw[1]),
         );
-      case 10:
+      case 9:
         return AntennaDomainEvent_PeerInfoAcquired(
           peerId: dco_decode_String(raw[1]),
           info: dco_decode_box_autoadd_peer_info(raw[2]),
         );
-      case 11:
+      case 10:
         return AntennaDomainEvent_PeerExpired(
           peerId: dco_decode_String(raw[1]),
         );
-      case 12:
+      case 11:
         return AntennaDomainEvent_PeerIdentified(
           peerId: dco_decode_String(raw[1]),
           agentVersion: dco_decode_String(raw[2]),
         );
-      case 13:
+      case 12:
         return AntennaDomainEvent_GroupChatJoined(
           chatId: dco_decode_String(raw[1]),
         );
-      case 14:
+      case 13:
         return AntennaDomainEvent_GroupChatMessageSent(
           messageId: dco_decode_String(raw[1]),
         );
-      case 15:
+      case 14:
         return AntennaDomainEvent_GroupChatMessageReceived(
           messageId: dco_decode_String(raw[1]),
           chatId: dco_decode_String(raw[2]),
           peerId: dco_decode_String(raw[3]),
           content: dco_decode_String(raw[4]),
         );
-      case 16:
+      case 15:
         return AntennaDomainEvent_DirectMessageReceived(
           peerId: dco_decode_String(raw[1]),
           messageId: dco_decode_String(raw[2]),
           content: dco_decode_String(raw[3]),
         );
-      case 17:
+      case 16:
         return AntennaDomainEvent_DirectMessageAcknowledged(
           peerId: dco_decode_String(raw[1]),
           messageId: dco_decode_String(raw[2]),
@@ -581,6 +583,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PeerInfo dco_decode_box_autoadd_peer_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_peer_info(raw);
+  }
+
+  @protected
+  int dco_decode_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
   }
 
   @protected
@@ -715,46 +723,56 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     switch (tag_) {
       case 0:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainCommand_StartCall(peerId: var_peerId);
+        var var_sdp = sse_decode_String(deserializer);
+        return AntennaDomainCommand_StartCall(peerId: var_peerId, sdp: var_sdp);
       case 1:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainCommand_AcceptCall(peerId: var_peerId);
+        var var_sdp = sse_decode_String(deserializer);
+        return AntennaDomainCommand_AcceptCall(
+          peerId: var_peerId,
+          sdp: var_sdp,
+        );
       case 2:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainCommand_RefuseCall(peerId: var_peerId);
+        return AntennaDomainCommand_EndCall(peerId: var_peerId);
       case 3:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainCommand_CancelCall(peerId: var_peerId);
+        var var_candidate = sse_decode_String(deserializer);
+        var var_sdpMLineIndex = sse_decode_i_32(deserializer);
+        var var_sdpMId = sse_decode_String(deserializer);
+        return AntennaDomainCommand_SendIceCandidate(
+          peerId: var_peerId,
+          candidate: var_candidate,
+          sdpMLineIndex: var_sdpMLineIndex,
+          sdpMId: var_sdpMId,
+        );
       case 4:
-        var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainCommand_EndCall(peerId: var_peerId);
-      case 5:
         return AntennaDomainCommand_PublishIdentity();
-      case 6:
+      case 5:
         var var_info = sse_decode_box_autoadd_peer_info(deserializer);
         return AntennaDomainCommand_SyncProfile(info: var_info);
-      case 7:
+      case 6:
         var var_chatId = sse_decode_String(deserializer);
         var var_peerIds = sse_decode_Set_String_None(deserializer);
         return AntennaDomainCommand_CreateGroupChat(
           chatId: var_chatId,
           peerIds: var_peerIds,
         );
-      case 8:
+      case 7:
         var var_chatId = sse_decode_String(deserializer);
         var var_peerIds = sse_decode_Set_String_None(deserializer);
         return AntennaDomainCommand_InviteToGroupChat(
           chatId: var_chatId,
           peerIds: var_peerIds,
         );
-      case 9:
+      case 8:
         var var_chatId = sse_decode_String(deserializer);
         var var_content = sse_decode_String(deserializer);
         return AntennaDomainCommand_SendGroupChatMessage(
           chatId: var_chatId,
           content: var_content,
         );
-      case 10:
+      case 9:
         var var_peerId = sse_decode_String(deserializer);
         var var_messageId = sse_decode_String(deserializer);
         var var_content = sse_decode_String(deserializer);
@@ -791,51 +809,64 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainEvent_CallingPeer(peerId: var_peerId);
       case 3:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_ReceivedCallOffer(peerId: var_peerId);
+        var var_sdp = sse_decode_String(deserializer);
+        return AntennaDomainEvent_ReceivedCallOffer(
+          peerId: var_peerId,
+          sdp: var_sdp,
+        );
       case 4:
         var var_peerId = sse_decode_String(deserializer);
         return AntennaDomainEvent_PeerIsRinging(peerId: var_peerId);
       case 5:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_CallAccepted(peerId: var_peerId);
+        var var_sdp = sse_decode_String(deserializer);
+        return AntennaDomainEvent_CallAccepted(
+          peerId: var_peerId,
+          sdp: var_sdp,
+        );
       case 6:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_CallRefused(peerId: var_peerId);
+        return AntennaDomainEvent_CallEnded(peerId: var_peerId);
       case 7:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_CallCanceled(peerId: var_peerId);
+        var var_candidate = sse_decode_String(deserializer);
+        var var_sdpMLineIndex = sse_decode_i_32(deserializer);
+        var var_sdpMId = sse_decode_String(deserializer);
+        return AntennaDomainEvent_ReceivedIceCandidate(
+          peerId: var_peerId,
+          candidate: var_candidate,
+          sdpMLineIndex: var_sdpMLineIndex,
+          sdpMId: var_sdpMId,
+        );
       case 8:
         var var_peerId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_CallEnded(peerId: var_peerId);
-      case 9:
-        var var_peerId = sse_decode_String(deserializer);
         return AntennaDomainEvent_PeerDiscovered(peerId: var_peerId);
-      case 10:
+      case 9:
         var var_peerId = sse_decode_String(deserializer);
         var var_info = sse_decode_box_autoadd_peer_info(deserializer);
         return AntennaDomainEvent_PeerInfoAcquired(
           peerId: var_peerId,
           info: var_info,
         );
-      case 11:
+      case 10:
         var var_peerId = sse_decode_String(deserializer);
         return AntennaDomainEvent_PeerExpired(peerId: var_peerId);
-      case 12:
+      case 11:
         var var_peerId = sse_decode_String(deserializer);
         var var_agentVersion = sse_decode_String(deserializer);
         return AntennaDomainEvent_PeerIdentified(
           peerId: var_peerId,
           agentVersion: var_agentVersion,
         );
-      case 13:
+      case 12:
         var var_chatId = sse_decode_String(deserializer);
         return AntennaDomainEvent_GroupChatJoined(chatId: var_chatId);
-      case 14:
+      case 13:
         var var_messageId = sse_decode_String(deserializer);
         return AntennaDomainEvent_GroupChatMessageSent(
           messageId: var_messageId,
         );
-      case 15:
+      case 14:
         var var_messageId = sse_decode_String(deserializer);
         var var_chatId = sse_decode_String(deserializer);
         var var_peerId = sse_decode_String(deserializer);
@@ -846,7 +877,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           peerId: var_peerId,
           content: var_content,
         );
-      case 16:
+      case 15:
         var var_peerId = sse_decode_String(deserializer);
         var var_messageId = sse_decode_String(deserializer);
         var var_content = sse_decode_String(deserializer);
@@ -855,7 +886,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           messageId: var_messageId,
           content: var_content,
         );
-      case 17:
+      case 16:
         var var_peerId = sse_decode_String(deserializer);
         var var_messageId = sse_decode_String(deserializer);
         return AntennaDomainEvent_DirectMessageAcknowledged(
@@ -893,6 +924,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PeerInfo sse_decode_box_autoadd_peer_info(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_peer_info(deserializer));
+  }
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt32();
   }
 
   @protected
@@ -936,12 +973,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   BigInt sse_decode_usize(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getBigUint64();
-  }
-
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
   }
 
   @protected
@@ -1047,45 +1078,55 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     switch (self) {
-      case AntennaDomainCommand_StartCall(peerId: final peerId):
+      case AntennaDomainCommand_StartCall(peerId: final peerId, sdp: final sdp):
         sse_encode_i_32(0, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainCommand_AcceptCall(peerId: final peerId):
+        sse_encode_String(sdp, serializer);
+      case AntennaDomainCommand_AcceptCall(
+        peerId: final peerId,
+        sdp: final sdp,
+      ):
         sse_encode_i_32(1, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainCommand_RefuseCall(peerId: final peerId):
+        sse_encode_String(sdp, serializer);
+      case AntennaDomainCommand_EndCall(peerId: final peerId):
         sse_encode_i_32(2, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainCommand_CancelCall(peerId: final peerId):
+      case AntennaDomainCommand_SendIceCandidate(
+        peerId: final peerId,
+        candidate: final candidate,
+        sdpMLineIndex: final sdpMLineIndex,
+        sdpMId: final sdpMId,
+      ):
         sse_encode_i_32(3, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainCommand_EndCall(peerId: final peerId):
-        sse_encode_i_32(4, serializer);
-        sse_encode_String(peerId, serializer);
+        sse_encode_String(candidate, serializer);
+        sse_encode_i_32(sdpMLineIndex, serializer);
+        sse_encode_String(sdpMId, serializer);
       case AntennaDomainCommand_PublishIdentity():
-        sse_encode_i_32(5, serializer);
+        sse_encode_i_32(4, serializer);
       case AntennaDomainCommand_SyncProfile(info: final info):
-        sse_encode_i_32(6, serializer);
+        sse_encode_i_32(5, serializer);
         sse_encode_box_autoadd_peer_info(info, serializer);
       case AntennaDomainCommand_CreateGroupChat(
         chatId: final chatId,
         peerIds: final peerIds,
       ):
-        sse_encode_i_32(7, serializer);
+        sse_encode_i_32(6, serializer);
         sse_encode_String(chatId, serializer);
         sse_encode_Set_String_None(peerIds, serializer);
       case AntennaDomainCommand_InviteToGroupChat(
         chatId: final chatId,
         peerIds: final peerIds,
       ):
-        sse_encode_i_32(8, serializer);
+        sse_encode_i_32(7, serializer);
         sse_encode_String(chatId, serializer);
         sse_encode_Set_String_None(peerIds, serializer);
       case AntennaDomainCommand_SendGroupChatMessage(
         chatId: final chatId,
         content: final content,
       ):
-        sse_encode_i_32(9, serializer);
+        sse_encode_i_32(8, serializer);
         sse_encode_String(chatId, serializer);
         sse_encode_String(content, serializer);
       case AntennaDomainCommand_SendDirectMessage(
@@ -1093,7 +1134,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         messageId: final messageId,
         content: final content,
       ):
-        sse_encode_i_32(10, serializer);
+        sse_encode_i_32(9, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(messageId, serializer);
         sse_encode_String(content, serializer);
@@ -1120,49 +1161,62 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case AntennaDomainEvent_CallingPeer(peerId: final peerId):
         sse_encode_i_32(2, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainEvent_ReceivedCallOffer(peerId: final peerId):
+      case AntennaDomainEvent_ReceivedCallOffer(
+        peerId: final peerId,
+        sdp: final sdp,
+      ):
         sse_encode_i_32(3, serializer);
         sse_encode_String(peerId, serializer);
+        sse_encode_String(sdp, serializer);
       case AntennaDomainEvent_PeerIsRinging(peerId: final peerId):
         sse_encode_i_32(4, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainEvent_CallAccepted(peerId: final peerId):
+      case AntennaDomainEvent_CallAccepted(
+        peerId: final peerId,
+        sdp: final sdp,
+      ):
         sse_encode_i_32(5, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainEvent_CallRefused(peerId: final peerId):
+        sse_encode_String(sdp, serializer);
+      case AntennaDomainEvent_CallEnded(peerId: final peerId):
         sse_encode_i_32(6, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainEvent_CallCanceled(peerId: final peerId):
+      case AntennaDomainEvent_ReceivedIceCandidate(
+        peerId: final peerId,
+        candidate: final candidate,
+        sdpMLineIndex: final sdpMLineIndex,
+        sdpMId: final sdpMId,
+      ):
         sse_encode_i_32(7, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainEvent_CallEnded(peerId: final peerId):
-        sse_encode_i_32(8, serializer);
-        sse_encode_String(peerId, serializer);
+        sse_encode_String(candidate, serializer);
+        sse_encode_i_32(sdpMLineIndex, serializer);
+        sse_encode_String(sdpMId, serializer);
       case AntennaDomainEvent_PeerDiscovered(peerId: final peerId):
-        sse_encode_i_32(9, serializer);
+        sse_encode_i_32(8, serializer);
         sse_encode_String(peerId, serializer);
       case AntennaDomainEvent_PeerInfoAcquired(
         peerId: final peerId,
         info: final info,
       ):
-        sse_encode_i_32(10, serializer);
+        sse_encode_i_32(9, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_box_autoadd_peer_info(info, serializer);
       case AntennaDomainEvent_PeerExpired(peerId: final peerId):
-        sse_encode_i_32(11, serializer);
+        sse_encode_i_32(10, serializer);
         sse_encode_String(peerId, serializer);
       case AntennaDomainEvent_PeerIdentified(
         peerId: final peerId,
         agentVersion: final agentVersion,
       ):
-        sse_encode_i_32(12, serializer);
+        sse_encode_i_32(11, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(agentVersion, serializer);
       case AntennaDomainEvent_GroupChatJoined(chatId: final chatId):
-        sse_encode_i_32(13, serializer);
+        sse_encode_i_32(12, serializer);
         sse_encode_String(chatId, serializer);
       case AntennaDomainEvent_GroupChatMessageSent(messageId: final messageId):
-        sse_encode_i_32(14, serializer);
+        sse_encode_i_32(13, serializer);
         sse_encode_String(messageId, serializer);
       case AntennaDomainEvent_GroupChatMessageReceived(
         messageId: final messageId,
@@ -1170,7 +1224,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         peerId: final peerId,
         content: final content,
       ):
-        sse_encode_i_32(15, serializer);
+        sse_encode_i_32(14, serializer);
         sse_encode_String(messageId, serializer);
         sse_encode_String(chatId, serializer);
         sse_encode_String(peerId, serializer);
@@ -1180,7 +1234,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         messageId: final messageId,
         content: final content,
       ):
-        sse_encode_i_32(16, serializer);
+        sse_encode_i_32(15, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(messageId, serializer);
         sse_encode_String(content, serializer);
@@ -1188,7 +1242,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         peerId: final peerId,
         messageId: final messageId,
       ):
-        sse_encode_i_32(17, serializer);
+        sse_encode_i_32(16, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(messageId, serializer);
     }
@@ -1225,6 +1279,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_peer_info(self, serializer);
+  }
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt32(self);
   }
 
   @protected
@@ -1267,12 +1327,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_usize(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
-  }
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
   }
 }
 
