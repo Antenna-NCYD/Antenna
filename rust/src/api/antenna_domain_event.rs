@@ -15,21 +15,23 @@ pub enum AntennaDomainEvent {
     },
     ReceivedCallOffer {
         peer_id: String,
+        sdp: String,
     },
     PeerIsRinging {
         peer_id: String,
     },
     CallAccepted {
         peer_id: String,
-    },
-    CallRefused {
-        peer_id: String,
-    },
-    CallCanceled {
-        peer_id: String,
+        sdp: String,
     },
     CallEnded {
         peer_id: String,
+    },
+    ReceivedIceCandidate {
+        peer_id: String,
+        candidate: String,
+        sdp_m_line_index: i32,
+        sdp_m_id: String,
     },
 
     // Discovery
@@ -64,5 +66,16 @@ pub enum AntennaDomainEvent {
         chat_id: String,
         peer_id: String,
         content: String,
+    },
+
+    // Direct Message
+    DirectMessageReceived {
+        peer_id: String,
+        message_id: String,
+        content: String,
+    },
+    DirectMessageAcknowledged {
+        peer_id: String,
+        message_id: String,
     },
 }

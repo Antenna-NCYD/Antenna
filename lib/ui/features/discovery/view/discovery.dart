@@ -1,11 +1,14 @@
+import 'package:antenna/data/repositories/meeting_repository.dart';
+import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:antenna/data/model/discovered_peer.dart';
-import 'package:antenna/ui/features/appel/view/appel.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/ui/features/messaging/view/messages.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
+
+import '../../meeting/view/meeting.dart';
 
 class Discovery extends StatefulWidget {
   const Discovery({super.key, required this.discoveryViewModel});
@@ -40,14 +43,9 @@ class _Discovery extends State<Discovery> {
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
 
-                    widget.discoveryViewModel.startCall(peerId: peer.peerId);
-
-                    Navigator.push(
-                      pageContext,
-                      MaterialPageRoute(
-                        builder: (context) => CallPage(username: peer.label),
-                      ),
-                    );
+                    if (pageContext.mounted) {
+                      Navigator.push(pageContext, _createMeeting(peer));
+                    }
                   },
                   icon: const Icon(Icons.call),
                   tooltip: 'Call',
@@ -77,6 +75,21 @@ class _Discovery extends State<Discovery> {
               child: const Text('Close'),
             ),
           ],
+        );
+      },
+    );
+  }
+
+  MaterialPageRoute<dynamic> _createMeeting(DiscoveredPeer peer) {
+    return MaterialPageRoute(
+      builder: (context) {
+        MeetingViewModel meetingVM = MeetingViewModel(
+          context.read<MeetingRepository>(),
+        );
+        return Meeting(
+          meetingViewModel: meetingVM,
+          username: peer.label,
+          peerId: peer.peerId,
         );
       },
     );

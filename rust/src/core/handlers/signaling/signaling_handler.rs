@@ -65,19 +65,23 @@ impl AntennaEngine {
     ) {
         match request {
             // Meeting
-            AntennaSignalingRequest::CallOffer => {
-                self.handle_meeting_call_offer(channel, from_peer_id)
+            AntennaSignalingRequest::CallOffer { sdp } => {
+                self.handle_meeting_call_offer(channel, from_peer_id, sdp)
             }
-            AntennaSignalingRequest::CallAccepted => {
-                self.handle_meeting_call_accepted(channel, from_peer_id)
-            }
-            AntennaSignalingRequest::CallRefused => {
-                self.handle_meeting_call_refused(channel, from_peer_id)
-            }
-            AntennaSignalingRequest::CallCanceled => {
-                self.handle_meeting_call_canceled(from_peer_id)
+            AntennaSignalingRequest::CallAccepted { sdp } => {
+                self.handle_meeting_call_accepted(channel, from_peer_id, sdp)
             }
             AntennaSignalingRequest::CallEnded => self.handle_meeting_call_ended(from_peer_id),
+            AntennaSignalingRequest::IceCandidate {
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            } => self.handle_meeting_received_ice_candidate(
+                from_peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            ),
 
             // Discovery
             AntennaSignalingRequest::AskPeerInfo => {
@@ -88,6 +92,12 @@ impl AntennaEngine {
             AntennaSignalingRequest::GroupChatInvite { chat_id } => {
                 (self).handle_group_chat_invited(chat_id);
             }
+
+            // Direct message
+            AntennaSignalingRequest::DirectMessage {
+                message_id,
+                content,
+            } => self.handle_direct_message_request(from_peer_id, message_id, content, channel),
         }
     }
 
@@ -106,6 +116,9 @@ impl AntennaEngine {
             // Discovery
             AntennaSignalingResponse::PeerInfo { info } => {
                 self.handle_discovery_peer_info_response(from_peer_id, info)
+            }
+            AntennaSignalingResponse::DirectMessageAcknowledged { message_id } => {
+                self.handle_direct_message_acknowledged(from_peer_id, message_id);
             }
         }
     }

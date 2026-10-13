@@ -6,19 +6,24 @@ impl AntennaEngine {
     pub(crate) fn handle_command_event(&mut self, cmd: AntennaDomainCommand) {
         match cmd {
             // Meeting
-            AntennaDomainCommand::StartCall { peer_id } => {
-                self.handle_command_send_call_offer(&peer_id)
+            AntennaDomainCommand::StartCall { peer_id, sdp } => {
+                self.handle_command_send_call_offer(&peer_id, sdp)
             }
-            AntennaDomainCommand::AcceptCall { peer_id } => {
-                self.handle_command_accept_call(&peer_id)
-            }
-            AntennaDomainCommand::RefuseCall { peer_id } => {
-                self.handle_command_refuse_call(&peer_id)
-            }
-            AntennaDomainCommand::CancelCall { peer_id } => {
-                self.handle_command_cancel_call(&peer_id)
+            AntennaDomainCommand::AcceptCall { peer_id, sdp } => {
+                self.handle_command_accept_call(&peer_id, sdp)
             }
             AntennaDomainCommand::EndCall { peer_id } => self.handle_command_end_call(&peer_id),
+            AntennaDomainCommand::SendIceCandidate {
+                peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            } => self.handle_command_send_ice_candidate(
+                &peer_id,
+                candidate,
+                sdp_m_line_index,
+                sdp_m_id,
+            ),
 
             // identity
             AntennaDomainCommand::PublishIdentity => self.publish_identity(),
@@ -36,6 +41,11 @@ impl AntennaEngine {
             AntennaDomainCommand::SendGroupChatMessage { chat_id, content } => {
                 (self).handle_send_group_chat_message(chat_id, content)
             }
+            AntennaDomainCommand::SendDirectMessage {
+                peer_id,
+                message_id,
+                content,
+            } => (self).handle_command_send_direct_message(peer_id, message_id, content),
         }
     }
 }

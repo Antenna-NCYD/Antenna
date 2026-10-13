@@ -116,7 +116,7 @@ test:rust-multiplatform:
   extends: .rust_test
   parallel:
     matrix:
-      - PLATFORM: [windows, macos, linux]
+      - PLATFORM: [windows, linux, macos]
   tags:
     - $PLATFORM
   script:
