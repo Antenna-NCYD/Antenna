@@ -3,6 +3,7 @@ import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/data/repositories/discovery_repository.dart';
 
 import '../../../../data/repositories/group_repository.dart';
+import '../../../../domain/models/group_chat.dart';
 
 class DiscoveryViewModel extends ChangeNotifier {
   final DiscoveryRepository _discoveryRepository;
@@ -22,6 +23,16 @@ class DiscoveryViewModel extends ChangeNotifier {
 
   List<DiscoveredPeer> get peers => _discoveryRepository.discoveredPeers;
 
-  Future<void> createGroup({required String peerId}) =>
-      _groupRepository.createGroup({peerId});
+  Future<List<GroupChat>> getGroups() async {
+    final result = await _groupRepository.getGroups();
+    return result;
+  }
+
+  Future<void> inviteToGroupChat({
+    required String chatID,
+    required String peerID,
+  }) => _groupRepository.inviteToGroupChat(chatID, {peerID});
+
+  Future<void> createGroup({required String peerID}) =>
+      _groupRepository.createGroup({peerID});
 }

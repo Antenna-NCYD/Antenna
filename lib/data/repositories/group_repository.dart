@@ -48,6 +48,12 @@ class GroupRepository extends ChangeNotifier {
     );
   }
 
+  Future<void> inviteToGroupChat(String chatID, Set<String> peerIds) async {
+    return _networkService.send(
+      InviteToGroupChatCommand(chatId: chatID, peerIds: peerIds),
+    );
+  }
+
   Future<List<GroupChat>> getGroups() async {
     return _groups;
   }

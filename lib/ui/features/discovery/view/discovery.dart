@@ -8,6 +8,7 @@ import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/ui/features/messaging/view/messages.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
 
+import '../../../../domain/models/group_chat.dart';
 import '../../meeting/view/meeting.dart';
 
 class Discovery extends StatefulWidget {
@@ -22,6 +23,17 @@ class _Discovery extends State<Discovery> {
   @override
   void initState() {
     super.initState();
+    _loadGroups();
+  }
+
+  List<GroupChat> groups = [];
+
+  Future<void> _loadGroups() async {
+    final result = await widget.discoveryViewModel.getGroups();
+
+    setState(() {
+      groups = result;
+    });
   }
 
   void _openPopup(BuildContext pageContext, DiscoveredPeer peer) {
@@ -80,6 +92,57 @@ class _Discovery extends State<Discovery> {
     );
   }
 
+  void _openGroupPopup(BuildContext pageContext, DiscoveredPeer peer) {
+    showDialog(
+      context: pageContext,
+      barrierDismissible: true,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Center(child: Text(peer.label)),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 300,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Select group(s)', textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(8),
+                    itemCount: groups.length,
+                    itemBuilder: (context, index) {
+                      final group = groups[index];
+
+                      return ListTile(
+                        title: Text(group.chatID),
+                        onTap: () {
+                          widget.discoveryViewModel.inviteToGroupChat(
+                            chatID: group.chatID,
+                            peerID: peer.peerId,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+              },
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   MaterialPageRoute<dynamic> _createMeeting(DiscoveredPeer peer) {
     return MaterialPageRoute(
       builder: (context) {
@@ -125,11 +188,18 @@ class _Discovery extends State<Discovery> {
                       <PopupMenuEntry<ListTileTitleAlignment>>[
                         PopupMenuItem<ListTileTitleAlignment>(
                           value: ListTileTitleAlignment.threeLine,
-                          child: const Text('Add to group'),
+                          child: const Text('Create group'),
                           onTap: () {
                             widget.discoveryViewModel.createGroup(
-                              peerId: peer.peerId,
+                              peerID: peer.peerId,
                             );
+                          },
+                        ),
+                        PopupMenuItem<ListTileTitleAlignment>(
+                          value: ListTileTitleAlignment.threeLine,
+                          child: const Text('Add to group'),
+                          onTap: () {
+                            _openGroupPopup(context, peer);
                           },
                         ),
                       ],
