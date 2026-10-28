@@ -42,15 +42,16 @@ impl AntennaEngine {
 
     /// Listens on all available network interfaces.
     pub fn listen_default(&mut self) -> anyhow::Result<()> {
-        let quic = self
+        let quic_ipv4 = self
             .swarm
             .listen_on("/ip4/0.0.0.0/udp/0/quic-v1".parse()?)?;
-        let tcp = self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
-        let webrtc = self
+        let quic_ipv6 = self
             .swarm
-            .listen_on("/ip4/0.0.0.0/udp/0/webrtc-direct".parse()?)?;
+            .listen_on("/ip6/::/udp/0/quic-v1".parse()?)?;
+        let tcp_ipv4 = self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
+        let tcp_ipv6 = self.swarm.listen_on("/ip6/::/tcp/0".parse()?)?;
 
-        self.listener_ids = vec![quic, tcp, webrtc];
+        self.listener_ids = vec![quic_ipv4, quic_ipv6, tcp_ipv4, tcp_ipv6];
         Ok(())
     }
 

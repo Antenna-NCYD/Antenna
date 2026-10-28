@@ -3,7 +3,7 @@ use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::NetworkBehaviour;
 use libp2p::{
-    dcutr, gossipsub, identify, mdns, ping, relay, request_response, PeerId, StreamProtocol,
+    dcutr, kad, gossipsub, identify, mdns, ping, relay, request_response, PeerId, StreamProtocol,
 };
 use std::time::Duration;
 
@@ -17,6 +17,7 @@ pub struct AntennaBehaviour {
     pub identify: identify::Behaviour,
     pub relay: relay::client::Behaviour,
     pub dcutr: dcutr::Behaviour,
+    pub kademlia: kad::Behaviour<kad::store::MemoryStore>,
     pub mdns: mdns::tokio::Behaviour,
     pub signaling: json::Behaviour<AntennaSignalingRequest, AntennaSignalingResponse>,
     pub gossipsub: gossipsub::Behaviour,
@@ -43,6 +44,7 @@ impl AntennaBehaviour {
             identify: identify::Behaviour::new(identify_config),
             relay: relay_client,
             dcutr: dcutr::Behaviour::new(*local_peer_id),
+            kademlia: kad::Behaviour::new(*local_peer_id, kad::store::MemoryStore::new(*local_peer_id)),
             mdns,
             signaling: json::Behaviour::<AntennaSignalingRequest, AntennaSignalingResponse>::new(
                 [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
