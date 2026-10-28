@@ -18,6 +18,7 @@ impl AntennaEngine {
             return;
         };
 
+        tracing::debug!(peer = %peer_id, %message_id, "direct message sent");
         let request = AntennaSignalingRequest::DirectMessage {
             message_id: message_id.clone(),
             content,
