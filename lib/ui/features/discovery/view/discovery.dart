@@ -98,19 +98,14 @@ class _Discovery extends State<Discovery> {
       barrierDismissible: true,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Center(
-            child: Text(peer.label),
-          ),
+          title: Center(child: Text(peer.label)),
           content: SizedBox(
             width: double.maxFinite,
             height: 300,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Select group(s)',
-                  textAlign: TextAlign.center,
-                ),
+                const Text('Select group(s)', textAlign: TextAlign.center),
                 const SizedBox(height: 12),
 
                 Expanded(

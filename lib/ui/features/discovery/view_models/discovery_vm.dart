@@ -28,8 +28,10 @@ class DiscoveryViewModel extends ChangeNotifier {
     return result;
   }
 
-  Future<void> inviteToGroupChat({required String chatID, required String peerID}) =>
-      _groupRepository.inviteToGroupChat(chatID, {peerID});
+  Future<void> inviteToGroupChat({
+    required String chatID,
+    required String peerID,
+  }) => _groupRepository.inviteToGroupChat(chatID, {peerID});
 
   Future<void> createGroup({required String peerID}) =>
       _groupRepository.createGroup({peerID});
