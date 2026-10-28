@@ -10,7 +10,7 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
 
-libp2p = { version = "0.57.0", features = ["tcp", "tls", "noise", "yamux", "gossipsub", "mdns", "macros", "tokio", "ping", "relay", "dcutr", "identify", "quic", "request-response", "json", "kad"] }
+libp2p = { version = "0.57.0", features = ["tcp", "tls", "noise", "yamux", "gossipsub", "mdns", "macros", "tokio", "ping", "relay", "dcutr", "identify", "quic", "request-response", "json", "kad", "autonat", "upnp"] }
 
 futures = "0.3"
 #async-std = { version = "1.12", features = ["attributes"] }
