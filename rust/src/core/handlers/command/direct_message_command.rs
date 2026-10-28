@@ -10,11 +10,14 @@ impl AntennaEngine {
         content: String,
     ) {
         let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
-            // TODO: Log invalid peerIds to be done once Rust logging is configured.
-
+            tracing::warn!(
+                peer_id = %target_peer_id,
+                "SendDirectMessage: invalid peer id"
+            );
             return;
         };
 
+        tracing::debug!(peer = %peer_id, %message_id, "direct message sent");
         let request = AntennaSignalingRequest::DirectMessage {
             message_id,
             content,

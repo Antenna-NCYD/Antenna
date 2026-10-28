@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:logging/logging.dart';
+
 import '../rust/api/antenna_domain_command.dart';
 import '../rust/api/antenna_domain_event.dart';
 import '../rust/api/antenna_initiator.dart';
@@ -8,6 +10,7 @@ class NetworkService {
   NetworkService(this._initiator);
 
   final AntennaInitiator _initiator;
+  final Logger _logger = Logger('antenna.network');
   final StreamController<AntennaDomainEvent> _events =
       StreamController.broadcast();
   StreamSubscription<AntennaDomainEvent>? _engineSubscription;
@@ -17,6 +20,7 @@ class NetworkService {
       {};
 
   void start(String peerId) {
+    _logger.info('Starting network');
     _engineSubscription ??= _initiator
         .initialize(peerId: peerId)
         .listen(_events.add, onError: _events.addError);

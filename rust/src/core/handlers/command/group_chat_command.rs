@@ -13,7 +13,10 @@ impl AntennaEngine {
         chat_name: String,
     ) {
         let topic = gossipsub::IdentTopic::new(&chat_id);
-        let _ = self.swarm.behaviour_mut().gossipsub.subscribe(&topic);
+        match self.swarm.behaviour_mut().gossipsub.subscribe(&topic) {
+            Ok(_) => tracing::debug!(%chat_id, peers = peer_ids.len(), "group chat created"),
+            Err(error) => tracing::warn!(%chat_id, %error, "group chat subscription failed"),
+        }
 
         self.handle_command_group_chat_invite(chat_id, peer_ids, chat_name);
     }
@@ -26,6 +29,11 @@ impl AntennaEngine {
     ) {
         for string_peer_id in peer_ids {
             let Ok(peer_id) = string_peer_id.parse::<PeerId>() else {
+                tracing::warn!(
+                    %chat_id,
+                    peer_id = %string_peer_id,
+                    "group chat invite: invalid peer id"
+                );
                 continue;
             };
             let _ = self.swarm.behaviour_mut().signaling.send_request(
@@ -41,16 +49,20 @@ impl AntennaEngine {
     pub(super) fn handle_send_group_chat_message(&mut self, chat_id: String, content: String) {
         let topic = gossipsub::IdentTopic::new(&chat_id);
 
-        if let Ok(message_id) = self
+        match self
             .swarm
             .behaviour_mut()
             .gossipsub
             .publish(topic.clone(), content.as_bytes())
         {
-            self.event_sink
-                .emit(AntennaDomainEvent::GroupChatMessageSent {
-                    message_id: message_id.to_string(),
-                });
+            Ok(message_id) => {
+                tracing::debug!(%chat_id, bytes = content.len(), "group chat message sent");
+                self.event_sink
+                    .emit(AntennaDomainEvent::GroupChatMessageSent {
+                        message_id: message_id.to_string(),
+                    })
+            }
+            Err(error) => tracing::warn!(%chat_id, %error, "group chat publish failed"),
         }
     }
 }

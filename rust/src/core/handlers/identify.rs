@@ -13,7 +13,9 @@ impl AntennaEngine {
             }
             Event::Sent { .. } => {}
             Event::Pushed { .. } => {}
-            Event::Error { .. } => {}
+            Event::Error { peer_id, error, .. } => {
+                tracing::debug!(peer = %peer_id, %error, "identify failed")
+            }
         }
     }
 }

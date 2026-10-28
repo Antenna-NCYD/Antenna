@@ -21,6 +21,7 @@ impl AntennaEngine {
     }
 
     pub(super) fn handle_discovery_peer_info_response(&mut self, peer_id: PeerId, info: PeerInfo) {
+        tracing::debug!(peer = %peer_id, "peer info received");
         // Send info to UI
         self.event_sink.emit(AntennaDomainEvent::PeerInfoAcquired {
             peer_id: peer_id.to_string(),

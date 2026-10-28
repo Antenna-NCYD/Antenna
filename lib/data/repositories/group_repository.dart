@@ -2,7 +2,7 @@ import 'package:antenna/data/service/database/app_database.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
 import 'package:antenna/domain/models/group_chat.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:logger/logger.dart';
+import 'package:logging/logging.dart';
 import 'package:uuid/data.dart';
 import 'package:uuid/rng.dart';
 import 'package:uuid/uuid.dart';
@@ -20,7 +20,7 @@ class GroupRepository extends ChangeNotifier {
     );
   }
 
-  final Logger _logger = Logger();
+  final Logger _logger = Logger('antenna.group');
   final NetworkService _networkService;
   late List<GroupChat> _groups = [];
   final AppDatabase _db;
@@ -33,7 +33,7 @@ class GroupRepository extends ChangeNotifier {
   }
 
   void _handleMessageReceived(GroupChatMessageReceivedEvent event) {
-    _logger.w("Nico, voici ton message: ${event.content}");
+    _logger.warning("Nico, voici ton message: ${event.content}");
     notifyListeners();
   }
 

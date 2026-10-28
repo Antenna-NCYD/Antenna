@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 
 import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/domain/models/chat_message.dart';
 
 class MessagesViewModel extends ChangeNotifier {
   final MessagesRepository messagesRepository;
+  final Logger _logger = Logger('antenna.messages');
 
   MessagesViewModel({
     required this.messagesRepository,
@@ -37,7 +39,8 @@ class MessagesViewModel extends ChangeNotifier {
 
     try {
       _messages = await messagesRepository.getMessages(conversationId);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      _logger.warning('Failed to load messages', error, stackTrace);
       _errorMessage = 'Unable to load messages!!';
     } finally {
       _isLoading = false;
@@ -65,7 +68,8 @@ class MessagesViewModel extends ChangeNotifier {
       notifyListeners();
 
       return true;
-    } catch (error) {
+    } catch (error, stackTrace) {
+      _logger.warning('Failed to send message', error, stackTrace);
       return false;
     } finally {
       _isSending = false;
