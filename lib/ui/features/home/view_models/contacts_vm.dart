@@ -23,6 +23,7 @@ class ContactsViewModel extends ChangeNotifier {
   }
 
   Future<List<GroupChat>> getGroups() async {
+    await _groupRepository.fetchGroups();
     final result = await _groupRepository.getGroups();
     return result;
   }
