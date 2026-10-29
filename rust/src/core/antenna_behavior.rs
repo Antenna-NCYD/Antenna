@@ -7,7 +7,7 @@ use std::time::Duration;
 use libp2p::swarm::behaviour::toggle::Toggle;
 
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
-pub const PUBLIC_IPFS: &str = "ipfs.io";
+pub const PUBLIC_IPFS: &str = "/dnsaddr/ipfs.io";
 
 #[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]

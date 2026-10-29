@@ -65,6 +65,8 @@ impl AntennaEngine {
         Ok(())
     }
 
+    /// Initiates a connection to the public IPFS node.
+    /// If successful, it should trigger RoutingUpdated event for kademlia.
     pub fn dial_dht(&mut self) -> anyhow::Result<()> {
         match PUBLIC_IPFS.parse::<Multiaddr>() {
             Ok(addr) => {
