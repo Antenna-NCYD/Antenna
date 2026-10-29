@@ -164,7 +164,7 @@ class _Discovery extends State<Discovery> {
                     border: OutlineInputBorder(),
                     labelText: 'Group name',
                   ),
-                )
+                ),
               ],
             ),
           ),

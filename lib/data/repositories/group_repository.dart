@@ -27,7 +27,7 @@ class GroupRepository extends ChangeNotifier {
 
   Future<void> _handleAddedToGroup(GroupChatJoinedEvent event) async {
     await _db.managers.groupChats.create(
-          (groupChat) => groupChat(chatId: event.chatId, name: event.name),
+      (groupChat) => groupChat(chatId: event.chatId, name: event.name),
     );
     notifyListeners();
   }
@@ -43,11 +43,15 @@ class GroupRepository extends ChangeNotifier {
     ); // on utilise v4 parce que c'est un crypto random
 
     await _db.managers.groupChats.create(
-          (groupChat) => groupChat(chatId: chatID, name: groupName),
+      (groupChat) => groupChat(chatId: chatID, name: groupName),
     );
 
     return _networkService.send(
-      CreateGroupChatCommand(chatId: chatID, peerIds: peerIds, chatName: groupName),
+      CreateGroupChatCommand(
+        chatId: chatID,
+        peerIds: peerIds,
+        chatName: groupName,
+      ),
     );
   }
 
@@ -57,9 +61,17 @@ class GroupRepository extends ChangeNotifier {
     );
   }
 
-  Future<void> inviteToGroupChat(String chatID, Set<String> peerIds, String groupName) async {
+  Future<void> inviteToGroupChat(
+    String chatID,
+    Set<String> peerIds,
+    String groupName,
+  ) async {
     return _networkService.send(
-      InviteToGroupChatCommand(chatId: chatID, peerIds: peerIds, chatName: groupName),
+      InviteToGroupChatCommand(
+        chatId: chatID,
+        peerIds: peerIds,
+        chatName: groupName,
+      ),
     );
   }
 
@@ -70,9 +82,7 @@ class GroupRepository extends ChangeNotifier {
   Future<void> fetchGroups() async {
     final rows = await _db.managers.groupChats.get();
 
-    _groups = rows
-        .map((row) => row.toDomain())
-        .toList();
+    _groups = rows.map((row) => row.toDomain()).toList();
   }
 
   @override

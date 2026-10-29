@@ -7,5 +7,5 @@ class GroupChats extends Table {
   TextColumn get name => text()();
 
   @override
-  Set<Column> get primaryKey => { chatId };
+  Set<Column> get primaryKey => {chatId};
 }

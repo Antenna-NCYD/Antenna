@@ -24,7 +24,9 @@ void configureConnection(CommonDatabase rawDb) {
   rawDb.execute('PRAGMA journal_mode = WAL;');
 }
 
-@DriftDatabase(tables: [ExampleEntries, Messages, Profiles, GroupChats, GroupMembers])
+@DriftDatabase(
+  tables: [ExampleEntries, Messages, Profiles, GroupChats, GroupMembers],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.validateSchemaOnOpen = kDebugMode});
 

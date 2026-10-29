@@ -3,9 +3,6 @@ import '../service/database/app_database.dart';
 
 extension GroupChatRowMapper on GroupChatRow {
   GroupChat toDomain() {
-    return GroupChat(
-      chatId: chatId,
-      name: name,
-    );
+    return GroupChat(chatId: chatId, name: name);
   }
 }
