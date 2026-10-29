@@ -10,17 +10,19 @@ impl AntennaEngine {
         &mut self,
         chat_id: String,
         peer_ids: HashSet<String>,
+        chat_name: String
     ) {
         let topic = gossipsub::IdentTopic::new(&chat_id);
         let _ = self.swarm.behaviour_mut().gossipsub.subscribe(&topic);
 
-        self.handle_command_group_chat_invite(chat_id, peer_ids);
+        self.handle_command_group_chat_invite(chat_id, peer_ids, chat_name);
     }
 
     pub(super) fn handle_command_group_chat_invite(
         &mut self,
         chat_id: String,
         peer_ids: HashSet<String>,
+        chat_name: String
     ) {
         for string_peer_id in peer_ids {
             let Ok(peer_id) = string_peer_id.parse::<PeerId>() else {
@@ -30,6 +32,7 @@ impl AntennaEngine {
                 &peer_id,
                 AntennaSignalingRequest::GroupChatInvite {
                     chat_id: chat_id.clone(),
+                    chat_name: chat_name.clone(),
                 },
             );
         }

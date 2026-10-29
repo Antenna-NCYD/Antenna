@@ -32,11 +32,11 @@ impl AntennaEngine {
             AntennaDomainCommand::SyncProfile { info } => self.profile.update(info),
 
             // Group Chat
-            AntennaDomainCommand::CreateGroupChat { chat_id, peer_ids } => {
-                (self).handle_command_create_group_chat(chat_id, peer_ids)
+            AntennaDomainCommand::CreateGroupChat { chat_id, peer_ids, chat_name } => {
+                (self).handle_command_create_group_chat(chat_id, peer_ids, chat_name)
             }
-            AntennaDomainCommand::InviteToGroupChat { chat_id, peer_ids } => {
-                (self).handle_command_group_chat_invite(chat_id, peer_ids)
+            AntennaDomainCommand::InviteToGroupChat { chat_id, peer_ids, chat_name } => {
+                (self).handle_command_group_chat_invite(chat_id, peer_ids, chat_name)
             }
             AntennaDomainCommand::SendGroupChatMessage { chat_id, content } => {
                 (self).handle_send_group_chat_message(chat_id, content)

@@ -1,3 +1,4 @@
+import 'package:antenna/data/service/database/app_database.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
 import 'package:antenna/domain/models/group_chat.dart';
 import 'package:flutter/cupertino.dart';
@@ -7,14 +8,11 @@ import 'package:uuid/rng.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/antenna_commands.g.dart';
+import '../mappers/group_chat_mapper.dart';
 import '../service/network_service.dart';
 
 class GroupRepository extends ChangeNotifier {
-  final Logger _logger = Logger();
-  final NetworkService _networkService;
-  final List<GroupChat> _groups = [];
-
-  GroupRepository(this._networkService) {
+  GroupRepository(this._db, this._networkService) {
     _networkService.on<GroupChatJoinedEvent>(this, _handleAddedToGroup);
     _networkService.on<GroupChatMessageReceivedEvent>(
       this,
@@ -22,8 +20,15 @@ class GroupRepository extends ChangeNotifier {
     );
   }
 
-  void _handleAddedToGroup(GroupChatJoinedEvent event) {
-    addToGroups(chatID: event.chatId);
+  final Logger _logger = Logger();
+  final NetworkService _networkService;
+  late List<GroupChat> _groups = [];
+  final AppDatabase _db;
+
+  Future<void> _handleAddedToGroup(GroupChatJoinedEvent event) async {
+    await _db.managers.groupChats.create(
+          (groupChat) => groupChat(chatId: event.chatId, name: event.name),
+    );
     notifyListeners();
   }
 
@@ -32,13 +37,17 @@ class GroupRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> createGroup(Set<String> peerIds) async {
+  Future<void> createGroup(Set<String> peerIds, String groupName) async {
     final chatID = Uuid().v4(
       config: V4Options(null, CryptoRNG()),
     ); // on utilise v4 parce que c'est un crypto random
-    addToGroups(chatID: chatID);
+
+    await _db.managers.groupChats.create(
+          (groupChat) => groupChat(chatId: chatID, name: groupName),
+    );
+
     return _networkService.send(
-      CreateGroupChatCommand(chatId: chatID, peerIds: peerIds),
+      CreateGroupChatCommand(chatId: chatID, peerIds: peerIds, chatName: groupName),
     );
   }
 
@@ -48,9 +57,9 @@ class GroupRepository extends ChangeNotifier {
     );
   }
 
-  Future<void> inviteToGroupChat(String chatID, Set<String> peerIds) async {
+  Future<void> inviteToGroupChat(String chatID, Set<String> peerIds, String groupName) async {
     return _networkService.send(
-      InviteToGroupChatCommand(chatId: chatID, peerIds: peerIds),
+      InviteToGroupChatCommand(chatId: chatID, peerIds: peerIds, chatName: groupName),
     );
   }
 
@@ -58,9 +67,12 @@ class GroupRepository extends ChangeNotifier {
     return _groups;
   }
 
-  Future<void> addToGroups({required String chatID}) async {
-    final groupChat = GroupChat(chatID: chatID);
-    _groups.add(groupChat);
+  Future<void> fetchGroups() async {
+    final rows = await _db.managers.groupChats.get();
+
+    _groups = rows
+        .map((row) => row.toDomain())
+        .toList();
   }
 
   @override

@@ -3,7 +3,7 @@ use crate::core::antenna_engine::AntennaEngine;
 use libp2p::gossipsub;
 
 impl AntennaEngine {
-    pub(super) fn handle_group_chat_invited(&mut self, chat_id: String) {
+    pub(super) fn handle_group_chat_invited(&mut self, chat_id: String, name: String) {
         if let Ok(sub_confirm) = self
             .swarm
             .behaviour_mut()
@@ -12,7 +12,7 @@ impl AntennaEngine {
         {
             if sub_confirm {
                 self.event_sink
-                    .emit(AntennaDomainEvent::GroupChatJoined { chat_id })
+                    .emit(AntennaDomainEvent::GroupChatJoined { chat_id, name })
             }
         }
     }
