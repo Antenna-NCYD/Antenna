@@ -36,62 +36,6 @@ class _Discovery extends State<Discovery> {
     });
   }
 
-  void _openPopup(BuildContext pageContext, DiscoveredPeer peer) {
-    showDialog(
-      context: pageContext,
-      barrierDismissible: true,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Center(child: Text(peer.label)),
-          content: const Text(
-            'This is the content inside your pop-up window.',
-            textAlign: TextAlign.center,
-          ),
-          actions: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.of(dialogContext).pop();
-
-                    if (pageContext.mounted) {
-                      Navigator.push(pageContext, _createMeeting(peer));
-                    }
-                  },
-                  icon: const Icon(Icons.call),
-                  tooltip: 'Call',
-                ),
-                const SizedBox(width: 16),
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.add_ic_call_rounded),
-                  tooltip: 'Add contact',
-                ),
-                const SizedBox(width: 16),
-                IconButton(
-                  onPressed: () {
-                    Navigator.of(dialogContext).pop();
-                    _openMessages(pageContext, peer);
-                  },
-                  icon: const Icon(Icons.message_rounded),
-                  tooltip: 'Message',
-                ),
-              ],
-            ),
-
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-              },
-              child: const Text('Close'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   void _openGroupPopup(BuildContext pageContext, DiscoveredPeer peer) {
     showDialog(
       context: pageContext,
@@ -217,16 +161,65 @@ class _Discovery extends State<Discovery> {
 
               return ListTile(
                 title: Text(peer.label),
-                onTap: () {
-                  _openPopup(context, peer);
-                },
-                trailing: PopupMenuButton<ListTileTitleAlignment>(
-                  onSelected: (ListTileTitleAlignment? value) {
-                    setState(() {
-                      titleAlignment = value;
-                    });
-                  },
-                  itemBuilder: (BuildContext context) =>
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        Navigator.push(context, _createMeeting(peer));
+                      },
+                      icon: const Icon(
+                        Icons.call,
+                        size:20,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Call',
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      onPressed: () {},
+                      icon: const Icon(
+                        Icons.add_ic_call_rounded,
+                        size:20,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Add contact',
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      onPressed: () {
+                        _openMessages(context, peer);
+                      },
+                      icon: const Icon(
+                        Icons.message_rounded,
+                        size: 20,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Message',
+                    ),
+                    const SizedBox(width: 4),
+                    PopupMenuButton<ListTileTitleAlignment>(
+                      onSelected: (ListTileTitleAlignment? value) {
+                        setState(() {
+                          titleAlignment = value;
+                        });
+                      },
+                      itemBuilder: (BuildContext context) =>
                       <PopupMenuEntry<ListTileTitleAlignment>>[
                         PopupMenuItem<ListTileTitleAlignment>(
                           value: ListTileTitleAlignment.threeLine,
@@ -243,6 +236,8 @@ class _Discovery extends State<Discovery> {
                           },
                         ),
                       ],
+                    ),
+                  ],
                 ),
               );
             },
