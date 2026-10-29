@@ -7,7 +7,7 @@ import 'package:logging/logging.dart';
 typedef PeerId = String;
 
 class DiscoveryRepository extends ChangeNotifier {
-  final Logger _logger = Logger('antenna.discovery');
+  final Logger _logger = Logger('antenna.discovery.repository');
   final NetworkService _networkService;
 
   final Map<PeerId, DiscoveredPeer> _discoveredPeers =

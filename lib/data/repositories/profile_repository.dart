@@ -14,7 +14,7 @@ class ProfileRepository {
   final AppDatabase _db;
   final NetworkService _networkService;
   final AntennaConfig _antennaConfig;
-  final Logger _logger = Logger('antenna.profile');
+  final Logger _logger = Logger('antenna.profile.repository');
 
   Future<Profile?> getProfile() async {
     final profiles = await _db.managers.profiles.get();

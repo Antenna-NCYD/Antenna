@@ -20,7 +20,7 @@ class GroupRepository extends ChangeNotifier {
     );
   }
 
-  final Logger _logger = Logger('antenna.group');
+  final Logger _logger = Logger('antenna.group.repository');
   final NetworkService _networkService;
   late List<GroupChat> _groups = [];
   final AppDatabase _db;

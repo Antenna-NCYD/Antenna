@@ -92,7 +92,7 @@ impl AntennaEngine {
                 ..
             } => {
                 if num_established.get() == 1 {
-                    tracing::info!(
+                    tracing::debug!(
                         peer = %peer_id,
                         address = %endpoint.get_remote_address(),
                         "peer connected"
@@ -111,7 +111,7 @@ impl AntennaEngine {
             } => {
                 let cause = cause.map(tracing::field::display);
                 if num_established == 0 {
-                    tracing::info!(peer = %peer_id, cause, "peer disconnected");
+                    tracing::debug!(peer = %peer_id, cause, "peer disconnected");
                 } else {
                     tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
                 }
