@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -52,12 +53,22 @@ void setupLogging() {
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
-    _errorLogger.severe('Flutter error: ${details.exceptionAsString()}');
+    _errorLogger.severe('Flutter error', details.exception, details.stack);
   };
   PlatformDispatcher.instance.onError = (error, stackTrace) {
     _errorLogger.severe('Uncaught error', error, stackTrace);
     return true;
   };
+}
+
+Future<Never> exitOnFatalError(
+  String message,
+  Object error,
+  StackTrace stackTrace,
+) async {
+  _errorLogger.severe(message, error, stackTrace);
+  await debugPrintDone;
+  exit(1);
 }
 
 void _printLog(LogRecord record) {

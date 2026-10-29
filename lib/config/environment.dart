@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart';
+
 enum AppEnvironment { development, release }
 
-const AppEnvironment currentEnvironment = AppEnvironment.development;
+const AppEnvironment currentEnvironment = kReleaseMode
+    ? AppEnvironment.release
+    : AppEnvironment.development;
 
 final class AppConfig {
   const AppConfig({required this.environment, required this.enableLogs});

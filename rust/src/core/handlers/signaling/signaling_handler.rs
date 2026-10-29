@@ -111,7 +111,7 @@ impl AntennaEngine {
 
             // Group chat
             AntennaSignalingRequest::GroupChatInvite { chat_id, chat_name } => {
-                (self).handle_group_chat_invited(chat_id, chat_name);
+                (self).handle_group_chat_invited(chat_id, chat_name, channel);
             }
 
             // Direct message
@@ -171,6 +171,14 @@ impl AntennaEngine {
             AntennaSignalingResponse::PeerInfo { info } => {
                 self.handle_discovery_peer_info_response(from_peer_id, info)
             }
+            AntennaSignalingResponse::PeerInfoUnavailable => {
+                tracing::debug!(peer = %from_peer_id, "peer has no profile yet");
+            }
+
+            AntennaSignalingResponse::GroupChatInviteReceived => {
+                tracing::debug!(peer = %from_peer_id, "group chat invite received by peer");
+            }
+
             AntennaSignalingResponse::DirectMessageAcknowledged { message_id } => {
                 tracing::warn!(
                     peer = %from_peer_id,

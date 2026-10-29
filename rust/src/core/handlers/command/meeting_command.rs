@@ -1,17 +1,16 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
+use anyhow::Context;
 use libp2p::PeerId;
 
 impl AntennaEngine {
-    pub(super) fn handle_command_send_call_offer(&mut self, target_peer_id: &String, sdp: String) {
-        let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
-            tracing::warn!(peer_id = %target_peer_id, "StartCall: invalid peer id");
-            self.event_sink.emit(AntennaDomainEvent::Text(format!(
-                "StartCall: invalid peer_id ({target_peer_id})"
-            )));
-            return;
-        };
+    pub(super) fn handle_command_send_call_offer(
+        &mut self,
+        target_peer_id: &str,
+        sdp: String,
+    ) -> anyhow::Result<()> {
+        let peer_id: PeerId = target_peer_id.parse().context("invalid peer id")?;
 
         tracing::info!(peer = %peer_id, "call offer sent");
         self.event_sink.emit(AntennaDomainEvent::CallingPeer {
@@ -25,53 +24,58 @@ impl AntennaEngine {
             .behaviour_mut()
             .signaling
             .send_request(&peer_id, req);
+        Ok(())
     }
 
-    pub(super) fn handle_command_accept_call(&mut self, target_peer_id: &String, sdp: String) {
+    pub(super) fn handle_command_accept_call(
+        &mut self,
+        target_peer_id: &str,
+        sdp: String,
+    ) -> anyhow::Result<()> {
         tracing::info!(peer = %target_peer_id, "call accepted");
         let req = AntennaSignalingRequest::CallAccepted { sdp };
-        self.send_request(target_peer_id, req);
+        self.send_request(target_peer_id, req)
     }
 
-    pub(super) fn handle_command_end_call(&mut self, target_peer_id: &String) {
+    pub(super) fn handle_command_end_call(&mut self, target_peer_id: &str) -> anyhow::Result<()> {
         tracing::info!(peer = %target_peer_id, "call ended");
         let req = AntennaSignalingRequest::CallEnded;
-        self.send_request(target_peer_id, req);
+        self.send_request(target_peer_id, req)?;
 
         // The request has been sent, so we can emit the event
         // to end the call still open with flutter webrtc.
         self.event_sink.emit(AntennaDomainEvent::CallEnded {
             peer_id: target_peer_id.to_string(),
         });
+        Ok(())
     }
 
     pub(super) fn handle_command_send_ice_candidate(
         &mut self,
-        target_peer_id: &String,
+        target_peer_id: &str,
         candidate: String,
         sdp_m_line_index: i32,
         sdp_m_id: String,
-    ) {
+    ) -> anyhow::Result<()> {
         let req = AntennaSignalingRequest::IceCandidate {
             candidate,
             sdp_m_line_index,
             sdp_m_id,
         };
-        self.send_request(target_peer_id, req);
+        self.send_request(target_peer_id, req)
     }
 
-    fn send_request(&mut self, target_peer_id: &String, req: AntennaSignalingRequest) {
-        let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
-            tracing::warn!(peer_id = %target_peer_id, "call signaling: invalid peer id");
-            self.event_sink.emit(AntennaDomainEvent::Text(format!(
-                "invalid peer_id ({target_peer_id})"
-            )));
-            return;
-        };
+    fn send_request(
+        &mut self,
+        target_peer_id: &str,
+        req: AntennaSignalingRequest,
+    ) -> anyhow::Result<()> {
+        let peer_id: PeerId = target_peer_id.parse().context("invalid peer id")?;
         let _ = self
             .swarm
             .behaviour_mut()
             .signaling
             .send_request(&peer_id, req);
+        Ok(())
     }
 }

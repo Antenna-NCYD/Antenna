@@ -16,7 +16,6 @@ class MessagesRepository extends ChangeNotifier {
     this._profileRepository,
   ) {
     _networkService.on<DirectMessageReceivedEvent>(
-      this,
       _handleDirectMessageReceived,
     );
   }
@@ -73,58 +72,49 @@ class MessagesRepository extends ChangeNotifier {
   Future<void> _handleDirectMessageReceived(
     DirectMessageReceivedEvent event,
   ) async {
-    try {
-      final profile = await _profileRepository.getProfile();
+    final profile = await _profileRepository.getProfile();
 
-      if (_disposed) {
-        return;
-      }
-
-      if (profile == null || profile.peerId.isEmpty) {
-        _logger.warning(
-          'Cannot store incoming direct message: local profile unavailable',
-        );
-        return;
-      }
-
-      final message = ChatMessage(
-        id: event.messageId,
-        conversationId: directConversationId(profile.peerId, event.peerId),
-        senderId: event.peerId,
-        receiverId: profile.peerId,
-        content: event.content,
-        sentAt: DateTime.now(), //reception time
-        isRead: false,
-      );
-
-      final added = _messagesService.addReceivedMessage(message);
-
-      if (!added) {
-        _logger.fine(
-          'Duplicate direct message ignored: messageId=${event.messageId}',
-        );
-        return;
-      }
-
-      _logger.fine(
-        'Incoming direct message stored in memory: '
-        'messageId=${event.messageId}, peerId=${event.peerId}',
-      );
-
-      notifyListeners();
-    } catch (error, stackTrace) {
-      _logger.warning(
-        'Failed to store incoming direct message',
-        error,
-        stackTrace,
-      );
+    if (_disposed) {
+      return;
     }
+
+    if (profile == null || profile.peerId.isEmpty) {
+      _logger.warning(
+        'Cannot store incoming direct message: local profile unavailable',
+      );
+      return;
+    }
+
+    final message = ChatMessage(
+      id: event.messageId,
+      conversationId: directConversationId(profile.peerId, event.peerId),
+      senderId: event.peerId,
+      receiverId: profile.peerId,
+      content: event.content,
+      sentAt: DateTime.now(), //reception time
+      isRead: false,
+    );
+
+    final added = _messagesService.addReceivedMessage(message);
+
+    if (!added) {
+      _logger.fine(
+        'Duplicate direct message ignored: messageId=${event.messageId}',
+      );
+      return;
+    }
+
+    _logger.fine(
+      'Incoming direct message stored in memory: '
+      'messageId=${event.messageId}, peerId=${event.peerId}',
+    );
+
+    notifyListeners();
   }
 
   @override
   void dispose() {
     _disposed = true;
-    _networkService.off(this);
     super.dispose();
   }
 }

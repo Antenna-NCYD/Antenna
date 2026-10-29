@@ -27,7 +27,7 @@
 
 // Section: imports
 
-use crate::api::antenna_initiator::*;
+use crate::api::antenna_engine::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 333580518;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1264212932;
 
 // Section: executor
 
@@ -48,7 +48,7 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
-fn wire__crate__api__antenna_initiator__AntennaInitiator_check_startup_impl(
+fn wire__crate__api__antenna_engine__AntennaEngineHandle_send_command_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -56,7 +56,7 @@ fn wire__crate__api__antenna_initiator__AntennaInitiator_check_startup_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "AntennaInitiator_check_startup",
+            debug_name: "AntennaEngineHandle_send_command",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -71,12 +71,15 @@ fn wire__crate__api__antenna_initiator__AntennaInitiator_check_startup_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>,
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>,
             >>::sse_decode(&mut deserializer);
-            let api_peer_id = <String>::sse_decode(&mut deserializer);
+            let api_command =
+                <crate::api::antenna_domain_command::AntennaDomainCommand>::sse_decode(
+                    &mut deserializer,
+                );
             deserializer.end();
             move |context| async move {
-                transform_result_sse::<_, ()>(
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || async move {
                         let mut api_that_guard = None;
                         let decode_indices_ =
@@ -95,77 +98,10 @@ fn wire__crate__api__antenna_initiator__AntennaInitiator_check_startup_impl(
                             }
                         }
                         let api_that_guard = api_that_guard.unwrap();
-                        let output_ok = Ok::<_, ()>(
-                            crate::api::antenna_initiator::AntennaInitiator::check_startup(
-                                &*api_that_guard,
-                                api_peer_id,
-                            )
-                            .await,
-                        )?;
-                        std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
-                )
-            }
-        },
-    )
-}
-fn wire__crate__api__antenna_initiator__AntennaInitiator_initialize_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "AntennaInitiator_initialize",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>,
-            >>::sse_decode(&mut deserializer);
-            let api_sink = <StreamSink<
-                crate::api::antenna_domain_event::AntennaDomainEvent,
-                flutter_rust_bridge::for_generated::SseCodec,
-            >>::sse_decode(&mut deserializer);
-            let api_peer_id = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| async move {
-                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
-                    (move || async move {
-                        let mut api_that_guard = None;
-                        let decode_indices_ =
-                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
-                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                    &api_that, 0, true,
-                                )],
-                            );
-                        for i in decode_indices_ {
-                            match i {
-                                0 => {
-                                    api_that_guard =
-                                        Some(api_that.lockable_decode_async_ref_mut().await)
-                                }
-                                _ => unreachable!(),
-                            }
-                        }
-                        let mut api_that_guard = api_that_guard.unwrap();
                         let output_ok =
-                            crate::api::antenna_initiator::AntennaInitiator::initialize(
-                                &mut *api_that_guard,
-                                api_sink,
-                                api_peer_id,
+                            crate::api::antenna_engine::AntennaEngineHandle::send_command(
+                                &*api_that_guard,
+                                api_command,
                             )
                             .await?;
                         std::result::Result::Ok(output_ok)
@@ -176,15 +112,15 @@ fn wire__crate__api__antenna_initiator__AntennaInitiator_initialize_impl(
         },
     )
 }
-fn wire__crate__api__antenna_initiator__AntennaInitiator_new_impl(
+fn wire__crate__api__antenna_engine__AntennaEngineHandle_start_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "AntennaInitiator_new",
+            debug_name: "AntennaEngineHandle_start",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -198,72 +134,20 @@ fn wire__crate__api__antenna_initiator__AntennaInitiator_new_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_config =
-                <crate::api::antenna_config::AntennaConfig>::sse_decode(&mut deserializer);
+            let api_setup =
+                <crate::api::antenna_engine::AntennaEngineSetup>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(
-                        crate::api::antenna_initiator::AntennaInitiator::new(api_config),
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__antenna_initiator__AntennaInitiator_send_command_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "AntennaInitiator_send_command",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
+            move |context| async move {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::antenna_engine::AntennaEngineHandle::start(api_setup)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
                 )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>,
-            >>::sse_decode(&mut deserializer);
-            let api_command =
-                <crate::api::antenna_domain_command::AntennaDomainCommand>::sse_decode(
-                    &mut deserializer,
-                );
-            deserializer.end();
-            transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
-                (move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::antenna_initiator::AntennaInitiator::send_command(
-                        &*api_that_guard,
-                        api_command,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })(),
-            )
+            }
         },
     )
 }
@@ -273,7 +157,7 @@ fn wire__crate__api__antenna_identity__create_identity_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "create_identity",
             port: Some(port_),
@@ -292,14 +176,12 @@ fn wire__crate__api__antenna_identity__create_identity_impl(
             let api_config =
                 <crate::api::antenna_config::AntennaConfig>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| async move {
+            move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
-                    (move || async move {
-                        let output_ok =
-                            crate::api::antenna_identity::create_identity(api_config).await?;
+                    (move || {
+                        let output_ok = crate::api::antenna_identity::create_identity(api_config)?;
                         std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
+                    })(),
                 )
             }
         },
@@ -435,6 +317,44 @@ fn wire__crate__api__logging__frb_internal_logging_setup_dart_logging_output_imp
         },
     )
 }
+fn wire__crate__api__antenna_identity__has_identity_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "has_identity",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_config =
+                <crate::api::antenna_config::AntennaConfig>::sse_decode(&mut deserializer);
+            let api_peer_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok =
+                            crate::api::antenna_identity::has_identity(api_config, api_peer_id)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__init__init_app_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -505,7 +425,7 @@ fn wire__crate__api__logging__set_rust_log_level_impl(
 // Section: related_funcs
 
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
-    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>
 );
 
 // Section: dart2rust
@@ -518,18 +438,18 @@ impl SseDecode for flutter_rust_bridge::for_generated::anyhow::Error {
     }
 }
 
-impl SseDecode for AntennaInitiator {
+impl SseDecode for AntennaEngineHandle {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <RustOpaqueMoi<
-            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>,
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>,
         >>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
     }
 }
 
 impl SseDecode
-    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -774,22 +694,18 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
             }
             13 => {
                 let mut var_messageId = <String>::sse_decode(deserializer);
-                return crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageSent{message_id: var_messageId};
-            }
-            14 => {
-                let mut var_messageId = <String>::sse_decode(deserializer);
                 let mut var_chatId = <String>::sse_decode(deserializer);
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_content = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageReceived{message_id: var_messageId, chat_id: var_chatId, peer_id: var_peerId, content: var_content};
             }
-            15 => {
+            14 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_messageId = <String>::sse_decode(deserializer);
                 let mut var_content = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::DirectMessageReceived{peer_id: var_peerId, message_id: var_messageId, content: var_content};
             }
-            16 => {
+            15 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_messageId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::DirectMessageAcknowledged{peer_id: var_peerId, message_id: var_messageId};
@@ -798,6 +714,25 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseDecode for crate::api::antenna_engine::AntennaEngineSetup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_config = <crate::api::antenna_config::AntennaConfig>::sse_decode(deserializer);
+        let mut var_peerId = <String>::sse_decode(deserializer);
+        let mut var_profile = <crate::api::model::peer_info::PeerInfo>::sse_decode(deserializer);
+        let mut var_events = <StreamSink<
+            crate::api::antenna_domain_event::AntennaDomainEvent,
+            flutter_rust_bridge::for_generated::SseCodec,
+        >>::sse_decode(deserializer);
+        return crate::api::antenna_engine::AntennaEngineSetup {
+            config: var_config,
+            peer_id: var_peerId,
+            profile: var_profile,
+            events: var_events,
+        };
     }
 }
 
@@ -954,37 +889,34 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__antenna_initiator__AntennaInitiator_check_startup_impl(
+        1 => wire__crate__api__antenna_engine__AntennaEngineHandle_send_command_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        2 => wire__crate__api__antenna_initiator__AntennaInitiator_initialize_impl(
+        2 => wire__crate__api__antenna_engine__AntennaEngineHandle_start_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        3 => wire__crate__api__antenna_initiator__AntennaInitiator_new_impl(
+        3 => wire__crate__api__antenna_identity__create_identity_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        5 => wire__crate__api__antenna_identity__create_identity_impl(
+        5 => wire__crate__api__logging__frb_internal_init_logger_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__logging__frb_internal_init_logger_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        10 => wire__crate__api__init__init_app_impl(port, ptr, rust_vec_len, data_len),
+        8 => {
+            wire__crate__api__antenna_identity__has_identity_impl(port, ptr, rust_vec_len, data_len)
+        }
+        9 => wire__crate__api__init__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -997,25 +929,20 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        4 => wire__crate__api__antenna_initiator__AntennaInitiator_send_command_impl(
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        6 => {
+        4 => {
             wire__crate__api__logging__frb_internal_dispose_logger_impl(ptr, rust_vec_len, data_len)
         }
-        8 => wire__crate__api__logging__frb_internal_logging_max_level_impl(
+        6 => wire__crate__api__logging__frb_internal_logging_max_level_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__logging__frb_internal_logging_setup_dart_logging_output_impl(
+        7 => wire__crate__api__logging__frb_internal_logging_setup_dart_logging_output_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__logging__set_rust_log_level_impl(ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__logging__set_rust_log_level_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1023,16 +950,19 @@ fn pde_ffi_dispatcher_sync_impl(
 // Section: rust2dart
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<AntennaInitiator> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<AntennaEngineHandle> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
             .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<AntennaInitiator> {}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<AntennaEngineHandle>
+{
+}
 
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<AntennaInitiator>> for AntennaInitiator {
-    fn into_into_dart(self) -> FrbWrapper<AntennaInitiator> {
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<AntennaEngineHandle>> for AntennaEngineHandle {
+    fn into_into_dart(self) -> FrbWrapper<AntennaEngineHandle> {
         self.into()
     }
 }
@@ -1251,16 +1181,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
                 name.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageSent {
-                message_id,
-            } => [13.into_dart(), message_id.into_into_dart().into_dart()].into_dart(),
             crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageReceived {
                 message_id,
                 chat_id,
                 peer_id,
                 content,
             } => [
-                14.into_dart(),
+                13.into_dart(),
                 message_id.into_into_dart().into_dart(),
                 chat_id.into_into_dart().into_dart(),
                 peer_id.into_into_dart().into_dart(),
@@ -1272,7 +1199,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
                 message_id,
                 content,
             } => [
-                15.into_dart(),
+                14.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 message_id.into_into_dart().into_dart(),
                 content.into_into_dart().into_dart(),
@@ -1282,7 +1209,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
                 peer_id,
                 message_id,
             } => [
-                16.into_dart(),
+                15.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 message_id.into_into_dart().into_dart(),
             ]
@@ -1301,6 +1228,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::antenna_domain_event::Antenna
     for crate::api::antenna_domain_event::AntennaDomainEvent
 {
     fn into_into_dart(self) -> crate::api::antenna_domain_event::AntennaDomainEvent {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::antenna_engine::AntennaEngineSetup {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.config.into_into_dart().into_dart(),
+            self.peer_id.into_into_dart().into_dart(),
+            self.profile.into_into_dart().into_dart(),
+            self.events.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::antenna_engine::AntennaEngineSetup
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::antenna_engine::AntennaEngineSetup>
+    for crate::api::antenna_engine::AntennaEngineSetup
+{
+    fn into_into_dart(self) -> crate::api::antenna_engine::AntennaEngineSetup {
         self
     }
 }
@@ -1404,15 +1354,15 @@ impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
     }
 }
 
-impl SseEncode for AntennaInitiator {
+impl SseEncode for AntennaEngineHandle {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
     }
 }
 
 impl SseEncode
-    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1647,19 +1597,13 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 <String>::sse_encode(chat_id, serializer);
                 <String>::sse_encode(name, serializer);
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageSent {
-                message_id,
-            } => {
-                <i32>::sse_encode(13, serializer);
-                <String>::sse_encode(message_id, serializer);
-            }
             crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatMessageReceived {
                 message_id,
                 chat_id,
                 peer_id,
                 content,
             } => {
-                <i32>::sse_encode(14, serializer);
+                <i32>::sse_encode(13, serializer);
                 <String>::sse_encode(message_id, serializer);
                 <String>::sse_encode(chat_id, serializer);
                 <String>::sse_encode(peer_id, serializer);
@@ -1670,7 +1614,7 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 message_id,
                 content,
             } => {
-                <i32>::sse_encode(15, serializer);
+                <i32>::sse_encode(14, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(message_id, serializer);
                 <String>::sse_encode(content, serializer);
@@ -1679,7 +1623,7 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 peer_id,
                 message_id,
             } => {
-                <i32>::sse_encode(16, serializer);
+                <i32>::sse_encode(15, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(message_id, serializer);
             }
@@ -1687,6 +1631,19 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseEncode for crate::api::antenna_engine::AntennaEngineSetup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::antenna_config::AntennaConfig>::sse_encode(self.config, serializer);
+        <String>::sse_encode(self.peer_id, serializer);
+        <crate::api::model::peer_info::PeerInfo>::sse_encode(self.profile, serializer);
+        <StreamSink<
+            crate::api::antenna_domain_event::AntennaDomainEvent,
+            flutter_rust_bridge::for_generated::SseCodec,
+        >>::sse_encode(self.events, serializer);
     }
 }
 
@@ -1836,7 +1793,7 @@ mod io {
     // Section: imports
 
     use super::*;
-    use crate::api::antenna_initiator::*;
+    use crate::api::antenna_engine::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -1848,17 +1805,17 @@ mod io {
     flutter_rust_bridge::frb_generated_boilerplate_io!();
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_antenna_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
+    pub extern "C" fn frbgen_antenna_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaEngineHandle(
         ptr: *const std::ffi::c_void,
     ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>::increment_strong_count(ptr as _);
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>>::increment_strong_count(ptr as _);
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_antenna_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
+    pub extern "C" fn frbgen_antenna_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaEngineHandle(
         ptr: *const std::ffi::c_void,
     ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>::decrement_strong_count(ptr as _);
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>>::decrement_strong_count(ptr as _);
     }
 }
 #[cfg(not(target_family = "wasm"))]
@@ -1873,7 +1830,7 @@ mod web {
     // Section: imports
 
     use super::*;
-    use crate::api::antenna_initiator::*;
+    use crate::api::antenna_engine::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -1887,17 +1844,17 @@ mod web {
     flutter_rust_bridge::frb_generated_boilerplate_web!();
 
     #[wasm_bindgen]
-    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaEngineHandle(
         ptr: *const std::ffi::c_void,
     ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>::increment_strong_count(ptr as _);
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>>::increment_strong_count(ptr as _);
     }
 
     #[wasm_bindgen]
-    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaInitiator(
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAntennaEngineHandle(
         ptr: *const std::ffi::c_void,
     ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaInitiator>>::decrement_strong_count(ptr as _);
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<AntennaEngineHandle>>::decrement_strong_count(ptr as _);
     }
 }
 #[cfg(target_family = "wasm")]

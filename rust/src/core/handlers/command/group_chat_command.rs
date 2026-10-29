@@ -1,6 +1,6 @@
-use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
+use anyhow::Context;
 use libp2p::gossipsub;
 use libp2p::PeerId;
 use std::collections::HashSet;
@@ -11,14 +11,15 @@ impl AntennaEngine {
         chat_id: String,
         peer_ids: HashSet<String>,
         chat_name: String,
-    ) {
+    ) -> anyhow::Result<()> {
         let topic = gossipsub::IdentTopic::new(&chat_id);
-        match self.swarm.behaviour_mut().gossipsub.subscribe(&topic) {
-            Ok(_) => tracing::debug!(%chat_id, peers = peer_ids.len(), "group chat created"),
-            Err(error) => tracing::warn!(%chat_id, %error, "group chat subscription failed"),
-        }
-
-        self.handle_command_group_chat_invite(chat_id, peer_ids, chat_name);
+        self.swarm
+            .behaviour_mut()
+            .gossipsub
+            .subscribe(&topic)
+            .context("joining group chat")?;
+        tracing::debug!(%chat_id, peers = peer_ids.len(), "group chat created");
+        self.handle_command_group_chat_invite(chat_id, peer_ids, chat_name)
     }
 
     pub(super) fn handle_command_group_chat_invite(
@@ -26,16 +27,9 @@ impl AntennaEngine {
         chat_id: String,
         peer_ids: HashSet<String>,
         chat_name: String,
-    ) {
+    ) -> anyhow::Result<()> {
         for string_peer_id in peer_ids {
-            let Ok(peer_id) = string_peer_id.parse::<PeerId>() else {
-                tracing::warn!(
-                    %chat_id,
-                    peer_id = %string_peer_id,
-                    "group chat invite: invalid peer id"
-                );
-                continue;
-            };
+            let peer_id: PeerId = string_peer_id.parse().context("invalid peer id")?;
             let _ = self.swarm.behaviour_mut().signaling.send_request(
                 &peer_id,
                 AntennaSignalingRequest::GroupChatInvite {
@@ -44,56 +38,46 @@ impl AntennaEngine {
                 },
             );
         }
+        Ok(())
     }
 
-    pub(super) fn handle_command_quit_group_chat(&mut self, chat_id: String) {
-        match self
+    pub(super) fn handle_command_quit_group_chat(&mut self, chat_id: String) -> anyhow::Result<()> {
+        let was_subscribed = self
             .swarm
             .behaviour_mut()
             .gossipsub
-            .unsubscribe(&gossipsub::IdentTopic::new(&chat_id))
-        {
-            true => {
-                tracing::info!(%chat_id, "group chat left");
-            }
-            false => {
-                tracing::warn!(%chat_id, "group chat unsubscription failed")
-            }
-        }
+            .unsubscribe(&gossipsub::IdentTopic::new(&chat_id));
+        anyhow::ensure!(was_subscribed, "not subscribed to group chat {chat_id}");
+        tracing::info!(%chat_id, "group chat left");
+        Ok(())
     }
 
-    pub(super) fn handle_command_sub_to_topic(&mut self, chat_id: String) {
-        match self
+    pub(super) fn handle_command_sub_to_topic(&mut self, chat_id: String) -> anyhow::Result<()> {
+        let newly_joined = self
             .swarm
             .behaviour_mut()
             .gossipsub
             .subscribe(&gossipsub::IdentTopic::new(&chat_id))
-        {
-            Ok(true) => {
-                tracing::info!(%chat_id, "group chat joined");
-            }
-            Ok(false) => {}
-            Err(error) => tracing::warn!(%chat_id, %error, "group chat subscription failed"),
+            .context("subscribing to group chat")?;
+        if newly_joined {
+            tracing::info!(%chat_id, "group chat joined");
         }
+        Ok(())
     }
 
-    pub(super) fn handle_send_group_chat_message(&mut self, chat_id: String, content: String) {
+    pub(super) fn handle_send_group_chat_message(
+        &mut self,
+        chat_id: String,
+        content: String,
+    ) -> anyhow::Result<()> {
         let topic = gossipsub::IdentTopic::new(&chat_id);
-
-        match self
-            .swarm
+        self.swarm
             .behaviour_mut()
             .gossipsub
-            .publish(topic.clone(), content.as_bytes())
-        {
-            Ok(message_id) => {
-                tracing::debug!(%chat_id, bytes = content.len(), "group chat message sent");
-                self.event_sink
-                    .emit(AntennaDomainEvent::GroupChatMessageSent {
-                        message_id: message_id.to_string(),
-                    })
-            }
-            Err(error) => tracing::warn!(%chat_id, %error, "group chat publish failed"),
-        }
+            .publish(topic, content.as_bytes())
+            .context("publishing group chat message")?;
+
+        tracing::debug!(%chat_id, bytes = content.len(), "group chat message sent");
+        Ok(())
     }
 }
