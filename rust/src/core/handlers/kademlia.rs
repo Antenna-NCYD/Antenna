@@ -73,12 +73,11 @@ impl AntennaEngine {
 
     /// Publishes providers to the DHT.
     /// We send some of the peer's information, so it's possible for others to fetch it.
-    fn publish_providers(&mut self) {
+    pub(crate) fn publish_providers(&mut self) {
         if !self.is_bootstrapped {
             return;
         }
 
-        let Some(profile_info) = &self.profile.peer_info() else { return };
         let local_peer_id = self.swarm.local_peer_id().to_string();
         let kad = &mut self.swarm.behaviour_mut().kademlia;
 

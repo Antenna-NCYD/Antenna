@@ -9,6 +9,7 @@ use libp2p::core::transport::ListenerId;
 use libp2p::swarm::SwarmEvent;
 use libp2p::{Multiaddr, Swarm};
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::mpsc;
 
 #[flutter_rust_bridge::frb(ignore)]
@@ -99,10 +100,19 @@ impl AntennaEngine {
             "je suis: {}",
             self.swarm.local_peer_id()
         )));
+        // TODO : Should have an option to disable discovery from external peers. Something like "enable local discovery only"?
+        let mut discovery_tick = tokio::time::interval(Duration::from_secs(60));
         loop {
             tokio::select! {
                 Some(cmd) = self.domain_cmd_rx.recv() => self.handle_command_event(cmd),
                 swarm_event = self.swarm.select_next_some() => self.handle_swarm_event(swarm_event),
+                _ = discovery_tick.tick() => {
+                    if self.is_bootstrapped {
+                        self.discover_antenna_peers();
+                    } else {
+                        let _ = self.dial_dht();
+                    }
+                }
             }
         }
     }
@@ -130,9 +140,15 @@ impl AntennaEngine {
             SwarmEvent::ListenerClosed { .. } => {}
             SwarmEvent::ListenerError { .. } => {}
             SwarmEvent::Dialing { .. } => {}
-            SwarmEvent::NewExternalAddrCandidate { .. } => {}
-            SwarmEvent::ExternalAddrConfirmed { .. } => {}
-            SwarmEvent::ExternalAddrExpired { .. } => {}
+            SwarmEvent::NewExternalAddrCandidate { address } => {
+                self.swarm.add_external_address(address);
+            }
+            SwarmEvent::ExternalAddrConfirmed { .. } => {
+                self.publish_providers();
+            }
+            SwarmEvent::ExternalAddrExpired { .. } => {
+                self.publish_providers();
+            }
             SwarmEvent::NewExternalAddrOfPeer { .. } => {}
             _ => {}
         }
