@@ -10,7 +10,7 @@ impl AntennaEngine {
         &mut self,
         chat_id: String,
         peer_ids: HashSet<String>,
-        chat_name: String
+        chat_name: String,
     ) {
         let topic = gossipsub::IdentTopic::new(&chat_id);
         let _ = self.swarm.behaviour_mut().gossipsub.subscribe(&topic);
@@ -22,7 +22,7 @@ impl AntennaEngine {
         &mut self,
         chat_id: String,
         peer_ids: HashSet<String>,
-        chat_name: String
+        chat_name: String,
     ) {
         for string_peer_id in peer_ids {
             let Ok(peer_id) = string_peer_id.parse::<PeerId>() else {
