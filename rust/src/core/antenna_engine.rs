@@ -1,12 +1,12 @@
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
-use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent};
+use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent, PUBLIC_IPFS};
 use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::call_event_sink::CallEventSink;
 use futures::StreamExt;
 use libp2p::core::transport::ListenerId;
 use libp2p::swarm::SwarmEvent;
-use libp2p::Swarm;
+use libp2p::{Multiaddr, Swarm};
 use std::sync::Arc;
 use tokio::sync::mpsc;
 
@@ -17,6 +17,7 @@ pub struct AntennaEngine {
     pub(crate) event_sink: Arc<dyn CallEventSink>,
 
     listener_ids: Vec<ListenerId>,
+    pub(crate) is_bootstrapped: bool,
 
     pub(crate) profile: ProfileComponent,
 }
@@ -32,6 +33,7 @@ impl AntennaEngine {
             domain_cmd_rx,
             event_sink,
             listener_ids: Vec::new(),
+            is_bootstrapped: false,
             profile: ProfileComponent::default(),
         }
     }
@@ -60,6 +62,16 @@ impl AntennaEngine {
             self.swarm.remove_listener(*listener_id);
         }
         self.listener_ids.clear();
+        Ok(())
+    }
+
+    pub fn dial_dht(&mut self) -> anyhow::Result<()> {
+        match PUBLIC_IPFS.parse::<Multiaddr>() {
+            Ok(addr) => {
+                self.swarm.dial(addr)?;
+            }
+            Err(e) => return Err(e.into()),
+        }
         Ok(())
     }
 

@@ -1,0 +1,25 @@
+use std::net::{Ipv4Addr, Ipv6Addr};
+use libp2p::Multiaddr;
+use libp2p::multiaddr::Protocol;
+
+pub fn is_wan(addr: &Multiaddr) -> bool {
+    addr.iter().any(|p| -> bool {
+        match p {
+            Protocol::Dns(h) | Protocol::Dns4(h) | Protocol::Dns6(h) | Protocol::Dnsaddr(h) => {
+                let h = h.to_ascii_lowercase();
+                !h.contains("local") && !h.contains("lan")
+            }
+            Protocol::Ip4(ip) => is_public_ipv4(ip),
+            Protocol::Ip6(ip) => is_public_ipv6(ip),
+            _ => false
+        }
+    })
+}
+
+fn is_public_ipv4(ip: Ipv4Addr) -> bool {
+    !(ip.is_broadcast() || ip.is_private() || ip.is_loopback() || ip.is_link_local() || ip.is_multicast())
+}
+
+fn is_public_ipv6(ip: Ipv6Addr) -> bool {
+    !(ip.is_multicast() || ip.is_loopback() || ip.is_multicast() || ip.is_unique_local())
+}

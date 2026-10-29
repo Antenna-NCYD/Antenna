@@ -54,6 +54,7 @@ impl AntennaInitiator {
 
         let mut engine = AntennaEngine::new(swarm, domain_cmd_rx, sink_arc);
         engine.listen_default()?;
+        engine.dial_dht()?;
 
         // We use a physical thread, so it never gets dropped or pooled by foreign runtimes
         std::thread::spawn(move || {
@@ -86,6 +87,8 @@ impl AntennaInitiator {
             )
             .unwrap()
             .with_quic()
+            .with_dns()
+            .unwrap()
             .with_relay_client(noise::Config::new, yamux::Config::default)
             .unwrap()
             .with_behaviour(|key, relay_client| {

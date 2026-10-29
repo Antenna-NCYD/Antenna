@@ -22,6 +22,7 @@ impl AntennaEngine {
             AntennaBehaviourEvent::Identify(e) => self.handle_identify(e),
             AntennaBehaviourEvent::Signaling(e) => self.handle_signaling(e),
             AntennaBehaviourEvent::Gossipsub(e) => self.handle_gossipsub(e),
+            AntennaBehaviourEvent::Kademlia(e) => self.handle_kademlia(e),
             _ => {}
         }
     }

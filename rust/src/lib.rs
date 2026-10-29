@@ -7,3 +7,4 @@ pub mod core;
 pub mod data;
 mod device_identity;
 pub mod frb_generated;
+pub mod utils;
