@@ -21,6 +21,7 @@ pub struct AntennaEngine {
     listener_ids: Vec<ListenerId>,
     pub(crate) is_bootstrapped: bool,
     is_local_discovery_enabled: bool,
+    is_external_discovery_enabled: bool,
 
     pub(crate) profile: ProfileComponent,
 }
@@ -38,6 +39,7 @@ impl AntennaEngine {
             listener_ids: Vec::new(),
             is_bootstrapped: false,
             is_local_discovery_enabled: true,
+            is_external_discovery_enabled: false, // TODO : Determine default value. Stays false to simplify tests?
             profile: ProfileComponent::default(),
         }
     }
@@ -78,6 +80,16 @@ impl AntennaEngine {
         self.is_local_discovery_enabled
     }
 
+    pub fn enable_external_discovery(&mut self) {
+        self.is_external_discovery_enabled = true;
+    }
+    pub fn disable_external_discovery(&mut self) {
+        self.is_external_discovery_enabled = false;
+    }
+    pub fn is_external_discovery_enabled(&self) -> bool {
+        self.is_external_discovery_enabled
+    }
+
     /// Initiates a connection to the public IPFS node.
     /// If successful, it should trigger RoutingUpdated event for kademlia.
     pub fn dial_dht(&mut self) -> anyhow::Result<()> {
@@ -107,6 +119,7 @@ impl AntennaEngine {
                 Some(cmd) = self.domain_cmd_rx.recv() => self.handle_command_event(cmd),
                 swarm_event = self.swarm.select_next_some() => self.handle_swarm_event(swarm_event),
                 _ = discovery_tick.tick() => {
+                    if !self.is_external_discovery_enabled() {continue;}
                     if self.is_bootstrapped {
                         self.discover_antenna_peers();
                     } else {
@@ -141,6 +154,9 @@ impl AntennaEngine {
             SwarmEvent::ListenerError { .. } => {}
             SwarmEvent::Dialing { .. } => {}
             SwarmEvent::NewExternalAddrCandidate { address } => {
+                // FIXME : Temporary measure to bypass local ip when executing test with dht in local network
+                // it store into the hashset, so it's not a big deal.
+                // TODO : Add a verification, something that indicated that we're running this in tests.
                 self.swarm.add_external_address(address);
             }
             SwarmEvent::ExternalAddrConfirmed { .. } => {

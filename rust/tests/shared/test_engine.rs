@@ -18,7 +18,11 @@ pub fn setup_engine() -> (
     let sink = Arc::new(MockEventSink::new());
     let swarm = AntennaInitiator::build_swarm(keypair);
 
-    (AntennaEngine::new(swarm, rx, sink.clone()), tx, sink)
+    let mut engine = AntennaEngine::new(swarm, rx, sink.clone());
+    // In the majority of cases, we want to enable local discovery.
+    engine.enable_local_discovery();
+
+    (engine, tx, sink)
 }
 
 pub async fn wait_for<F>(
