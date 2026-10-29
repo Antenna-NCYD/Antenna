@@ -1,3 +1,4 @@
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::{json, ProtocolSupport};
@@ -7,7 +8,15 @@ use std::time::Duration;
 use libp2p::swarm::behaviour::toggle::Toggle;
 
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
-pub const PUBLIC_IPFS: &str = "/dnsaddr/ipfs.io";
+pub const PUBLIC_IPFS: &[&str] = &[
+    "/dnsaddr/bootstrap.libp2p.io", // FIXME : Google says that it exists, by ping doesn't resolve... To remove, I doubt this is real.
+    "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
+    "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
+    "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
+    "/dns4/lith-1.bootstrap.ipni.io/tcp/4001",
+    "/dns4/chic-1.bootstrap.ipni.io/udp/4001/quic-v1",
+    "/dns4/chic-1.bootstrap.ipni.io/tcp/4001",
+];
 
 #[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]

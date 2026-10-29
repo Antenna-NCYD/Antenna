@@ -1,7 +1,9 @@
 use libp2p::{kad, PeerId};
-use libp2p::kad::Event;
+use libp2p::kad::{Event, GetProvidersResult};
 use tracing::log;
+use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::utils::dht_utils::{dht_key};
 
@@ -9,22 +11,43 @@ impl AntennaEngine {
     pub(crate) fn handle_kademlia(&mut self, event: kad::Event) {
         match event {
             Event::InboundRequest { .. } => {}
-            Event::OutboundQueryProgressed { .. } => {}
-            Event::RoutingUpdated { peer, is_new_peer, .. } => {
+            Event::OutboundQueryProgressed { result, .. } => {
+                match &result {
+                    kad::QueryResult::StartProviding(r) => log::debug!("StartProviding: {:?}", r),
+                    kad::QueryResult::GetProviders(r) => {
+                        log::debug!("GetProviders: {:?}", r); // TODO : To remove
+                        match r {
+                            Ok(kad::GetProvidersOk::FoundProviders { providers, .. }) => {
+                                log::debug!("FoundProviders: {:?}", providers);
+                                let local_peer_id = *self.swarm.local_peer_id();
+                                for peer in providers.into_iter().filter(|p| **p != local_peer_id && AntennaPeers::is_antenna_peer(&p)) {
+                                    log::debug!("PeerDiscovered: {:?}", peer.to_string());
+                                    let _bla = peer.to_string();
+                                    self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
+                                        peer_id: peer.to_string(),
+                                    });
+                                    let _ = self
+                                        .swarm
+                                        .behaviour_mut()
+                                        .signaling
+                                        .send_request(&peer, AntennaSignalingRequest::AskPeerInfo);
+                                }
+                            }
+                            _ => {}
+                        }
+                    },
+                    kad::QueryResult::Bootstrap(r) => log::debug!("Bootstrap: {:?}", r),
+                    _ => {}
+                }
+            }
+            Event::RoutingUpdated { .. } => {
                 // Event received after successfully dialed to ipfs server.
                 if !self.is_bootstrapped {
                     self.is_bootstrapped = true;
                     let _ = self.swarm.behaviour_mut().kademlia.bootstrap();
                     self.publish_providers();
+                    self.discover_antenna_peers();
                     // TODO : break?
-                }
-
-                if is_new_peer {
-                    let _ = self
-                        .swarm
-                        .behaviour_mut()
-                        .signaling
-                        .send_request(&peer, AntennaSignalingRequest::AskPeerInfo);
                 }
             }
             Event::UnroutablePeer { .. } => {}
@@ -32,6 +55,20 @@ impl AntennaEngine {
             Event::PendingRoutablePeer { .. } => {}
             Event::ModeChanged { .. } => {}
         }
+    }
+
+    /// Looks for the peers that announced themselves under `all/antenna`.
+    /// Although, idk why, but there are peers that aren't antenna that
+    /// announced themselves there as well... // TODO : investigate why, I suspect bots since the internet is dead and all.
+    /// TODO : Function should be elsewhere?
+    pub(crate) fn discover_antenna_peers(&mut self) {
+        if !self.is_bootstrapped {
+            return;
+        }
+        self.swarm
+            .behaviour_mut()
+            .kademlia
+            .get_providers(dht_key("all", "antenna"));
     }
 
     /// Publishes providers to the DHT.

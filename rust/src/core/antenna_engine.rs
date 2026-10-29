@@ -1,6 +1,7 @@
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent, PUBLIC_IPFS};
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::call_event_sink::CallEventSink;
 use futures::StreamExt;
@@ -18,6 +19,7 @@ pub struct AntennaEngine {
 
     listener_ids: Vec<ListenerId>,
     pub(crate) is_bootstrapped: bool,
+    is_local_discovery_enabled: bool,
 
     pub(crate) profile: ProfileComponent,
 }
@@ -34,6 +36,7 @@ impl AntennaEngine {
             event_sink,
             listener_ids: Vec::new(),
             is_bootstrapped: false,
+            is_local_discovery_enabled: true,
             profile: ProfileComponent::default(),
         }
     }
@@ -64,17 +67,30 @@ impl AntennaEngine {
         self.listener_ids.clear();
         Ok(())
     }
+    pub fn enable_local_discovery(&mut self) {
+        self.is_local_discovery_enabled = true;
+    }
+    pub fn disable_local_discovery(&mut self) {
+        self.is_local_discovery_enabled = false;
+    }
+    pub fn is_local_discovery_enabled(&self) -> bool {
+        self.is_local_discovery_enabled
+    }
 
     /// Initiates a connection to the public IPFS node.
     /// If successful, it should trigger RoutingUpdated event for kademlia.
     pub fn dial_dht(&mut self) -> anyhow::Result<()> {
-        match PUBLIC_IPFS.parse::<Multiaddr>() {
-            Ok(addr) => {
-                self.swarm.dial(addr)?;
+        let mut dialed = false;
+        for node in PUBLIC_IPFS {
+            if let Ok(addr) = node.parse::<Multiaddr>() {
+                dialed |= self.swarm.dial(addr).is_ok();
             }
-            Err(e) => return Err(e.into()),
         }
-        Ok(())
+        if dialed {
+            Ok(())
+        } else {
+            Err(anyhow::anyhow!("no bootstrap node could be dialed"))
+        }
     }
 
     /// Initiates the event loop for internal commands and swarm events.
@@ -97,14 +113,18 @@ impl AntennaEngine {
             SwarmEvent::ConnectionEstablished { peer_id, .. } => {
                 self.handle_connection_established(&peer_id)
             }
-            SwarmEvent::ConnectionClosed { .. } => {}
+            SwarmEvent::ConnectionClosed { peer_id, num_established, .. } => {
+                if num_established == 0 {
+                    AntennaPeers::remove_peer_for(&peer_id);
+                }
+            }
             SwarmEvent::IncomingConnection {
                 connection_id: _,
                 local_addr: _,
                 send_back_addr,
             } => self.handle_incoming_connection(send_back_addr),
             SwarmEvent::IncomingConnectionError { .. } => {}
-            SwarmEvent::OutgoingConnectionError { .. } => {}
+            SwarmEvent::OutgoingConnectionError { error, .. } => {}
             SwarmEvent::NewListenAddr { .. } => {}
             SwarmEvent::ExpiredListenAddr { .. } => {}
             SwarmEvent::ListenerClosed { .. } => {}

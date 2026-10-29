@@ -6,6 +6,10 @@ use std::collections::HashSet;
 
 impl AntennaEngine {
     pub(crate) fn handle_mdns(&mut self, event: Event) {
+        // TODO : maybe rename variable to `is_local_discovery_ignored`
+        // It would be more explicit, because mdns is still doing its job.
+        // TODO : Add comment to structure's variable, explaining that there's no way to actually disable mdns without rebuilding the swarm. Which is why we use the variable.
+        if !self.is_local_discovery_enabled() { return; }
         match event {
             Event::Discovered(list) => {
                 for peer_id in Self::unique_peers(&list) {
