@@ -24,6 +24,7 @@ class DiscoveryViewModel extends ChangeNotifier {
   List<DiscoveredPeer> get peers => _discoveryRepository.discoveredPeers;
 
   Future<List<GroupChat>> getGroups() async {
+    await _groupRepository.fetchGroups();
     final result = await _groupRepository.getGroups();
     return result;
   }
@@ -31,8 +32,9 @@ class DiscoveryViewModel extends ChangeNotifier {
   Future<void> inviteToGroupChat({
     required String chatID,
     required String peerID,
-  }) => _groupRepository.inviteToGroupChat(chatID, {peerID});
+    required String groupName,
+  }) => _groupRepository.inviteToGroupChat(chatID, {peerID}, groupName);
 
-  Future<void> createGroup({required String peerID}) =>
-      _groupRepository.createGroup({peerID});
+  Future<void> createGroup({required String peerID, required String name}) =>
+      _groupRepository.createGroup({peerID}, name);
 }

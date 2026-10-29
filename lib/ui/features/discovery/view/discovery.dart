@@ -116,11 +116,12 @@ class _Discovery extends State<Discovery> {
                       final group = groups[index];
 
                       return ListTile(
-                        title: Text(group.chatID),
+                        title: Text(group.name),
                         onTap: () {
                           widget.discoveryViewModel.inviteToGroupChat(
-                            chatID: group.chatID,
+                            chatID: group.chatId,
                             peerID: peer.peerId,
+                            groupName: group.name,
                           );
                         },
                       );
@@ -136,6 +137,47 @@ class _Discovery extends State<Discovery> {
                 Navigator.of(dialogContext).pop();
               },
               child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _openGroupCreationPopup(BuildContext pageContext, DiscoveredPeer peer) {
+    final controller = TextEditingController();
+    showDialog(
+      context: pageContext,
+      barrierDismissible: true,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Center(child: Text(peer.label)),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 100,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: controller,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(),
+                    labelText: 'Group name',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                widget.discoveryViewModel.createGroup(
+                  peerID: peer.peerId,
+                  name: controller.text,
+                );
+                Navigator.of(dialogContext).pop();
+              },
+              child: const Text('Create group'),
             ),
           ],
         );
@@ -190,9 +232,7 @@ class _Discovery extends State<Discovery> {
                           value: ListTileTitleAlignment.threeLine,
                           child: const Text('Create group'),
                           onTap: () {
-                            widget.discoveryViewModel.createGroup(
-                              peerID: peer.peerId,
-                            );
+                            _openGroupCreationPopup(context, peer);
                           },
                         ),
                         PopupMenuItem<ListTileTitleAlignment>(

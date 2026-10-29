@@ -149,9 +149,9 @@ class _Home extends State<Home> {
                 final group = groups[index];
 
                 return ListTile(
-                  title: Text(group.chatID),
+                  title: Text(group.name),
                   onTap: () {
-                    publishMessage(context, group.chatID);
+                    publishMessage(context, group.chatId);
                   },
                 );
               },

@@ -450,11 +450,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainCommand_CreateGroupChat(
           chatId: dco_decode_String(raw[1]),
           peerIds: dco_decode_Set_String_None(raw[2]),
+          chatName: dco_decode_String(raw[3]),
         );
       case 7:
         return AntennaDomainCommand_InviteToGroupChat(
           chatId: dco_decode_String(raw[1]),
           peerIds: dco_decode_Set_String_None(raw[2]),
+          chatName: dco_decode_String(raw[3]),
         );
       case 8:
         return AntennaDomainCommand_SendGroupChatMessage(
@@ -531,6 +533,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 12:
         return AntennaDomainEvent_GroupChatJoined(
           chatId: dco_decode_String(raw[1]),
+          name: dco_decode_String(raw[2]),
         );
       case 13:
         return AntennaDomainEvent_GroupChatMessageSent(
@@ -754,16 +757,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 6:
         var var_chatId = sse_decode_String(deserializer);
         var var_peerIds = sse_decode_Set_String_None(deserializer);
+        var var_chatName = sse_decode_String(deserializer);
         return AntennaDomainCommand_CreateGroupChat(
           chatId: var_chatId,
           peerIds: var_peerIds,
+          chatName: var_chatName,
         );
       case 7:
         var var_chatId = sse_decode_String(deserializer);
         var var_peerIds = sse_decode_Set_String_None(deserializer);
+        var var_chatName = sse_decode_String(deserializer);
         return AntennaDomainCommand_InviteToGroupChat(
           chatId: var_chatId,
           peerIds: var_peerIds,
+          chatName: var_chatName,
         );
       case 8:
         var var_chatId = sse_decode_String(deserializer);
@@ -860,7 +867,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 12:
         var var_chatId = sse_decode_String(deserializer);
-        return AntennaDomainEvent_GroupChatJoined(chatId: var_chatId);
+        var var_name = sse_decode_String(deserializer);
+        return AntennaDomainEvent_GroupChatJoined(
+          chatId: var_chatId,
+          name: var_name,
+        );
       case 13:
         var var_messageId = sse_decode_String(deserializer);
         return AntennaDomainEvent_GroupChatMessageSent(
@@ -1111,17 +1122,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case AntennaDomainCommand_CreateGroupChat(
         chatId: final chatId,
         peerIds: final peerIds,
+        chatName: final chatName,
       ):
         sse_encode_i_32(6, serializer);
         sse_encode_String(chatId, serializer);
         sse_encode_Set_String_None(peerIds, serializer);
+        sse_encode_String(chatName, serializer);
       case AntennaDomainCommand_InviteToGroupChat(
         chatId: final chatId,
         peerIds: final peerIds,
+        chatName: final chatName,
       ):
         sse_encode_i_32(7, serializer);
         sse_encode_String(chatId, serializer);
         sse_encode_Set_String_None(peerIds, serializer);
+        sse_encode_String(chatName, serializer);
       case AntennaDomainCommand_SendGroupChatMessage(
         chatId: final chatId,
         content: final content,
@@ -1212,9 +1227,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(11, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(agentVersion, serializer);
-      case AntennaDomainEvent_GroupChatJoined(chatId: final chatId):
+      case AntennaDomainEvent_GroupChatJoined(
+        chatId: final chatId,
+        name: final name,
+      ):
         sse_encode_i_32(12, serializer);
         sse_encode_String(chatId, serializer);
+        sse_encode_String(name, serializer);
       case AntennaDomainEvent_GroupChatMessageSent(messageId: final messageId):
         sse_encode_i_32(13, serializer);
         sse_encode_String(messageId, serializer);
