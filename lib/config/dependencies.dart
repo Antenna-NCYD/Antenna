@@ -58,7 +58,7 @@ List<SingleChildWidget> providers({
         ProfileRepository(context.read(), context.read(), context.read()),
   ),
   ListenableProvider(
-    create: (context) => GroupRepository(context.read()),
+    create: (context) => GroupRepository(context.read(), context.read()),
     dispose: (context, repository) => repository.dispose(),
     lazy: false,
   ),
