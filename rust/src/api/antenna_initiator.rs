@@ -6,7 +6,7 @@ use crate::core::antenna_behavior::AntennaBehaviour;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::core::tokio_runtime;
 use crate::frb_generated::StreamSink;
-use libp2p::{identity, noise, tcp, yamux, PeerId, Swarm, SwarmBuilder, Transport};
+use libp2p::{identity, noise, tcp, yamux, PeerId, Swarm, SwarmBuilder};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc;
@@ -56,9 +56,9 @@ impl AntennaInitiator {
         engine.listen_default()?;
 
         // FIXME : put local to enabled and externa to disabled.
-        engine.disable_local_discovery(); 
+        engine.disable_local_discovery();
         engine.enable_external_discovery(); // TODO : Temporary? Should be an option set by user --> default could be disabled
-        //engine.dial_dht()?;
+                                            //engine.dial_dht()?;
 
         // We use a physical thread, so it never gets dropped or pooled by foreign runtimes
         std::thread::spawn(move || {

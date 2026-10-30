@@ -1,21 +1,23 @@
+use crate::api::model::peer_info::PeerInfo;
 use libp2p::{Multiaddr, PeerId};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::Instant;
-use crate::api::model::peer_info::PeerInfo;
 
 /// Information about a peer which we were able to establish a connection with.
 struct InternalPeerInfo {
     exposed_peer_info: PeerInfo,
-    has_sent_ask_peer_info: bool
+    has_sent_ask_peer_info: bool,
 }
 
 impl Default for InternalPeerInfo {
     fn default() -> Self {
         Self {
-            exposed_peer_info: PeerInfo{ display_name: "".to_string() },
+            exposed_peer_info: PeerInfo {
+                display_name: "".to_string(),
+            },
             // TODO : Add known relays
-            has_sent_ask_peer_info: false
+            has_sent_ask_peer_info: false,
         }
     }
 }
@@ -66,7 +68,6 @@ impl AntennaPeers {
     pub(crate) fn has_sent_ask_peer_info(peer_id: &PeerId) -> bool {
         AntennaPeers::peers_lock()
             .get(peer_id)
-            .map(|pi| !pi.has_received_peer_info)
             .map(|pi| pi.has_sent_ask_peer_info)
             .unwrap_or(false)
     }
@@ -79,7 +80,10 @@ impl AntennaPeers {
         Ok(())
     }
 
-    pub(crate) fn update_exposed_peer_info(peer_id: &PeerId, peer_info: PeerInfo) -> anyhow::Result<()> {
+    pub(crate) fn update_exposed_peer_info(
+        peer_id: &PeerId,
+        peer_info: PeerInfo,
+    ) -> anyhow::Result<()> {
         AntennaPeers::peers_lock()
             .get_mut(peer_id)
             .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
@@ -87,7 +91,6 @@ impl AntennaPeers {
         Ok(())
     }
 }
-
 
 #[cfg(test)]
 mod tests {

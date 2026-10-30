@@ -5,6 +5,7 @@ use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_info::PeerInfo;
 use serial_test::serial;
 use shared::test_engine;
+use std::time::Duration;
 
 #[tokio::test]
 #[serial]
@@ -46,7 +47,7 @@ async fn discovery_exchanges_peer_info() {
     // 2. PeerInfoAcquired
 
     let alice_discovers_bob = test_engine::wait_for(&sink_a, seconds, |e| {
-        if let AntennaDomainEvent::PeerDiscovered {peer_id} = e {
+        if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
             peer_id == &peer_b_id
         } else {
             false
@@ -79,7 +80,13 @@ async fn discovery_exchanges_peer_info() {
         }
     });
 
-    tokio::try_join!(alice_discovers_bob, alice_acquires_bob_info, bob_discovers_alice, bob_acquires_alice_info).unwrap();
+    tokio::try_join!(
+        alice_discovers_bob,
+        alice_acquires_bob_info,
+        bob_discovers_alice,
+        bob_acquires_alice_info
+    )
+    .unwrap();
 
     println!("Full handshake verified on both ends!");
 }

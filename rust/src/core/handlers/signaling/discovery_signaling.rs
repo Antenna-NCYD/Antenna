@@ -1,11 +1,11 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::api::model::peer_info::PeerInfo;
 use crate::core::antenna_engine::AntennaEngine;
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::ResponseChannel;
 use libp2p::PeerId;
 use tracing::log;
-use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 
 impl AntennaEngine {
     pub(super) fn handle_discovery_peer_info_request(

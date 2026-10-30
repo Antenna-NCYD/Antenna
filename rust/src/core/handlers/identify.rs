@@ -1,10 +1,9 @@
 use crate::core::antenna_behavior::ANTENNA_PROTOCOL;
-use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::antenna_engine::AntennaEngine;
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
+use crate::utils::net_utils::is_wan;
 use libp2p::identify::Event;
 use libp2p::kad;
-use libp2p::multiaddr::Protocol;
-use crate::utils::net_utils::is_wan;
 
 impl AntennaEngine {
     pub(crate) fn handle_identify(&mut self, event: Event) {
@@ -16,17 +15,23 @@ impl AntennaEngine {
                 //     agent_version: info.agent_version,
                 // });
 
-                let is_antenna = info.protocols.iter().any(|p| p.as_ref() == ANTENNA_PROTOCOL);
+                let is_antenna = info
+                    .protocols
+                    .iter()
+                    .any(|p| p.as_ref() == ANTENNA_PROTOCOL);
                 if is_antenna {
                     AntennaPeers::add_peer_for(peer_id);
                 }
 
-                let speaks_kad = info.protocols.iter().any(|p| *p == kad::PROTOCOL_NAME);
+                let speaks_kad = info.protocols.contains(&kad::PROTOCOL_NAME);
 
                 if speaks_kad {
                     for addr in info.listen_addrs {
                         if is_wan(&addr) {
-                            self.swarm.behaviour_mut().kademlia.add_address(&peer_id, addr);
+                            self.swarm
+                                .behaviour_mut()
+                                .kademlia
+                                .add_address(&peer_id, addr);
                         }
                     }
                 }

@@ -53,9 +53,7 @@ impl AntennaEngine {
         let quic_ipv4 = self
             .swarm
             .listen_on("/ip4/0.0.0.0/udp/0/quic-v1".parse()?)?;
-        let quic_ipv6 = self
-            .swarm
-            .listen_on("/ip6/::/udp/0/quic-v1".parse()?)?;
+        let quic_ipv6 = self.swarm.listen_on("/ip6/::/udp/0/quic-v1".parse()?)?;
         let tcp_ipv4 = self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
         let tcp_ipv6 = self.swarm.listen_on("/ip6/::/tcp/0".parse()?)?;
 
@@ -136,7 +134,11 @@ impl AntennaEngine {
             SwarmEvent::ConnectionEstablished { peer_id, .. } => {
                 self.handle_connection_established(&peer_id)
             }
-            SwarmEvent::ConnectionClosed { peer_id, num_established, .. } => {
+            SwarmEvent::ConnectionClosed {
+                peer_id,
+                num_established,
+                ..
+            } => {
                 // TODO : One day we'll have too many of antenna's peer ids and we'll have to prune.
 
                 // We'll tend to not keep peers that have not sent us their peer info
@@ -149,7 +151,12 @@ impl AntennaEngine {
                 local_addr: _,
                 send_back_addr,
             } => self.handle_incoming_connection(send_back_addr),
-            SwarmEvent::IncomingConnectionError { peer_id, error, connection_id, .. } => {
+            SwarmEvent::IncomingConnectionError {
+                peer_id,
+                error,
+                connection_id,
+                ..
+            } => {
                 if peer_id.is_none() {
                     return;
                 }
@@ -159,17 +166,23 @@ impl AntennaEngine {
                 }
                 println!("Oh okay goodbye then: incomingconnectionerror: {}", error);
                 match error {
-                    ListenError::Transport( .. ) => {
+                    ListenError::Transport(..) => {
                         // The transport supports none of the multiaddresses
                         // or maybe the peer went awol
                         AntennaPeers::remove_peer_for(&peer_id);
                         self.swarm.close_connection(connection_id);
-                        self.swarm.disconnect_peer_id(peer_id).unwrap_or_else(|_| ());
+                        self.swarm
+                            .disconnect_peer_id(peer_id)
+                            .unwrap_or(());
                     }
                     _ => {}
                 }
             }
-            SwarmEvent::OutgoingConnectionError { peer_id, error, connection_id } => {
+            SwarmEvent::OutgoingConnectionError {
+                peer_id,
+                error,
+                connection_id,
+            } => {
                 if peer_id.is_none() {
                     return;
                 }
@@ -179,12 +192,14 @@ impl AntennaEngine {
                 }
                 println!("Oh okay goodbye then: outgoingconnectionerror: {}", error);
                 match error {
-                    DialError::Transport( .. ) => {
+                    DialError::Transport(..) => {
                         // The transport supports none of the multiaddresses
                         // or maybe the peer went awol
                         AntennaPeers::remove_peer_for(&peer_id);
                         self.swarm.close_connection(connection_id);
-                        self.swarm.disconnect_peer_id(peer_id).unwrap_or_else(|_| ());
+                        self.swarm
+                            .disconnect_peer_id(peer_id)
+                            .unwrap_or(());
                     }
                     _ => {}
                 }
@@ -210,7 +225,7 @@ impl AntennaEngine {
                     self.publish_providers();
                 }
             }
-            SwarmEvent::NewExternalAddrOfPeer { .. } => {},
+            SwarmEvent::NewExternalAddrOfPeer { .. } => {}
             _ => {}
         }
     }

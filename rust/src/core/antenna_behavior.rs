@@ -1,11 +1,13 @@
-use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::{json, ProtocolSupport};
-use libp2p::swarm::NetworkBehaviour;
-use libp2p::{dcutr, kad, gossipsub, identify, mdns, ping, relay, request_response, PeerId, StreamProtocol, autonat};
-use std::time::Duration;
 use libp2p::swarm::behaviour::toggle::Toggle;
+use libp2p::swarm::NetworkBehaviour;
+use libp2p::{
+    autonat, dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response, PeerId,
+    StreamProtocol,
+};
+use std::time::Duration;
 
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
 pub const PUBLIC_IPFS: &[&str] = &[
@@ -49,9 +51,11 @@ impl AntennaBehaviour {
         let gossipsub = gossipsub::Behaviour::new(
             gossipsub::MessageAuthenticity::Signed(key_pair.clone()),
             gossipsub::ConfigBuilder::default().build().unwrap(),
-        ).unwrap();
+        )
+        .unwrap();
 
-        let mut kademlia = kad::Behaviour::new(*local_peer_id, kad::store::MemoryStore::new(*local_peer_id));
+        let mut kademlia =
+            kad::Behaviour::new(*local_peer_id, kad::store::MemoryStore::new(*local_peer_id));
         kademlia.set_mode(Some(kad::Mode::Client));
 
         AntennaBehaviour {
@@ -60,7 +64,10 @@ impl AntennaBehaviour {
             dcutr: dcutr::Behaviour::new(*local_peer_id),
             kademlia,
             mdns,
-            autonat_client: autonat::v2::client::Behaviour::new(rand::make_rng(), autonat::v2::client::Config::default()),
+            autonat_client: autonat::v2::client::Behaviour::new(
+                rand::make_rng(),
+                autonat::v2::client::Config::default(),
+            ),
             autonat_server: autonat::v2::server::Behaviour::new(rand::make_rng()),
             relay_client,
             relay_server: None.into(), // TODO : Ajouter une condition selon si c'est un desktop? ou option user?
