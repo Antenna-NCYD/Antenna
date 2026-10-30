@@ -5,15 +5,15 @@ use libp2p::{Multiaddr, PeerId};
 
 impl AntennaEngine {
     pub(crate) fn handle_connection_established(&mut self, peer_id: &PeerId) {
-        self.event_sink.emit(AntennaDomainEvent::Text(format!(
-            "ConnectionEstablished: {peer_id}"
-        )));
+        // self.event_sink.emit(AntennaDomainEvent::Text(format!(
+        //     "ConnectionEstablished: {peer_id}"
+        // )));
     }
 
     pub(crate) fn handle_incoming_connection(&mut self, send_back_addr: Multiaddr) {
-        self.event_sink.emit(AntennaDomainEvent::Text(format!(
-            "IncomingConnection: {send_back_addr}"
-        )));
+        // self.event_sink.emit(AntennaDomainEvent::Text(format!(
+        //     "IncomingConnection: {send_back_addr}"
+        // )));
     }
 
     pub(crate) fn handle_behavior_event(&mut self, event: AntennaBehaviourEvent) {
@@ -30,6 +30,7 @@ impl AntennaEngine {
             AntennaBehaviourEvent::Signaling(e) => self.handle_signaling(e),
             AntennaBehaviourEvent::Gossipsub(e) => self.handle_gossipsub(e),
             AntennaBehaviourEvent::Kademlia(e) => self.handle_kademlia(e),
+            AntennaBehaviourEvent::Dcutr(e) => self.handle_dcutr(e),
             _ => {}
         }
     }

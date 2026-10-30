@@ -4,13 +4,14 @@ use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::ResponseChannel;
 use libp2p::PeerId;
+use tracing::log;
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 
 impl AntennaEngine {
     pub(super) fn handle_discovery_peer_info_request(
         &mut self,
         channel: ResponseChannel<AntennaSignalingResponse>,
     ) {
-        // TODO : One day, should be able to tell if they already acquainted themselves before (are friends, friend of a friend, etc)
         if let Some(info) = self.profile.peer_info() {
             let _ = self
                 .swarm
@@ -21,6 +22,9 @@ impl AntennaEngine {
     }
 
     pub(super) fn handle_discovery_peer_info_response(&mut self, peer_id: PeerId, info: PeerInfo) {
+        AntennaPeers::update_exposed_peer_info(&peer_id, info.clone()).unwrap_or_else(|err| {
+            log::error!("Failed to update exposed peer info: {}", err);
+        });
         // Send info to UI
         self.event_sink.emit(AntennaDomainEvent::PeerInfoAcquired {
             peer_id: peer_id.to_string(),

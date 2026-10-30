@@ -20,7 +20,7 @@ impl AntennaEngine {
                             Ok(kad::GetProvidersOk::FoundProviders { providers, .. }) => {
                                 log::debug!("FoundProviders: {:?}", providers); // TODO : To remove
                                 let local_peer_id = *self.swarm.local_peer_id();
-                                for peer in providers.into_iter().filter(|p| **p != local_peer_id && AntennaPeers::is_antenna_peer(&p)) {
+                                for peer in providers.into_iter().filter(|p| **p != local_peer_id && AntennaPeers::is_antenna_peer(&p) && !AntennaPeers::has_received_peer_info(&p)) {
                                     log::debug!("PeerDiscovered: {:?}", peer.to_string());
                                     let _bla = peer.to_string();
                                     self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {

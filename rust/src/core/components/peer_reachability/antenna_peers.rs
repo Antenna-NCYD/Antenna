@@ -1,7 +1,25 @@
 use libp2p::{Multiaddr, PeerId};
-use std::collections::HashSet;
-use std::sync::{Mutex, OnceLock};
+use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::Instant;
+use crate::api::model::peer_info::PeerInfo;
+
+/// Information about a peer which we were able to establish a connection with.
+struct InternalPeerInfo {
+    exposed_peer_info: PeerInfo,
+    known_direct_addresses: HashSet<Multiaddr>,
+    has_received_peer_info: bool
+}
+
+impl Default for InternalPeerInfo {
+    fn default() -> Self {
+        Self {
+            exposed_peer_info: PeerInfo{ display_name: "".to_string() },
+            known_direct_addresses: HashSet::new(),
+            has_received_peer_info: false
+        }
+    }
+}
 
 /// Peers currently connected that advertise the Antenna protocol.
 /// It's possible that peers are connected that do not advertise the Antenna protocol
@@ -11,21 +29,32 @@ impl AntennaPeers {
     /// Peers couldn't be in the `AntennaPeers` struct as the `relay_access_check` shouldn't
     /// reference `self` when passing it to the `reservation_rate_limiters` and
     /// `circuit_src_rate_limiters` of the relay configuration.
-    fn peers() -> &'static Mutex<HashSet<PeerId>> {
-        static PEERS: OnceLock<Mutex<HashSet<PeerId>>> = OnceLock::new();
-        PEERS.get_or_init(|| Mutex::new(HashSet::new()))
+    fn peers() -> &'static Mutex<HashMap<PeerId, InternalPeerInfo>> {
+        static PEERS: OnceLock<Mutex<HashMap<PeerId, InternalPeerInfo>>> = OnceLock::new();
+        PEERS.get_or_init(|| Mutex::new(HashMap::new()))
+    }
+
+    fn peers_lock() -> MutexGuard<'static, HashMap<PeerId, InternalPeerInfo>> {
+        AntennaPeers::peers().lock().unwrap()
     }
 
     pub(crate) fn add_peer_for(peer_id: PeerId) {
-        AntennaPeers::peers().lock().unwrap().insert(peer_id);
+        if AntennaPeers::contains(&peer_id) {
+            return;
+        }
+        AntennaPeers::peers_lock().insert(peer_id, InternalPeerInfo::default());
     }
 
     pub(crate) fn remove_peer_for(peer_id: &PeerId) {
-        AntennaPeers::peers().lock().unwrap().remove(peer_id);
+        AntennaPeers::peers_lock().remove(peer_id);
+    }
+
+    pub(crate) fn contains(peer_id: &PeerId) -> bool {
+        AntennaPeers::peers_lock().contains_key(peer_id)
     }
 
     pub(crate) fn is_antenna_peer(peer_id: &PeerId) -> bool {
-        AntennaPeers::peers().lock().unwrap().contains(&peer_id)
+        AntennaPeers::contains(peer_id)
     }
 
     /// Rate limiter used as an access check by the relay server.
@@ -34,8 +63,30 @@ impl AntennaPeers {
     pub(crate) fn relay_access_check(peer_id: PeerId, _addr: &Multiaddr, _now: Instant) -> bool {
         AntennaPeers::is_antenna_peer(&peer_id)
     }
-}
+    pub(crate) fn has_received_peer_info(peer_id: &PeerId) -> bool {
+        AntennaPeers::peers_lock()
+            .get(peer_id)
+            .map(|pi| !pi.has_received_peer_info)
+            .unwrap_or(false)
+    }
 
+    fn set_received_peer_info(peer_id: &PeerId) -> anyhow::Result<()> {
+        AntennaPeers::peers_lock()
+            .get_mut(peer_id)
+            .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
+            .has_received_peer_info = true;
+        Ok(())
+    }
+
+    pub(crate) fn update_exposed_peer_info(peer_id: &PeerId, peer_info: PeerInfo) -> anyhow::Result<()> {
+        AntennaPeers::peers_lock()
+            .get_mut(peer_id)
+            .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
+            .exposed_peer_info = peer_info;
+        AntennaPeers::set_received_peer_info(peer_id)?;
+        Ok(())
+    }
+}
 
 
 #[cfg(test)]

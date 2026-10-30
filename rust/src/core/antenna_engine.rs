@@ -137,7 +137,8 @@ impl AntennaEngine {
                 self.handle_connection_established(&peer_id)
             }
             SwarmEvent::ConnectionClosed { peer_id, num_established, .. } => {
-                if num_established == 0 {
+                // We'll tend to not keep peers that have not sent us their peer info
+                if num_established == 0 && !AntennaPeers::has_received_peer_info(&peer_id) {
                     AntennaPeers::remove_peer_for(&peer_id);
                 }
             }
