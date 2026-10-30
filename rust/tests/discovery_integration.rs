@@ -66,7 +66,7 @@ async fn discovery_exchanges_peer_info() {
     // 2. PeerInfoAcquired
 
     let bob_discovers_alice = test_engine::wait_for(&sink_b, seconds, |e| {
-        if let AntennaDomainEvent::PeerDiscovered {peer_id} = e {
+        if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
             peer_id == &peer_a_id
         } else {
             false
@@ -966,69 +966,73 @@ async fn discovery_peer_info_10_people() {
 // TODO : Reminder to make own server for tests. Should probably create a new dns entry on local network in order for this to work.
 //
 // Test disabled in case its running accidentally on pipelines
-// #[tokio::test]
-// #[serial]
-// async fn kademlia_discovery() {
-//     //let _ = env_logger::builder().is_test(true).try_init();
-//     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-//     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
-//     let (mut engine_bob, _tx_bob, sink_bob) = test_engine::setup_engine();
-//
-//     let peer_alice_id = engine_alice.get_local_peer_id();
-//     let peer_bob_id = engine_bob.get_local_peer_id();
-//
-//     // Publishing to the public DHT can take a while, so the wait is generous.
-//     let seconds = 12000;
-//
-//     // Add peer infos to the respective engines.
-//     _tx_alice.send(AntennaDomainCommand::SyncProfile {
-//         info: PeerInfo {
-//             display_name: "Alice".to_string(),
-//         },
-//     })
-//         .unwrap();
-//     _tx_bob.send(AntennaDomainCommand::SyncProfile {
-//         info: PeerInfo {
-//             display_name: "Bob".to_string(),
-//         },
-//     })
-//         .unwrap();
-//
-//     // Start listening on both engines.
-//     engine_alice.listen_default().unwrap();
-//     engine_bob.listen_default().unwrap();
-//
-//     // Deactivate local discovery.
-//     engine_alice.disable_local_discovery();
-//     engine_bob.disable_local_discovery();
-//
-//     // Activate external discovery.
-//     engine_alice.enable_external_discovery();
-//     engine_bob.enable_external_discovery();
-//
-//     // Dial their respective DHTs
-//     engine_alice.dial_dht().unwrap();
-//     engine_bob.dial_dht().unwrap();
-//
-//     // Spawn engines
-//     tokio::spawn(engine_alice.run());
-//     tokio::spawn(engine_bob.run());
-//
-//     // Let them discover themselves
-//     let wait2 = test_engine::wait_for(&sink_alice, seconds, |e| {
-//         if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
-//             *peer_id == peer_bob_id
-//         } else {
-//             false
-//         }
-//     });
-//     let wait1 = test_engine::wait_for(&sink_bob, seconds, |e| {
-//         if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
-//             *peer_id == peer_alice_id
-//         } else {
-//             false
-//         }
-//     });
-//
-//     tokio::try_join!(wait1, wait2).unwrap();
-// }
+#[tokio::test]
+#[serial]
+async fn kademlia_discovery() {
+    //let _ = env_logger::builder().is_test(true).try_init();
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
+    let (mut engine_bob, _tx_bob, sink_bob) = test_engine::setup_engine();
+
+    let peer_alice_id = engine_alice.get_local_peer_id();
+    let peer_bob_id = engine_bob.get_local_peer_id();
+
+    // Publishing to the public DHT can take a while, so the wait is generous.
+    let seconds = 12000;
+
+    // Add peer infos to the respective engines.
+    _tx_alice
+        .send(AntennaDomainCommand::SyncProfile {
+            info: PeerInfo {
+                display_name: "Alice".to_string(),
+            },
+        })
+        .unwrap();
+    _tx_bob
+        .send(AntennaDomainCommand::SyncProfile {
+            info: PeerInfo {
+                display_name: "Bob".to_string(),
+            },
+        })
+        .unwrap();
+
+    // Start listening on both engines.
+    engine_alice.listen_default().unwrap();
+    engine_bob.listen_default().unwrap();
+
+    // Deactivate local discovery.
+    engine_alice.disable_local_discovery();
+    engine_bob.disable_local_discovery();
+
+    // Activate external discovery.
+    engine_alice.enable_external_discovery();
+    engine_bob.enable_external_discovery();
+
+    // Dial their respective DHTs
+    engine_alice.dial_dht().unwrap();
+    engine_bob.dial_dht().unwrap();
+
+    // Spawn engines
+    tokio::spawn(engine_alice.run());
+    tokio::spawn(engine_bob.run());
+
+    // Let them discover themselves
+    let wait2 = test_engine::wait_for(&sink_alice, seconds, |e| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+            *peer_id == peer_bob_id
+        } else {
+            false
+        }
+    });
+    let wait1 = test_engine::wait_for(&sink_bob, seconds, |e| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+            *peer_id == peer_alice_id
+        } else {
+            false
+        }
+    });
+
+    tokio::try_join!(wait1, wait2).unwrap();
+
+    tokio::time::sleep(Duration::from_secs(12000)).await;
+}

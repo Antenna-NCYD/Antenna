@@ -64,7 +64,7 @@ impl AntennaPeers {
     pub(crate) fn relay_access_check(peer_id: PeerId, _addr: &Multiaddr, _now: Instant) -> bool {
         AntennaPeers::is_antenna_peer(&peer_id)
     }
-    pub(crate) fn has_received_peer_info(peer_id: &PeerId) -> bool {
+
     pub(crate) fn has_sent_ask_peer_info(peer_id: &PeerId) -> bool {
         AntennaPeers::peers_lock()
             .get(peer_id)
