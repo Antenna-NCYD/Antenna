@@ -5,8 +5,10 @@ use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::call_event_sink::CallEventSink;
 use futures::StreamExt;
 use libp2p::core::transport::ListenerId;
+use libp2p::multiaddr::Protocol;
 use libp2p::swarm::SwarmEvent;
-use libp2p::Swarm;
+use libp2p::{Multiaddr, Swarm};
+use std::collections::HashSet;
 use std::sync::Arc;
 use tokio::sync::mpsc;
 
@@ -17,6 +19,7 @@ pub struct AntennaEngine {
     pub(crate) event_sink: Arc<dyn CallEventSink>,
 
     listener_ids: Vec<ListenerId>,
+    logged_listeners: HashSet<ListenerId>,
 
     pub(crate) profile: ProfileComponent,
 }
@@ -32,6 +35,7 @@ impl AntennaEngine {
             domain_cmd_rx,
             event_sink,
             listener_ids: Vec::new(),
+            logged_listeners: HashSet::new(),
             profile: ProfileComponent::default(),
         }
     }
@@ -64,6 +68,7 @@ impl AntennaEngine {
 
     /// Initiates the event loop for internal commands and swarm events.
     pub async fn run(mut self) {
+        tracing::info!(peer = %self.swarm.local_peer_id(), "engine started");
         self.event_sink.emit(AntennaDomainEvent::Text(format!(
             "je suis: {}",
             self.swarm.local_peer_id()
@@ -79,21 +84,73 @@ impl AntennaEngine {
     fn handle_swarm_event(&mut self, swarm_event: SwarmEvent<AntennaBehaviourEvent>) {
         match swarm_event {
             SwarmEvent::Behaviour(b_event) => self.handle_behavior_event(b_event),
-            SwarmEvent::ConnectionEstablished { peer_id, .. } => {
+            SwarmEvent::ConnectionEstablished {
+                peer_id,
+                connection_id,
+                endpoint,
+                num_established,
+                ..
+            } => {
+                if num_established.get() == 1 {
+                    tracing::debug!(
+                        peer = %peer_id,
+                        address = %endpoint.get_remote_address(),
+                        "peer connected"
+                    );
+                } else {
+                    tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
+                }
                 self.handle_connection_established(&peer_id)
             }
-            SwarmEvent::ConnectionClosed { .. } => {}
+            SwarmEvent::ConnectionClosed {
+                peer_id,
+                connection_id,
+                cause,
+                num_established,
+                ..
+            } => {
+                let cause = cause.map(tracing::field::display);
+                if num_established == 0 {
+                    tracing::debug!(peer = %peer_id, cause, "peer disconnected");
+                } else {
+                    tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
+                }
+            }
             SwarmEvent::IncomingConnection {
                 connection_id: _,
                 local_addr: _,
                 send_back_addr,
             } => self.handle_incoming_connection(send_back_addr),
-            SwarmEvent::IncomingConnectionError { .. } => {}
-            SwarmEvent::OutgoingConnectionError { .. } => {}
-            SwarmEvent::NewListenAddr { .. } => {}
+            SwarmEvent::IncomingConnectionError {
+                connection_id,
+                send_back_addr,
+                error,
+                ..
+            } => tracing::trace!(
+                id = %connection_id,
+                address = %send_back_addr,
+                %error,
+                "incoming connection failed"
+            ),
+            SwarmEvent::OutgoingConnectionError {
+                connection_id,
+                peer_id,
+                error,
+            } => tracing::debug!(
+                id = %connection_id,
+                peer = peer_id.map(tracing::field::display),
+                %error,
+                "outgoing connection failed"
+            ),
+            SwarmEvent::NewListenAddr {
+                listener_id,
+                address,
+            } => self.log_first_listen_address(listener_id, &address),
             SwarmEvent::ExpiredListenAddr { .. } => {}
-            SwarmEvent::ListenerClosed { .. } => {}
-            SwarmEvent::ListenerError { .. } => {}
+            SwarmEvent::ListenerClosed { reason, .. } => {
+                tracing::debug!(?reason, "listener closed")
+            }
+            SwarmEvent::ListenerError { error, .. } => tracing::warn!(%error, "listener error"),
             SwarmEvent::Dialing { .. } => {}
             SwarmEvent::NewExternalAddrCandidate { .. } => {}
             SwarmEvent::ExternalAddrConfirmed { .. } => {}
@@ -101,5 +158,27 @@ impl AntennaEngine {
             SwarmEvent::NewExternalAddrOfPeer { .. } => {}
             _ => {}
         }
+    }
+
+    /// A listener reports one address per network interface; only the first one is logged.
+    fn log_first_listen_address(&mut self, listener_id: ListenerId, address: &Multiaddr) {
+        if !self.logged_listeners.insert(listener_id) {
+            return;
+        }
+        let mut transport = "unknown";
+        let mut port = None;
+        for protocol in address.iter() {
+            match protocol {
+                Protocol::Tcp(tcp_port) => {
+                    transport = "tcp";
+                    port = Some(tcp_port);
+                }
+                Protocol::Udp(udp_port) => port = Some(udp_port),
+                Protocol::QuicV1 => transport = "quic",
+                Protocol::WebRTCDirect => transport = "webrtc-direct",
+                _ => {}
+            }
+        }
+        tracing::info!(transport = %transport, port, "listening");
     }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:antenna/data/repositories/meeting_repository.dart';
 import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/profile_repository.dart';
@@ -21,6 +22,7 @@ class AppStart extends StatefulWidget {
 }
 
 class _AppStart extends State<AppStart> {
+  final Logger _logger = Logger('antenna.startup');
   late final Future<bool> _hasProfile;
 
   StreamSubscription? _callSubscription;
@@ -54,9 +56,16 @@ class _AppStart extends State<AppStart> {
     NetworkService networkService,
   ) async {
     final profile = await profileRepository.getProfile();
-    if (profile == null) return false;
+    if (profile == null) {
+      _logger.fine('No profile found, showing profile creation');
+      return false;
+    }
 
+    _logger.fine('Profile found, checking identity');
     if (!await networkService.checkStartup(profile.peerId)) {
+      _logger.warning(
+        'No identity found for profile ${profile.peerId}, deleting the profile',
+      );
       await profileRepository.deleteProfile();
       return false;
     }

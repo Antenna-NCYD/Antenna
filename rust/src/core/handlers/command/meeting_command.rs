@@ -6,13 +6,14 @@ use libp2p::PeerId;
 impl AntennaEngine {
     pub(super) fn handle_command_send_call_offer(&mut self, target_peer_id: &String, sdp: String) {
         let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
-            // TODO : Devrait plutôt le logger
+            tracing::warn!(peer_id = %target_peer_id, "StartCall: invalid peer id");
             self.event_sink.emit(AntennaDomainEvent::Text(format!(
                 "StartCall: invalid peer_id ({target_peer_id})"
             )));
             return;
         };
 
+        tracing::info!(peer = %peer_id, "call offer sent");
         self.event_sink.emit(AntennaDomainEvent::CallingPeer {
             peer_id: target_peer_id.to_string(),
         });
@@ -27,11 +28,13 @@ impl AntennaEngine {
     }
 
     pub(super) fn handle_command_accept_call(&mut self, target_peer_id: &String, sdp: String) {
+        tracing::info!(peer = %target_peer_id, "call accepted");
         let req = AntennaSignalingRequest::CallAccepted { sdp };
         self.send_request(target_peer_id, req);
     }
 
     pub(super) fn handle_command_end_call(&mut self, target_peer_id: &String) {
+        tracing::info!(peer = %target_peer_id, "call ended");
         let req = AntennaSignalingRequest::CallEnded;
         self.send_request(target_peer_id, req);
 
@@ -59,6 +62,7 @@ impl AntennaEngine {
 
     fn send_request(&mut self, target_peer_id: &String, req: AntennaSignalingRequest) {
         let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
+            tracing::warn!(peer_id = %target_peer_id, "call signaling: invalid peer id");
             self.event_sink.emit(AntennaDomainEvent::Text(format!(
                 "invalid peer_id ({target_peer_id})"
             )));

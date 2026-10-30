@@ -34,7 +34,10 @@ fn with_file_fallback(
     app_data_dir: &str,
 ) -> SecureStorageResult<Box<dyn SecureStorage>> {
     match keyring {
-        Ok(storage) => Ok(Box::new(storage)),
+        Ok(storage) => {
+            tracing::debug!("using keyring secure storage");
+            Ok(Box::new(storage))
+        }
         Err(error) => {
             tracing::warn!(%error, "keyring unavailable, falling back to file storage");
             let secrets_dir = Path::new(app_data_dir).join(SECRETS_DIR_NAME);
