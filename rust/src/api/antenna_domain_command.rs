@@ -33,10 +33,12 @@ pub enum AntennaDomainCommand {
     CreateGroupChat {
         chat_id: String,
         peer_ids: HashSet<String>,
+        chat_name: String,
     },
     InviteToGroupChat {
         chat_id: String,
         peer_ids: HashSet<String>,
+        chat_name: String,
     },
     SendGroupChatMessage {
         chat_id: String,

@@ -36,10 +36,12 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
   const factory AntennaDomainCommand.createGroupChat({
     required String chatId,
     required Set<String> peerIds,
+    required String chatName,
   }) = AntennaDomainCommand_CreateGroupChat;
   const factory AntennaDomainCommand.inviteToGroupChat({
     required String chatId,
     required Set<String> peerIds,
+    required String chatName,
   }) = AntennaDomainCommand_InviteToGroupChat;
   const factory AntennaDomainCommand.sendGroupChatMessage({
     required String chatId,

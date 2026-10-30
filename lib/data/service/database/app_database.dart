@@ -1,3 +1,5 @@
+import 'package:antenna/data/service/database/tables/group_chats_table.dart';
+import 'package:antenna/data/service/database/tables/group_members_table.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -22,7 +24,9 @@ void configureConnection(CommonDatabase rawDb) {
   rawDb.execute('PRAGMA journal_mode = WAL;');
 }
 
-@DriftDatabase(tables: [ExampleEntries, Messages, Profiles])
+@DriftDatabase(
+  tables: [ExampleEntries, Messages, Profiles, GroupChats, GroupMembers],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.validateSchemaOnOpen = kDebugMode});
 
@@ -42,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   final bool validateSchemaOnOpen;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration {
@@ -71,6 +75,10 @@ class AppDatabase extends _$AppDatabase {
             },
             from4To5: (m, schema) async {
               await m.createTable(schema.profiles);
+            },
+            from5To6: (m, schema) async {
+              await m.createTable(schema.groupChats);
+              await m.createTable(schema.groupMembers);
             },
           )(m, from, to);
         });

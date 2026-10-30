@@ -53,8 +53,10 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
     required String peerId,
     required String agentVersion,
   }) = AntennaDomainEvent_PeerIdentified;
-  const factory AntennaDomainEvent.groupChatJoined({required String chatId}) =
-      AntennaDomainEvent_GroupChatJoined;
+  const factory AntennaDomainEvent.groupChatJoined({
+    required String chatId,
+    required String name,
+  }) = AntennaDomainEvent_GroupChatJoined;
   const factory AntennaDomainEvent.groupChatMessageSent({
     required String messageId,
   }) = AntennaDomainEvent_GroupChatMessageSent;

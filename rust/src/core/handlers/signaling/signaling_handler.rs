@@ -89,8 +89,8 @@ impl AntennaEngine {
             }
 
             // Group chat
-            AntennaSignalingRequest::GroupChatInvite { chat_id } => {
-                (self).handle_group_chat_invited(chat_id);
+            AntennaSignalingRequest::GroupChatInvite { chat_id, chat_name } => {
+                (self).handle_group_chat_invited(chat_id, chat_name);
             }
 
             // Direct message

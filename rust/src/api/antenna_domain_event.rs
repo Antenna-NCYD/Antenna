@@ -55,6 +55,7 @@ pub enum AntennaDomainEvent {
     // Chat Room
     GroupChatJoined {
         chat_id: String,
+        name: String,
     },
 
     GroupChatMessageSent {
