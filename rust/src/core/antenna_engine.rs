@@ -1,6 +1,6 @@
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
-use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent, PUBLIC_IPFS};
+use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent, IPFS};
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::call_event_sink::CallEventSink;
@@ -36,10 +36,12 @@ impl AntennaEngine {
             swarm,
             domain_cmd_rx,
             event_sink,
+
             listener_ids: Vec::new(),
             is_bootstrapped: false,
             is_local_discovery_enabled: true,
             is_external_discovery_enabled: false, // TODO : Determine default value. Stays false to simplify tests?
+
             profile: ProfileComponent::default(),
         }
     }
@@ -69,19 +71,27 @@ impl AntennaEngine {
         Ok(())
     }
     pub fn enable_local_discovery(&mut self) {
+        // TODO: If the discovery is enabled during runtime, we need to do the cleanup.
+        // Right now, it just assumes that we haven't started the antenna engine.
         self.is_local_discovery_enabled = true;
     }
     pub fn disable_local_discovery(&mut self) {
         self.is_local_discovery_enabled = false;
     }
     pub fn is_local_discovery_enabled(&self) -> bool {
+        // TODO: If the discovery is disabled during runtime, we need to do the cleanup.
+        // Right now, it just assumes that we haven't started the antenna engine.
         self.is_local_discovery_enabled
     }
 
     pub fn enable_external_discovery(&mut self) {
+        // TODO: If the discovery is enabled during runtime, we need to do the cleanup.
+        // Right now, it just assumes that we haven't started the antenna engine.
         self.is_external_discovery_enabled = true;
     }
     pub fn disable_external_discovery(&mut self) {
+        // TODO: If the discovery is disabled during runtime, we need to do the cleanup.
+        // Right now, it just assumes that we haven't started the antenna engine.
         self.is_external_discovery_enabled = false;
     }
     pub fn is_external_discovery_enabled(&self) -> bool {
@@ -92,8 +102,13 @@ impl AntennaEngine {
     /// If successful, it should trigger RoutingUpdated event for kademlia.
     pub fn dial_dht(&mut self) -> anyhow::Result<()> {
         let mut dialed = false;
-        for node in PUBLIC_IPFS {
+        if !self.is_external_discovery_enabled() {
+            return Err(anyhow::anyhow!("external discovery is disabled"));
+        }
+        for node in IPFS {
             if let Ok(addr) = node.parse::<Multiaddr>() {
+                let _bla = addr.to_string();
+                println!("DHT dialing {}", addr);
                 dialed |= self.swarm.dial(addr).is_ok();
             }
         }
@@ -111,7 +126,13 @@ impl AntennaEngine {
             self.swarm.local_peer_id()
         )));
         // TODO : Should have an option to disable discovery from external peers. Something like "enable local discovery only"?
-        let mut discovery_tick = tokio::time::interval(Duration::from_secs(60));
+        let mut discovery_tick = tokio::time::interval(Duration::from_secs(
+            if cfg!(feature = "integration-tests") {
+                1
+            } else {
+                60
+            }
+        ));
         loop {
             tokio::select! {
                 Some(cmd) = self.domain_cmd_rx.recv() => self.handle_command_event(cmd),
@@ -171,9 +192,7 @@ impl AntennaEngine {
                         // or maybe the peer went awol
                         AntennaPeers::remove_peer_for(&peer_id);
                         self.swarm.close_connection(connection_id);
-                        self.swarm
-                            .disconnect_peer_id(peer_id)
-                            .unwrap_or(());
+                        self.swarm.disconnect_peer_id(peer_id).unwrap_or(());
                     }
                     _ => {}
                 }
@@ -197,9 +216,7 @@ impl AntennaEngine {
                         // or maybe the peer went awol
                         AntennaPeers::remove_peer_for(&peer_id);
                         self.swarm.close_connection(connection_id);
-                        self.swarm
-                            .disconnect_peer_id(peer_id)
-                            .unwrap_or(());
+                        self.swarm.disconnect_peer_id(peer_id).unwrap_or(());
                     }
                     _ => {}
                 }

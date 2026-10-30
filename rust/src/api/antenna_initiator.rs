@@ -58,7 +58,10 @@ impl AntennaInitiator {
         // FIXME : put local to enabled and externa to disabled.
         engine.disable_local_discovery();
         engine.enable_external_discovery(); // TODO : Temporary? Should be an option set by user --> default could be disabled
-                                            //engine.dial_dht()?;
+
+        if (engine.is_external_discovery_enabled()) {
+            engine.dial_dht()?;
+        }
 
         // We use a physical thread, so it never gets dropped or pooled by foreign runtimes
         std::thread::spawn(move || {

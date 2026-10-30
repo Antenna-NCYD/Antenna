@@ -10,15 +10,26 @@ use libp2p::{
 use std::time::Duration;
 
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
-pub const PUBLIC_IPFS: &[&str] = &[
-    "/dnsaddr/bootstrap.libp2p.io", // FIXME : Google says that it exists, by ping doesn't resolve... To remove, I doubt this is real.
-    "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
-    "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
-    "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
-    "/dns4/lith-1.bootstrap.ipni.io/tcp/4001",
-    "/dns4/chic-1.bootstrap.ipni.io/udp/4001/quic-v1",
-    "/dns4/chic-1.bootstrap.ipni.io/tcp/4001",
-];
+pub const IPFS: &[&str] = if cfg!(not(feature = "integration-tests")) {
+    &[
+        "/dnsaddr/bootstrap.libp2p.io", // FIXME : Google says that it exists, by ping doesn't resolve... To remove, I doubt this is real.
+        "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
+        "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/lith-1.bootstrap.ipni.io/tcp/4001",
+        "/dns4/chic-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/chic-1.bootstrap.ipni.io/tcp/4001",
+    ]
+} else {
+    &[
+        "/dnsaddr/test-domain-for-antenna.org",
+        "/dnsaddr/node-antenna-s3-dht.home.ht",
+        "/dns4/test-domain-for-antenna.org/udp/4001/quic-v1",
+        "/dns4/test-domain-for-antenna.org/tcp/4001",
+        "/dns4/node-antenna-s3-dht.home.ht/udp/4001/quic-v1",
+        "/dns4/node-antenna-s3-dht.home.ht/tcp/4001",
+    ]
+};
 
 #[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]
@@ -54,8 +65,17 @@ impl AntennaBehaviour {
         )
         .unwrap();
 
-        let mut kademlia =
-            kad::Behaviour::new(*local_peer_id, kad::store::MemoryStore::new(*local_peer_id));
+        let kad_config = kad::Config::new(if cfg!(not(feature = "integration-tests")) {
+            kad::PROTOCOL_NAME
+        } else {
+            StreamProtocol::new("/ipfs/lan/kad/1.0.0")
+        });
+
+        let mut kademlia = kad::Behaviour::with_config(
+            *local_peer_id,
+            kad::store::MemoryStore::new(*local_peer_id),
+            kad_config,
+        );
         kademlia.set_mode(Some(kad::Mode::Client));
 
         AntennaBehaviour {
@@ -70,7 +90,7 @@ impl AntennaBehaviour {
             ),
             autonat_server: autonat::v2::server::Behaviour::new(rand::make_rng()),
             relay_client,
-            relay_server: None.into(), // TODO : Ajouter une condition selon si c'est un desktop? ou option user?
+            relay_server: None.into(), // TODO : est un server selon si c'est un desktop ou si l'utilisateur active l'option (desktop ou mobile)
             signaling: json::Behaviour::<AntennaSignalingRequest, AntennaSignalingResponse>::new(
                 [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
                 request_response::Config::default().with_request_timeout(Duration::from_secs(5)),

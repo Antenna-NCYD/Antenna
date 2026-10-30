@@ -3,8 +3,8 @@ use crate::core::antenna_engine::AntennaEngine;
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::utils::dht_utils::dht_key;
+use libp2p::kad;
 use libp2p::kad::Event;
-use libp2p::{kad};
 use tracing::log;
 
 impl AntennaEngine {

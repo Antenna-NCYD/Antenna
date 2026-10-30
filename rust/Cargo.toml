@@ -41,11 +41,14 @@ zbus-secret-service-keyring-store = { version = "1.0.1", features = ["crypto-rus
 
 [features]
 multiplatform-tests = []
+integration-tests = []
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full", "test-util"] }
 tempfile = "3.27.0"
 serial_test = "4.0.1"
+
+rust_lib_antenna = { path = ".", features = ["integration-tests"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

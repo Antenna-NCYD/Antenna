@@ -58,7 +58,7 @@ impl AntennaPeers {
         AntennaPeers::contains(peer_id)
     }
 
-    /// Rate limiter used as an access check by the relay server.
+    /// Rate limiter used as an access check by the relay server. // TODO : Use for relay servers
     /// Returning false makes the relay deny the reservation or the circuit.
     /// Returning true if peer is truly an antenna peer.
     pub(crate) fn relay_access_check(peer_id: PeerId, _addr: &Multiaddr, _now: Instant) -> bool {

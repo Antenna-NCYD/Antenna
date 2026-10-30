@@ -3299,6 +3299,7 @@ dependencies = [
  "keyring-core",
  "libp2p",
  "rand",
+ "rust_lib_antenna",
  "rustls",
  "serde",
  "serial_test",

@@ -978,7 +978,8 @@ async fn kademlia_discovery() {
     let peer_bob_id = engine_bob.get_local_peer_id();
 
     // Publishing to the public DHT can take a while, so the wait is generous.
-    let seconds = 12000;
+    // It waits for 7 minutes.
+    let seconds = 420;
 
     // Add peer infos to the respective engines.
     _tx_alice
@@ -1033,6 +1034,4 @@ async fn kademlia_discovery() {
     });
 
     tokio::try_join!(wait1, wait2).unwrap();
-
-    tokio::time::sleep(Duration::from_secs(12000)).await;
 }
