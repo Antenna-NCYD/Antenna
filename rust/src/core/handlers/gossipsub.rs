@@ -14,6 +14,12 @@ impl AntennaEngine {
                 let content = str::from_utf8(&message.data).unwrap().to_string();
                 let peer_id = message.source.unwrap();
                 let chat_id = message.topic.to_string();
+                tracing::debug!(
+                    %chat_id,
+                    peer = %peer_id,
+                    bytes = content.len(),
+                    "group chat message received"
+                );
                 self.event_sink
                     .emit(AntennaDomainEvent::GroupChatMessageReceived {
                         message_id: message_id.to_string(),

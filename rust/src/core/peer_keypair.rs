@@ -18,8 +18,20 @@ fn secret_name(peer_id: &PeerId) -> String {
 
 pub fn load(storage: &dyn SecureStorage, peer_id: &str) -> Option<Keypair> {
     let peer_id = peer_id.parse::<PeerId>().ok()?;
-    let bytes = storage.get_secret(&secret_name(&peer_id)).ok()??;
-    let keypair = Keypair::from_protobuf_encoding(&bytes).ok()?;
+    let bytes = match storage.get_secret(&secret_name(&peer_id)) {
+        Ok(bytes) => bytes?,
+        Err(error) => {
+            tracing::warn!(peer = %peer_id, %error, "peer keypair unreadable from secure storage");
+            return None;
+        }
+    };
+    let keypair = match Keypair::from_protobuf_encoding(&bytes) {
+        Ok(keypair) => keypair,
+        Err(error) => {
+            tracing::warn!(peer = %peer_id, %error, "stored peer keypair is corrupted");
+            return None;
+        }
+    };
     (PeerId::from(keypair.public()) == peer_id).then_some(keypair)
 }
 
@@ -31,6 +43,7 @@ pub fn create(storage: &dyn SecureStorage) -> Result<Keypair, PeerKeypairError> 
         .map_err(PeerKeypairError::Encoding)?;
 
     storage.set_secret(&secret_name(&peer_id), &bytes)?;
+    tracing::info!(peer = %peer_id, "peer keypair created");
 
     Ok(keypair)
 }

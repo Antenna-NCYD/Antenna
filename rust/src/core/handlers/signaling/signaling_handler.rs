@@ -38,7 +38,9 @@ impl AntennaEngine {
                 request_id,
                 error,
             } => self.handle_outbound_failure(peer, connection_id, request_id, error),
-            request_response::Event::InboundFailure { .. } => {}
+            request_response::Event::InboundFailure { peer, error, .. } => {
+                tracing::debug!(%peer, %error, "inbound signaling failed")
+            }
             request_response::Event::ResponseSent { .. } => {}
         }
     }
@@ -50,6 +52,7 @@ impl AntennaEngine {
         _request_id: OutboundRequestId,
         error: OutboundFailure,
     ) {
+        tracing::debug!(%peer, %error, "signaling request failed");
         self.event_sink.emit(AntennaDomainEvent::OutboundFailure {
             peer_id: peer.to_string(),
             error: error.to_string(),

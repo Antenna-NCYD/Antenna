@@ -3877,6 +3877,7 @@ dependencies = [
  "libp2p",
  "libp2p-swarm-test",
  "libp2p-webrtc",
+ "log",
  "rand 0.10.3",
  "rustls",
  "serde",
