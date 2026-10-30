@@ -168,10 +168,7 @@ class _Discovery extends State<Discovery> {
                       onPressed: () {
                         Navigator.push(context, _createMeeting(peer));
                       },
-                      icon: const Icon(
-                        Icons.call,
-                        size:20,
-                      ),
+                      icon: const Icon(Icons.call, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
                         minWidth: 32,
@@ -183,10 +180,7 @@ class _Discovery extends State<Discovery> {
                     const SizedBox(width: 4),
                     IconButton(
                       onPressed: () {},
-                      icon: const Icon(
-                        Icons.add_ic_call_rounded,
-                        size:20,
-                      ),
+                      icon: const Icon(Icons.add_ic_call_rounded, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
                         minWidth: 32,
@@ -200,10 +194,7 @@ class _Discovery extends State<Discovery> {
                       onPressed: () {
                         _openMessages(context, peer);
                       },
-                      icon: const Icon(
-                        Icons.message_rounded,
-                        size: 20,
-                      ),
+                      icon: const Icon(Icons.message_rounded, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
                         minWidth: 32,
@@ -220,22 +211,22 @@ class _Discovery extends State<Discovery> {
                         });
                       },
                       itemBuilder: (BuildContext context) =>
-                      <PopupMenuEntry<ListTileTitleAlignment>>[
-                        PopupMenuItem<ListTileTitleAlignment>(
-                          value: ListTileTitleAlignment.threeLine,
-                          child: const Text('Create group'),
-                          onTap: () {
-                            _openGroupCreationPopup(context, peer);
-                          },
-                        ),
-                        PopupMenuItem<ListTileTitleAlignment>(
-                          value: ListTileTitleAlignment.threeLine,
-                          child: const Text('Add to group'),
-                          onTap: () {
-                            _openGroupPopup(context, peer);
-                          },
-                        ),
-                      ],
+                          <PopupMenuEntry<ListTileTitleAlignment>>[
+                            PopupMenuItem<ListTileTitleAlignment>(
+                              value: ListTileTitleAlignment.threeLine,
+                              child: const Text('Create group'),
+                              onTap: () {
+                                _openGroupCreationPopup(context, peer);
+                              },
+                            ),
+                            PopupMenuItem<ListTileTitleAlignment>(
+                              value: ListTileTitleAlignment.threeLine,
+                              child: const Text('Add to group'),
+                              onTap: () {
+                                _openGroupPopup(context, peer);
+                              },
+                            ),
+                          ],
                     ),
                   ],
                 ),
