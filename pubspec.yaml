@@ -30,32 +30,32 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  async: ^2.11.0
+  async: ^2.13.1
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^2.0.0
   rust_lib_antenna:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
-  drift: ^2.35.0
+  drift: ^2.35.3
   drift_flutter: ^0.3.1
   path_provider: ^2.1.6
   path: ^1.9.1
   provider: ^6.1.5+1
-  sqlite3: ^3.6.0
-  drift_dev: ^2.35.0
+  sqlite3: ^3.9.0
+  drift_dev: ^2.35.2
   freezed_annotation: ^3.1.0
   ulid: ^2.2.0
   logging: ^1.3.0
   uuid: ^4.6.0
-  flutter_webrtc: ^1.6.2+hotfix.4
+  flutter_webrtc: ^1.6.3
   similarity: ^0.2.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
   junitreport: ^2.0.2
-  freezed: ^4.0.1
-  build_runner: ^2.16.1
+  freezed: ^4.0.3
+  build_runner: ^2.17.1
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -78,7 +78,7 @@ scripts:
     all: dart run rps check dart && dart run rps check rust
     dart: dart run rps check dart-format && dart run rps check dart-analyze
     rust: dart run rps check rust-format && dart run rps check rust-clippy
-    dart-format: dart format --output=none --set-exit-if-changed .
+    dart-format: dart format --output=none --set-exit-if-changed lib test integration_test test_driver tool rust_builder
     dart-analyze: flutter analyze
     rust-format: cargo fmt --manifest-path rust/Cargo.toml --check
     rust-clippy: cargo clippy --manifest-path rust/Cargo.toml -- -D warnings
