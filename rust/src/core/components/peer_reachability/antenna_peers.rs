@@ -7,16 +7,15 @@ use crate::api::model::peer_info::PeerInfo;
 /// Information about a peer which we were able to establish a connection with.
 struct InternalPeerInfo {
     exposed_peer_info: PeerInfo,
-    known_direct_addresses: HashSet<Multiaddr>,
-    has_received_peer_info: bool
+    has_sent_ask_peer_info: bool
 }
 
 impl Default for InternalPeerInfo {
     fn default() -> Self {
         Self {
             exposed_peer_info: PeerInfo{ display_name: "".to_string() },
-            known_direct_addresses: HashSet::new(),
-            has_received_peer_info: false
+            // TODO : Add known relays
+            has_sent_ask_peer_info: false
         }
     }
 }
@@ -64,17 +63,19 @@ impl AntennaPeers {
         AntennaPeers::is_antenna_peer(&peer_id)
     }
     pub(crate) fn has_received_peer_info(peer_id: &PeerId) -> bool {
+    pub(crate) fn has_sent_ask_peer_info(peer_id: &PeerId) -> bool {
         AntennaPeers::peers_lock()
             .get(peer_id)
             .map(|pi| !pi.has_received_peer_info)
+            .map(|pi| pi.has_sent_ask_peer_info)
             .unwrap_or(false)
     }
 
-    fn set_received_peer_info(peer_id: &PeerId) -> anyhow::Result<()> {
+    pub(crate) fn set_sent_ask_peer_info(peer_id: &PeerId) -> anyhow::Result<()> {
         AntennaPeers::peers_lock()
             .get_mut(peer_id)
             .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
-            .has_received_peer_info = true;
+            .has_sent_ask_peer_info = true;
         Ok(())
     }
 
@@ -83,7 +84,6 @@ impl AntennaPeers {
             .get_mut(peer_id)
             .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
             .exposed_peer_info = peer_info;
-        AntennaPeers::set_received_peer_info(peer_id)?;
         Ok(())
     }
 }

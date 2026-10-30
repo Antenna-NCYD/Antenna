@@ -20,9 +20,12 @@ impl AntennaEngine {
                             Ok(kad::GetProvidersOk::FoundProviders { providers, .. }) => {
                                 log::debug!("FoundProviders: {:?}", providers); // TODO : To remove
                                 let local_peer_id = *self.swarm.local_peer_id();
-                                for peer in providers.into_iter().filter(|p| **p != local_peer_id && AntennaPeers::is_antenna_peer(&p) && !AntennaPeers::has_received_peer_info(&p)) {
-                                    log::debug!("PeerDiscovered: {:?}", peer.to_string());
+                                for peer in providers.into_iter().filter(|p| **p != local_peer_id && AntennaPeers::is_antenna_peer(*p) && !AntennaPeers::has_sent_ask_peer_info(*p)) {
+
                                     let _bla = peer.to_string();
+
+                                    println!("Asking for peer info : ${}", peer.to_string());
+
                                     self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
                                         peer_id: peer.to_string(),
                                     });
@@ -31,6 +34,10 @@ impl AntennaEngine {
                                         .behaviour_mut()
                                         .signaling
                                         .send_request(&peer, AntennaSignalingRequest::AskPeerInfo);
+
+                                    AntennaPeers::set_sent_ask_peer_info(&peer).unwrap_or_else(|err| {
+                                        log::error!("Failed to update exposed peer info: {}", err);
+                                    });
                                 }
                             }
                             _ => {}

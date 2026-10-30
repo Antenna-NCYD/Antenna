@@ -6,7 +6,7 @@ use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::call_event_sink::CallEventSink;
 use futures::StreamExt;
 use libp2p::core::transport::ListenerId;
-use libp2p::swarm::SwarmEvent;
+use libp2p::swarm::{DialError, ListenError, SwarmEvent};
 use libp2p::{Multiaddr, Swarm};
 use std::sync::Arc;
 use std::time::Duration;
@@ -137,8 +137,10 @@ impl AntennaEngine {
                 self.handle_connection_established(&peer_id)
             }
             SwarmEvent::ConnectionClosed { peer_id, num_established, .. } => {
+                // TODO : One day we'll have too many of antenna's peer ids and we'll have to prune.
+
                 // We'll tend to not keep peers that have not sent us their peer info
-                if num_established == 0 && !AntennaPeers::has_received_peer_info(&peer_id) {
+                if num_established == 0 && !AntennaPeers::has_sent_ask_peer_info(&peer_id) {
                     AntennaPeers::remove_peer_for(&peer_id);
                 }
             }
@@ -147,8 +149,46 @@ impl AntennaEngine {
                 local_addr: _,
                 send_back_addr,
             } => self.handle_incoming_connection(send_back_addr),
-            SwarmEvent::IncomingConnectionError { .. } => {}
-            SwarmEvent::OutgoingConnectionError { error, .. } => {}
+            SwarmEvent::IncomingConnectionError { peer_id, error, connection_id, .. } => {
+                if peer_id.is_none() {
+                    return;
+                }
+                let peer_id = peer_id.unwrap();
+                if !AntennaPeers::is_antenna_peer(&peer_id) {
+                    return;
+                }
+                println!("Oh okay goodbye then: incomingconnectionerror: {}", error);
+                match error {
+                    ListenError::Transport( .. ) => {
+                        // The transport supports none of the multiaddresses
+                        // or maybe the peer went awol
+                        AntennaPeers::remove_peer_for(&peer_id);
+                        self.swarm.close_connection(connection_id);
+                        self.swarm.disconnect_peer_id(peer_id).unwrap_or_else(|_| ());
+                    }
+                    _ => {}
+                }
+            }
+            SwarmEvent::OutgoingConnectionError { peer_id, error, connection_id } => {
+                if peer_id.is_none() {
+                    return;
+                }
+                let peer_id = peer_id.unwrap();
+                if !AntennaPeers::is_antenna_peer(&peer_id) {
+                    return;
+                }
+                println!("Oh okay goodbye then: outgoingconnectionerror: {}", error);
+                match error {
+                    DialError::Transport( .. ) => {
+                        // The transport supports none of the multiaddresses
+                        // or maybe the peer went awol
+                        AntennaPeers::remove_peer_for(&peer_id);
+                        self.swarm.close_connection(connection_id);
+                        self.swarm.disconnect_peer_id(peer_id).unwrap_or_else(|_| ());
+                    }
+                    _ => {}
+                }
+            }
             SwarmEvent::NewListenAddr { .. } => {}
             SwarmEvent::ExpiredListenAddr { .. } => {}
             SwarmEvent::ListenerClosed { .. } => {}
@@ -161,12 +201,16 @@ impl AntennaEngine {
                 self.swarm.add_external_address(address);
             }
             SwarmEvent::ExternalAddrConfirmed { .. } => {
-                self.publish_providers();
+                if self.is_external_discovery_enabled() {
+                    self.publish_providers();
+                }
             }
             SwarmEvent::ExternalAddrExpired { .. } => {
-                self.publish_providers();
+                if self.is_external_discovery_enabled {
+                    self.publish_providers();
+                }
             }
-            SwarmEvent::NewExternalAddrOfPeer { .. } => {}
+            SwarmEvent::NewExternalAddrOfPeer { .. } => {},
             _ => {}
         }
     }
