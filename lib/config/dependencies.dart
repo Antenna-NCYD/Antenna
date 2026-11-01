@@ -36,8 +36,13 @@ List<SingleChildWidget> providers({
   ),
   Provider(create: (context) => ExampleRepository(context.read())),
   Provider(create: (context) => MessagesService()),
-  Provider(create: (context) => MessagesRepository(context.read())),
   Provider(create: (context) => NetworkService(initiator), lazy: false),
+  Provider(
+    create: (context) => MessagesRepository(
+      context.read<MessagesService>(),
+      context.read<NetworkService>(),
+    ),
+  ),
   Provider(create: (context) => WebRTCService(), lazy: false),
   Provider(
     create: (context) => PeerIdentityRepository(context.read()),
