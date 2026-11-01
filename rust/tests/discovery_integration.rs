@@ -970,6 +970,11 @@ async fn discovery_peer_info_10_people() {
 #[serial]
 async fn kademlia_discovery() {
     //let _ = env_logger::builder().is_test(true).try_init();
+
+    if cfg!(not(feature = "integration-tests")) {
+        return;
+    }
+
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
     let (mut engine_bob, _tx_bob, sink_bob) = test_engine::setup_engine();
