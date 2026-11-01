@@ -3298,6 +3298,7 @@ dependencies = [
  "futures",
  "keyring-core",
  "libp2p",
+ "log",
  "rand",
  "rust_lib_antenna",
  "rustls",

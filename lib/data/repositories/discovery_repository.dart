@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/data/service/network_service.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
-import 'package:logger/logger.dart';
+import 'package:logging/logging.dart';
 
 typedef PeerId = String;
 
 class DiscoveryRepository extends ChangeNotifier {
-  final Logger _logger = Logger();
+  final Logger _logger = Logger('antenna.discovery.repository');
   final NetworkService _networkService;
 
   final Map<PeerId, DiscoveredPeer> _discoveredPeers =
@@ -35,7 +35,7 @@ class DiscoveryRepository extends ChangeNotifier {
   /// Got more information about the peer that we discovered
   void _handlePeerInfoAcquired(PeerInfoAcquiredEvent event) {
     if (!_discoveredPeers.containsKey(event.peerId)) {
-      _logger.w("Ignored peer info of undiscovered peer ${event.peerId}");
+      _logger.warning("Ignored peer info of undiscovered peer ${event.peerId}");
       return;
     }
 
@@ -48,7 +48,7 @@ class DiscoveryRepository extends ChangeNotifier {
 
   void _handleExpiredPeer(PeerExpiredEvent event) {
     if (_discoveredPeers.remove(event.peerId) == null) {
-      _logger.w(
+      _logger.warning(
         "Got expired peer for ${event.peerId} but there's no match for it.",
       );
       return;

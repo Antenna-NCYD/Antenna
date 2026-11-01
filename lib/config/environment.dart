@@ -1,4 +1,4 @@
-enum AppEnvironment { development, production }
+enum AppEnvironment { development, release }
 
 const AppEnvironment currentEnvironment = AppEnvironment.development;
 
@@ -14,8 +14,8 @@ final class AppConfig {
         environment: AppEnvironment.development,
         enableLogs: true,
       ),
-      AppEnvironment.production => const AppConfig(
-        environment: AppEnvironment.production,
+      AppEnvironment.release => const AppConfig(
+        environment: AppEnvironment.release,
         enableLogs: false,
       ),
     };

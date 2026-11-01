@@ -32,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.defaults(AppConfig config)
     : validateSchemaOnOpen =
-          kDebugMode || config.environment != AppEnvironment.production,
+          kDebugMode || config.environment != AppEnvironment.release,
       super(
         driftDatabase(
           name: databaseName,

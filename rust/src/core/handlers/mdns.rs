@@ -11,6 +11,7 @@ impl AntennaEngine {
                 for peer_id in Self::unique_peers(&list) {
                     let new_addrs = list.iter().filter(|(id, _)| *id == peer_id).count();
                     if self.mdns_addr_count(&peer_id) == new_addrs {
+                        tracing::info!(peer = %peer_id, "peer discovered");
                         self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
                             peer_id: peer_id.to_string(),
                         });
@@ -27,6 +28,7 @@ impl AntennaEngine {
             Event::Expired(list) => {
                 for peer_id in Self::unique_peers(&list) {
                     if self.mdns_addr_count(&peer_id) == 0 {
+                        tracing::info!(peer = %peer_id, "peer expired");
                         self.event_sink.emit(AntennaDomainEvent::PeerExpired {
                             peer_id: peer_id.to_string(),
                         });

@@ -13,6 +13,7 @@ impl AntennaEngine {
         content: String,
         channel: ResponseChannel<AntennaSignalingResponse>,
     ) {
+        tracing::debug!(peer = %from_peer_id, %message_id, "direct message received");
         self.event_sink
             .emit(AntennaDomainEvent::DirectMessageReceived {
                 peer_id: from_peer_id.to_string(),
@@ -32,6 +33,7 @@ impl AntennaEngine {
         from_peer_id: PeerId,
         message_id: String,
     ) {
+        tracing::debug!(peer = %from_peer_id, %message_id, "direct message acknowledged");
         self.event_sink
             .emit(AntennaDomainEvent::DirectMessageAcknowledged {
                 peer_id: from_peer_id.to_string(),

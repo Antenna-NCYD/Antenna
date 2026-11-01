@@ -11,6 +11,7 @@ impl AntennaEngine {
         peer_id: PeerId,
         sdp: String,
     ) {
+        tracing::info!(peer = %peer_id, "call offer received");
         // To tell flutter to ring - incoming call
         self.event_sink.emit(AntennaDomainEvent::ReceivedCallOffer {
             peer_id: peer_id.to_string(),
@@ -32,6 +33,7 @@ impl AntennaEngine {
         from_peer_id: PeerId,
         sdp: String,
     ) {
+        tracing::info!(peer = %from_peer_id, "call accepted by peer");
         self.event_sink.emit(AntennaDomainEvent::CallAccepted {
             peer_id: from_peer_id.to_string(),
             sdp,
@@ -39,12 +41,14 @@ impl AntennaEngine {
     }
 
     pub(super) fn handle_meeting_received_call_and_ringing(&mut self, from_peer_id: PeerId) {
+        tracing::info!(peer = %from_peer_id, "peer is ringing");
         self.event_sink.emit(AntennaDomainEvent::PeerIsRinging {
             peer_id: from_peer_id.to_string(),
         });
     }
 
     pub(super) fn handle_meeting_call_ended(&mut self, from_peer_id: PeerId) {
+        tracing::info!(peer = %from_peer_id, "call ended by peer");
         self.event_sink.emit(AntennaDomainEvent::CallEnded {
             peer_id: from_peer_id.to_string(),
         });

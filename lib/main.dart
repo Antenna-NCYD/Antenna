@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'config/dependencies.dart';
 import 'config/environment.dart';
+import 'config/logging.dart';
 import 'data/service/database/app_database.dart';
 import 'data/rust/api/antenna_config.dart';
 import 'data/rust/api/antenna_initiator.dart';
@@ -12,13 +15,18 @@ import 'ui/core/ui/app_start.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await RustLib.init();
+  setupLogging();
+  Logger('antenna.startup').info(
+    'App starting (${kReleaseMode ? 'release' : 'debug'}, ${defaultTargetPlatform.name})',
+  );
+
   final config = AppConfig.current();
   final database = AppDatabase.defaults(config);
   await database.executor.ensureOpen(database);
 
   final appDataDir = await getApplicationSupportDirectory();
 
-  await RustLib.init();
   final antennaConfig = AntennaConfig(appDataDir: appDataDir.path);
   final initiator = await AntennaInitiator.newInstance(config: antennaConfig);
 

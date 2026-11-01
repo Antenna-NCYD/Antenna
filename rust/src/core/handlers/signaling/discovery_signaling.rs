@@ -22,6 +22,7 @@ impl AntennaEngine {
     }
 
     pub(super) fn handle_discovery_peer_info_response(&mut self, peer_id: PeerId, info: PeerInfo) {
+        tracing::debug!(peer = %peer_id, "peer info received");
         AntennaPeers::update_exposed_peer_info(&peer_id, info.clone()).unwrap_or_else(|err| {
             log::error!("Failed to update exposed peer info: {}", err);
         });
