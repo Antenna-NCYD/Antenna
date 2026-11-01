@@ -28,6 +28,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   void dispose() {
     widget.viewModel.removeListener(updateScreen);
+    widget.viewModel.dispose();
+
     messageController.dispose();
 
     super.dispose();
@@ -82,6 +84,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   Future<void> sendMessage() async {
     final text = messageController.text.trim();
+    final nonSendMessage = messageController.text;
 
     if (text.isEmpty) {
       await showError("Message can't be empty");
@@ -94,8 +97,15 @@ class _MessagesScreenState extends State<MessagesScreen> {
     }
 
     final sent = await widget.viewModel.sendMessage(text);
+
+    if (!mounted) {
+      return;
+    }
+
     if (sent) {
-      messageController.clear();
+      if (messageController.text == nonSendMessage) {
+        messageController.clear();
+      }
     } else {
       await showError('Unable to send message. Try again!');
     }
@@ -180,13 +190,30 @@ class _MessagesScreenState extends State<MessagesScreen> {
               child: TextField(
                 controller: messageController,
                 maxLength: maxMessageLength,
+
+                maxLines: 1,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.send,
+
+                onEditingComplete: () {},
+                onSubmitted: (_) async {
+                  if (widget.viewModel.isSending) {
+                    return;
+                  }
+
+                  await sendMessage();
+                },
                 decoration: const InputDecoration(
                   hintText: 'Write your message...',
                   border: OutlineInputBorder(),
                 ),
               ),
             ),
-            IconButton(onPressed: sendMessage, icon: const Icon(Icons.send)),
+            IconButton(
+              onPressed: widget.viewModel.isSending ? null : sendMessage,
+              icon: const Icon(Icons.send),
+              tooltip: 'Envoyer',
+            ),
           ],
         ),
       ),
