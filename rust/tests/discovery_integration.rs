@@ -5,7 +5,6 @@ use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_info::PeerInfo;
 use serial_test::serial;
 use shared::test_engine;
-use std::time::Duration;
 
 #[tokio::test]
 #[serial]
@@ -962,16 +961,15 @@ async fn discovery_peer_info_10_people() {
     .unwrap();
 }
 
-// Will not be merged as is. Shouldn't test on public servers.
-// TODO : Reminder to make own server for tests. Should probably create a new dns entry on local network in order for this to work.
+// Uses the self-hosted kubo DHT server on the local network (see `IPFS` in `antenna_behavior.rs`),
+// never public nodes or relays. Requires that server to be reachable from this machine.
 //
 // Test disabled in case its running accidentally on pipelines
 #[tokio::test]
 #[serial]
 async fn kademlia_discovery() {
-    //let _ = env_logger::builder().is_test(true).try_init();
-
     if cfg!(not(feature = "integration-tests")) {
+        println!("Skipping kademlia_discovery test");
         return;
     }
 

@@ -5,59 +5,47 @@ use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::utils::dht_utils::dht_key;
 use libp2p::kad;
 use libp2p::kad::Event;
-use tracing::log;
 
 impl AntennaEngine {
     pub(crate) fn handle_kademlia(&mut self, event: kad::Event) {
         match event {
             Event::InboundRequest { .. } => {}
-            Event::OutboundQueryProgressed { result, .. } => {
-                match &result {
-                    kad::QueryResult::StartProviding(r) => log::debug!("StartProviding: {:?}", r),
-                    kad::QueryResult::GetProviders(r) => {
-                        log::debug!("GetProviders: {:?}", r); // TODO : To remove
-                        match r {
-                            Ok(kad::GetProvidersOk::FoundProviders { providers, .. }) => {
-                                log::debug!("FoundProviders: {:?}", providers); // TODO : To remove
-                                let local_peer_id = *self.swarm.local_peer_id();
-                                for peer in providers.iter().filter(|p| {
-                                    **p != local_peer_id
-                                        && AntennaPeers::is_antenna_peer(p)
-                                        && !AntennaPeers::has_sent_ask_peer_info(p)
-                                }) {
-                                    let _bla = peer.to_string();
+            Event::OutboundQueryProgressed { result, .. } => match &result {
+                kad::QueryResult::StartProviding(r) => tracing::debug!("StartProviding: {:?}", r),
+                kad::QueryResult::GetProviders(r) => match r {
+                    Ok(kad::GetProvidersOk::FoundProviders { providers, .. }) => {
+                        let local_peer_id = *self.swarm.local_peer_id();
+                        for peer in providers.iter().filter(|p| {
+                            **p != local_peer_id
+                                && AntennaPeers::is_antenna_peer(p)
+                                && !AntennaPeers::has_sent_ask_peer_info(p)
+                        }) {
+                            let _bla = peer.to_string();
 
-                                    println!("Asking for peer info : ${}", peer);
+                            tracing::debug!("Asking for peer info : ${}", peer);
 
-                                    self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
-                                        peer_id: peer.to_string(),
-                                    });
-                                    let _ = self
-                                        .swarm
-                                        .behaviour_mut()
-                                        .signaling
-                                        .send_request(peer, AntennaSignalingRequest::AskPeerInfo);
+                            self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
+                                peer_id: peer.to_string(),
+                            });
+                            let _ = self
+                                .swarm
+                                .behaviour_mut()
+                                .signaling
+                                .send_request(peer, AntennaSignalingRequest::AskPeerInfo);
 
-                                    AntennaPeers::set_sent_ask_peer_info(peer).unwrap_or_else(
-                                        |err| {
-                                            log::error!(
-                                                "Failed to update exposed peer info: {}",
-                                                err
-                                            );
-                                        },
-                                    );
-                                }
-                            }
-                            Err(err) => {
-                                log::error!("GetProviderErr: {}", err);
-                            }
-                            _ => {}
+                            AntennaPeers::set_sent_ask_peer_info(peer).unwrap_or_else(|err| {
+                                tracing::error!("Failed to update exposed peer info: {}", err);
+                            });
                         }
                     }
-                    kad::QueryResult::Bootstrap(r) => log::debug!("Bootstrap: {:?}", r),
+                    Err(err) => {
+                        tracing::error!("GetProviderErr: {}", err);
+                    }
                     _ => {}
-                }
-            }
+                },
+                kad::QueryResult::Bootstrap(r) => tracing::debug!("Bootstrap: {:?}", r),
+                _ => {}
+            },
             Event::RoutingUpdated { .. } => {
                 // Event received after successfully dialed to ipfs server.
                 if !self.is_bootstrapped {
@@ -65,7 +53,6 @@ impl AntennaEngine {
                     let _ = self.swarm.behaviour_mut().kademlia.bootstrap();
                     self.publish_providers();
                     self.discover_antenna_peers();
-                    // TODO : break?
                 }
             }
             Event::UnroutablePeer { .. } => {}
@@ -103,7 +90,7 @@ impl AntennaEngine {
 
         for key in keys {
             if let Err(err) = kad.start_providing(key) {
-                log::error!("Failed to publish provider: {}", err);
+                tracing::error!("Failed to publish provider: {}", err);
             }
         }
     }

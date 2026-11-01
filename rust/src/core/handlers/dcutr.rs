@@ -5,9 +5,9 @@ impl AntennaEngine {
     pub(super) fn handle_dcutr(&mut self, event: dcutr::Event) {
         match event.result {
             Ok(_) => {
-                println!("Direct connection upgraded!!");
+                tracing::debug!("Direct connection upgraded!!");
             }
-            Err(e) => println!("Hole punch failed: {}", e),
+            Err(e) => tracing::debug!("Hole punch failed: {}", e),
         }
     }
 }

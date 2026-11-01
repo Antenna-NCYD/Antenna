@@ -28,6 +28,8 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "integration-tests")) {
         "/dns4/test-domain-for-antenna.org/tcp/4001",
         "/dns4/node-antenna-s3-dht.home.ht/udp/4001/quic-v1",
         "/dns4/node-antenna-s3-dht.home.ht/tcp/4001",
+        "/ip4/192.168.0.166/udp/4001/quic-v1",
+        "/ip4/192.168.0.166/tcp/4001",
     ]
 };
 

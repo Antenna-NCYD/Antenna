@@ -55,11 +55,10 @@ impl AntennaInitiator {
         let mut engine = AntennaEngine::new(swarm, domain_cmd_rx, sink_arc);
         engine.listen_default()?;
 
-        // FIXME : put local to enabled and externa to disabled.
-        engine.disable_local_discovery();
+        engine.enable_local_discovery();
         engine.enable_external_discovery(); // TODO : Temporary? Should be an option set by user --> default could be disabled
 
-        if (engine.is_external_discovery_enabled()) {
+        if engine.is_external_discovery_enabled() {
             engine.dial_dht()?;
         }
 

@@ -22,7 +22,7 @@ pub struct AntennaEngine {
 
     listener_ids: Vec<ListenerId>,
     logged_listeners: HashSet<ListenerId>,
-    
+
     pub(crate) is_bootstrapped: bool,
     is_local_discovery_enabled: bool,
     is_external_discovery_enabled: bool,
@@ -43,7 +43,7 @@ impl AntennaEngine {
 
             listener_ids: Vec::new(),
             logged_listeners: HashSet::new(),
-            
+
             is_bootstrapped: false,
             is_local_discovery_enabled: true,
             is_external_discovery_enabled: false, // TODO : Determine default value. Stays false to simplify tests?
@@ -114,7 +114,7 @@ impl AntennaEngine {
         for node in IPFS {
             if let Ok(addr) = node.parse::<Multiaddr>() {
                 let _bla = addr.to_string();
-                println!("DHT dialing {}", addr);
+                tracing::debug!("DHT dialing {}", addr);
                 dialed |= self.swarm.dial(addr).is_ok();
             }
         }
@@ -133,12 +133,13 @@ impl AntennaEngine {
             self.swarm.local_peer_id()
         )));
         // TODO : Should have an option to disable discovery from external peers. Something like "enable local discovery only"?
+        // TODO : For now we search for all peers in the DHT, but in the future we should be able to filter by antenna id/peerid, so this will disappear and won't be able to "globally" discover peers that way.
         let mut discovery_tick = tokio::time::interval(Duration::from_secs(
             if cfg!(feature = "integration-tests") {
                 1
             } else {
                 60
-            }
+            },
         ));
         loop {
             tokio::select! {
@@ -185,7 +186,7 @@ impl AntennaEngine {
                 ..
             } => {
                 let cause = cause.map(tracing::field::display);
-                
+
                 if num_established == 0 {
                     tracing::debug!(peer = %peer_id, cause, "peer disconnected");
 
@@ -223,7 +224,7 @@ impl AntennaEngine {
                 if !AntennaPeers::is_antenna_peer(&peer_id) {
                     return;
                 }
-                println!("Oh okay goodbye then: incomingconnectionerror: {}", error);
+                tracing::debug!("IncomingConnectionError: {}", error);
                 match error {
                     ListenError::Transport(..) => {
                         // The transport supports none of the multiaddresses
@@ -253,7 +254,7 @@ impl AntennaEngine {
                 if !AntennaPeers::is_antenna_peer(&peer_id) {
                     return;
                 }
-                println!("Oh okay goodbye then: outgoingconnectionerror: {}", error);
+                tracing::debug!("OutgoingConnectionError: {}", error);
                 match error {
                     DialError::Transport(..) => {
                         // The transport supports none of the multiaddresses
