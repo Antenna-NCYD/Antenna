@@ -10,7 +10,7 @@ use libp2p::{
 use std::time::Duration;
 
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
-pub const IPFS: &[&str] = if cfg!(not(feature = "integration-tests")) {
+pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
     &[
         "/dnsaddr/bootstrap.libp2p.io", // FIXME : Google says that it exists, by ping doesn't resolve... To remove, I doubt this is real.
         "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
@@ -22,6 +22,7 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "integration-tests")) {
     ]
 } else {
     &[
+        // Those addresses are for integration tests only, run within the same network as gitlab runners
         "/dnsaddr/test-domain-for-antenna.org",
         "/dnsaddr/node-antenna-s3-dht.home.ht",
         "/dns4/test-domain-for-antenna.org/udp/4001/quic-v1",
@@ -67,7 +68,7 @@ impl AntennaBehaviour {
         )
         .unwrap();
 
-        let kad_config = kad::Config::new(if cfg!(not(feature = "integration-tests")) {
+        let kad_config = kad::Config::new(if cfg!(not(feature = "dht_integration_tests")) {
             kad::PROTOCOL_NAME
         } else {
             StreamProtocol::new("/ipfs/lan/kad/1.0.0")

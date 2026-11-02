@@ -963,12 +963,10 @@ async fn discovery_peer_info_10_people() {
 
 // Uses the self-hosted kubo DHT server on the local network (see `IPFS` in `antenna_behavior.rs`),
 // never public nodes or relays. Requires that server to be reachable from this machine.
-//
-// Test disabled in case its running accidentally on pipelines
 #[tokio::test]
 #[serial]
 async fn kademlia_discovery() {
-    if cfg!(not(feature = "integration-tests")) {
+    if cfg!(not(feature = "dht_integration_tests")) {
         println!("Skipping kademlia_discovery test");
         return;
     }

@@ -9,12 +9,6 @@ impl AntennaEngine {
     pub(crate) fn handle_identify(&mut self, event: Event) {
         match event {
             Event::Received { peer_id, info, .. } => {
-                // TODO : Figure out what to to with commented code
-                // self.event_sink.emit(AntennaDomainEvent::PeerIdentified {
-                //     peer_id: peer_id.to_string(),
-                //     agent_version: info.agent_version,
-                // });
-
                 let is_antenna = info
                     .protocols
                     .iter()

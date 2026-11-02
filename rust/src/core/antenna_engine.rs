@@ -135,7 +135,7 @@ impl AntennaEngine {
         // TODO : Should have an option to disable discovery from external peers. Something like "enable local discovery only"?
         // TODO : For now we search for all peers in the DHT, but in the future we should be able to filter by antenna id/peerid, so this will disappear and won't be able to "globally" discover peers that way.
         let mut discovery_tick = tokio::time::interval(Duration::from_secs(
-            if cfg!(feature = "integration-tests") {
+            if cfg!(feature = "dht_integration_tests") {
                 1
             } else {
                 60
@@ -167,6 +167,7 @@ impl AntennaEngine {
                 num_established,
                 ..
             } => {
+                tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
                 if num_established.get() == 1 {
                     tracing::debug!(
                         peer = %peer_id,
@@ -176,7 +177,6 @@ impl AntennaEngine {
                 } else {
                     tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
                 }
-                self.handle_connection_established(&peer_id)
             }
             SwarmEvent::ConnectionClosed {
                 peer_id,
@@ -199,11 +199,9 @@ impl AntennaEngine {
                     tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
                 }
             }
-            SwarmEvent::IncomingConnection {
-                connection_id: _,
-                local_addr: _,
-                send_back_addr,
-            } => self.handle_incoming_connection(send_back_addr),
+            SwarmEvent::IncomingConnection { send_back_addr, .. } => {
+                tracing::debug!("IncomingConnection: ${}", send_back_addr)
+            }
             SwarmEvent::IncomingConnectionError {
                 peer_id,
                 error,
@@ -277,9 +275,6 @@ impl AntennaEngine {
             SwarmEvent::ListenerError { error, .. } => tracing::warn!(%error, "listener error"),
             SwarmEvent::Dialing { .. } => {}
             SwarmEvent::NewExternalAddrCandidate { address } => {
-                // FIXME : Temporary measure to bypass local ip when executing test with dht in local network
-                // it store into the hashset, so it's not a big deal.
-                // TODO : Add a verification, something that indicated that we're running this in tests.
                 self.swarm.add_external_address(address);
             }
             SwarmEvent::ExternalAddrConfirmed { .. } => {

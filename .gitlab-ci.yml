@@ -110,7 +110,7 @@ test:rust-integration:
   tags:
     - rust
   script:
-    - cargo test --test '*' -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
+    - cargo test --features dht_integration_tests --test '*' -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
 
 test:rust-multiplatform:
   extends: .rust_test

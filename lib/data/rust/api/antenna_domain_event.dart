@@ -49,10 +49,6 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
   }) = AntennaDomainEvent_PeerInfoAcquired;
   const factory AntennaDomainEvent.peerExpired({required String peerId}) =
       AntennaDomainEvent_PeerExpired;
-  const factory AntennaDomainEvent.peerIdentified({
-    required String peerId,
-    required String agentVersion,
-  }) = AntennaDomainEvent_PeerIdentified;
   const factory AntennaDomainEvent.groupChatJoined({
     required String chatId,
     required String name,

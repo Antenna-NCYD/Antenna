@@ -1,20 +1,7 @@
 use crate::core::antenna_behavior::AntennaBehaviourEvent;
 use crate::core::antenna_engine::AntennaEngine;
-use libp2p::{Multiaddr, PeerId};
 
 impl AntennaEngine {
-    pub(crate) fn handle_connection_established(&mut self, _peer_id: &PeerId) {
-        // self.event_sink.emit(AntennaDomainEvent::Text(format!(
-        //     "ConnectionEstablished: {peer_id}"
-        // )));
-    }
-
-    pub(crate) fn handle_incoming_connection(&mut self, _send_back_addr: Multiaddr) {
-        // self.event_sink.emit(AntennaDomainEvent::Text(format!(
-        //     "IncomingConnection: {send_back_addr}"
-        // )));
-    }
-
     pub(crate) fn handle_behavior_event(&mut self, event: AntennaBehaviourEvent) {
         match event {
             // TODO : maybe rename variable to `is_local_discovery_ignored`

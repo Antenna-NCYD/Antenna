@@ -46,12 +46,6 @@ pub enum AntennaDomainEvent {
         peer_id: String,
     },
 
-    // Identity
-    PeerIdentified {
-        peer_id: String,
-        agent_version: String,
-    },
-
     // Chat Room
     GroupChatJoined {
         chat_id: String,
