@@ -8,7 +8,7 @@ use futures::StreamExt;
 use libp2p::core::transport::ListenerId;
 use libp2p::multiaddr::Protocol;
 use libp2p::swarm::{DialError, ListenError, SwarmEvent};
-use libp2p::{Multiaddr, Swarm};
+use libp2p::{mdns, Multiaddr, Swarm};
 use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
@@ -24,7 +24,7 @@ pub struct AntennaEngine {
     logged_listeners: HashSet<ListenerId>,
 
     pub(crate) is_bootstrapped: bool,
-    is_local_discovery_enabled: bool,
+    pub(crate) providers_dirty: bool,
     is_external_discovery_enabled: bool,
 
     pub(crate) profile: ProfileComponent,
@@ -45,7 +45,7 @@ impl AntennaEngine {
             logged_listeners: HashSet::new(),
 
             is_bootstrapped: false,
-            is_local_discovery_enabled: true,
+            providers_dirty: false,
             is_external_discovery_enabled: false, // TODO : Determine default value. Stays false to simplify tests?
 
             profile: ProfileComponent::default(),
@@ -76,18 +76,17 @@ impl AntennaEngine {
         self.listener_ids.clear();
         Ok(())
     }
-    pub fn enable_local_discovery(&mut self) {
-        // TODO: If the discovery is enabled during runtime, we need to do the cleanup.
-        // Right now, it just assumes that we haven't started the antenna engine.
-        self.is_local_discovery_enabled = true;
-    }
-    pub fn disable_local_discovery(&mut self) {
-        self.is_local_discovery_enabled = false;
+
+    pub fn toggle_local_discovery(&mut self, trigger: bool) {
+        if trigger && !self.is_local_discovery_enabled() {
+            let mdns = Some(mdns::tokio::Behaviour::new(mdns::Config::default(), *self.swarm.local_peer_id()).unwrap());
+            self.swarm.behaviour_mut().mdns = mdns.into();
+        } else {
+            self.swarm.behaviour_mut().mdns = None.into();
+        }
     }
     pub fn is_local_discovery_enabled(&self) -> bool {
-        // TODO: If the discovery is disabled during runtime, we need to do the cleanup.
-        // Right now, it just assumes that we haven't started the antenna engine.
-        self.is_local_discovery_enabled
+        self.swarm.behaviour().mdns.is_enabled()
     }
 
     pub fn enable_external_discovery(&mut self) {
@@ -141,10 +140,25 @@ impl AntennaEngine {
                 60
             },
         ));
+        discovery_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        let mut publish_tick = tokio::time::interval(Duration::from_secs(
+            if cfg!(feature = "dht_integration_tests") {
+                1
+            } else {
+                15
+            },
+        ));
+        publish_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
             tokio::select! {
                 Some(cmd) = self.domain_cmd_rx.recv() => self.handle_command_event(cmd),
                 swarm_event = self.swarm.select_next_some() => self.handle_swarm_event(swarm_event),
+                _ = publish_tick.tick() => {
+                    if self.providers_dirty && self.is_external_discovery_enabled() && self.is_bootstrapped {
+                        self.providers_dirty = false;
+                        self.publish_providers();
+                    }
+                }
                 _ = discovery_tick.tick() => {
                     if !self.is_external_discovery_enabled() {continue;}
                     if self.is_bootstrapped {
@@ -189,12 +203,6 @@ impl AntennaEngine {
 
                 if num_established == 0 {
                     tracing::debug!(peer = %peer_id, cause, "peer disconnected");
-
-                    // TODO : One day we'll have too many of antenna's peer ids and we'll have to prune.
-                    // We'll tend to not keep peers that have not sent us their peer info
-                    if !AntennaPeers::has_sent_ask_peer_info(&peer_id) {
-                        AntennaPeers::remove_peer_for(&peer_id);
-                    }
                 } else {
                     tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
                 }
@@ -227,9 +235,9 @@ impl AntennaEngine {
                     ListenError::Transport(..) => {
                         // The transport supports none of the multiaddresses
                         // or maybe the peer went awol
-                        AntennaPeers::remove_peer_for(&peer_id);
-                        self.swarm.close_connection(connection_id);
-                        self.swarm.disconnect_peer_id(peer_id).unwrap_or(());
+                        // AntennaPeers::remove_peer_for(&peer_id);
+                        // self.swarm.close_connection(connection_id);
+                        // self.swarm.disconnect_peer_id(peer_id).unwrap_or(());
                     }
                     _ => {}
                 }
@@ -257,9 +265,9 @@ impl AntennaEngine {
                     DialError::Transport(..) => {
                         // The transport supports none of the multiaddresses
                         // or maybe the peer went awol
-                        AntennaPeers::remove_peer_for(&peer_id);
-                        self.swarm.close_connection(connection_id);
-                        self.swarm.disconnect_peer_id(peer_id).unwrap_or(());
+                        // AntennaPeers::remove_peer_for(&peer_id);
+                        // self.swarm.close_connection(connection_id);
+                        // self.swarm.disconnect_peer_id(peer_id).unwrap_or(());
                     }
                     _ => {}
                 }
@@ -277,15 +285,15 @@ impl AntennaEngine {
             SwarmEvent::NewExternalAddrCandidate { address } => {
                 self.swarm.add_external_address(address);
             }
-            SwarmEvent::ExternalAddrConfirmed { .. } => {
-                if self.is_external_discovery_enabled() {
-                    self.publish_providers();
-                }
-            }
             SwarmEvent::ExternalAddrExpired { .. } => {
                 if self.is_external_discovery_enabled {
                     self.publish_providers();
                 }
+            SwarmEvent::ExternalAddrConfirmed { address, .. } => {
+                self.providers_dirty = true;
+            }
+            SwarmEvent::ExternalAddrExpired { address, .. } => {
+                self.providers_dirty = true;
             }
             SwarmEvent::NewExternalAddrOfPeer { .. } => {}
             _ => {}
@@ -307,7 +315,6 @@ impl AntennaEngine {
                 }
                 Protocol::Udp(udp_port) => port = Some(udp_port),
                 Protocol::QuicV1 => transport = "quic",
-                Protocol::WebRTCDirect => transport = "webrtc-direct",
                 _ => {}
             }
         }

@@ -52,6 +52,8 @@ impl AntennaEngine {
                     self.is_bootstrapped = true;
                     let _ = self.swarm.behaviour_mut().kademlia.bootstrap();
                     self.discover_antenna_peers();
+                    // Addresses confirmed before the bootstrap still have to be announced.
+                    self.providers_dirty = true;
                 }
             }
             Event::UnroutablePeer { .. } => {}

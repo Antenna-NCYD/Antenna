@@ -1003,8 +1003,8 @@ async fn kademlia_discovery() {
     engine_bob.listen_default().unwrap();
 
     // Deactivate local discovery.
-    engine_alice.disable_local_discovery();
-    engine_bob.disable_local_discovery();
+    engine_alice.toggle_local_discovery(false);
+    engine_bob.toggle_local_discovery(false);
 
     // Activate external discovery.
     engine_alice.enable_external_discovery();

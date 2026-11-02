@@ -15,7 +15,3 @@ pub fn dht_key(kind: &str, value: &str) -> RecordKey {
     mh.extend_from_slice(&digest);
     RecordKey::new(&mh)
 }
-
-// pub fn normalize_username(username: String) -> String {
-//     username.trim().to_lowercase()
-// }

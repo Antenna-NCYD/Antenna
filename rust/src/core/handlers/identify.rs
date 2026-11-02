@@ -18,7 +18,6 @@ impl AntennaEngine {
                 }
 
                 let speaks_kad = info.protocols.contains(&kad::PROTOCOL_NAME);
-
                 if speaks_kad || is_antenna {
                     for addr in info.listen_addrs {
                         if is_wan(&addr) && is_supported_protocol(&addr) {

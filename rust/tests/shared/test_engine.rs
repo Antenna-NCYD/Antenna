@@ -20,7 +20,7 @@ pub fn setup_engine() -> (
 
     let mut engine = AntennaEngine::new(swarm, rx, sink.clone());
     // In the majority of cases, we want to enable local discovery.
-    engine.enable_local_discovery();
+    engine.toggle_local_discovery(true);
 
     (engine, tx, sink)
 }

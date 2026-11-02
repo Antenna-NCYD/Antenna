@@ -13,12 +13,12 @@ pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
 pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
     &[
         "/dnsaddr/bootstrap.libp2p.io",
-        "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
-        "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
-        "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
-        "/dns4/lith-1.bootstrap.ipni.io/tcp/4001",
-        "/dns4/chic-1.bootstrap.ipni.io/udp/4001/quic-v1",
-        "/dns4/chic-1.bootstrap.ipni.io/tcp/4001",
+        // "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        // "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
+        // "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        // "/dns4/lith-1.bootstrap.ipni.io/tcp/4001",
+        // "/dns4/chic-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        // "/dns4/chic-1.bootstrap.ipni.io/tcp/4001",
     ]
 } else {
     &[
@@ -42,7 +42,7 @@ pub struct AntennaBehaviour {
     pub identify: identify::Behaviour,
     pub dcutr: dcutr::Behaviour,
     pub kademlia: kad::Behaviour<kad::store::MemoryStore>,
-    pub mdns: mdns::tokio::Behaviour,
+    pub mdns: Toggle<mdns::tokio::Behaviour>,
     pub autonat_client: autonat::v2::client::Behaviour,
     pub autonat_server: autonat::v2::server::Behaviour,
     pub relay_client: relay::client::Behaviour,
@@ -60,7 +60,7 @@ impl AntennaBehaviour {
     ) -> Self {
         let identify_config =
             identify::Config::new(ANTENNA_PROTOCOL.to_string(), key_pair.public());
-        let mdns = mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id).unwrap();
+        let mdns = Some(mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id).unwrap());
 
         let gossipsub = gossipsub::Behaviour::new(
             gossipsub::MessageAuthenticity::Signed(key_pair.clone()),
@@ -91,7 +91,7 @@ impl AntennaBehaviour {
             identify: identify::Behaviour::new(identify_config),
             dcutr: dcutr::Behaviour::new(*local_peer_id),
             kademlia,
-            mdns,
+            mdns: mdns.into(),
             autonat_client: autonat::v2::client::Behaviour::new(
                 rand::make_rng(),
                 autonat::v2::client::Config::default(),

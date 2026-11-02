@@ -55,7 +55,6 @@ impl AntennaInitiator {
         let mut engine = AntennaEngine::new(swarm, domain_cmd_rx, sink_arc);
         engine.listen_default()?;
 
-        engine.enable_local_discovery();
         engine.enable_external_discovery(); // TODO : Temporary? Should be an option set by user --> default could be disabled
 
         // We use a physical thread, so it never gets dropped or pooled by foreign runtimes
