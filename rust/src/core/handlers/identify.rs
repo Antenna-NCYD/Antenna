@@ -1,7 +1,7 @@
 use crate::core::antenna_behavior::ANTENNA_PROTOCOL;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
-use crate::utils::net_utils::is_wan;
+use crate::utils::net_utils::{is_supported_protocol, is_wan};
 use libp2p::identify::Event;
 use libp2p::kad;
 
@@ -19,9 +19,10 @@ impl AntennaEngine {
 
                 let speaks_kad = info.protocols.contains(&kad::PROTOCOL_NAME);
 
-                if speaks_kad {
+                if speaks_kad || is_antenna {
                     for addr in info.listen_addrs {
-                        if is_wan(&addr) {
+                        if is_wan(&addr) && is_supported_protocol(&addr) {
+                            tracing::debug!("adding kad address peer={}, addr={}, agent={}", peer_id, addr, info.agent_version);
                             self.swarm
                                 .behaviour_mut()
                                 .kademlia

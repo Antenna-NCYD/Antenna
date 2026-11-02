@@ -51,7 +51,6 @@ impl AntennaEngine {
                 if !self.is_bootstrapped {
                     self.is_bootstrapped = true;
                     let _ = self.swarm.behaviour_mut().kademlia.bootstrap();
-                    self.publish_providers();
                     self.discover_antenna_peers();
                 }
             }

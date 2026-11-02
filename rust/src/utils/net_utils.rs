@@ -16,6 +16,16 @@ pub fn is_wan(addr: &Multiaddr) -> bool {
     })
 }
 
+pub fn is_supported_protocol(addr: &Multiaddr) -> bool {
+    addr.iter().any(|p| -> bool {
+        match p {
+            Protocol::Tcp(_) | Protocol::QuicV1 => true,
+            Protocol::WebTransport => false,
+            _ => false,
+        }
+    })
+}
+
 fn is_public_ipv4(ip: Ipv4Addr) -> bool {
     !(ip.is_broadcast()
         || ip.is_private()

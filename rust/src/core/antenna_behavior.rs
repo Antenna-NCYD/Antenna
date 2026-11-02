@@ -12,7 +12,7 @@ use std::time::Duration;
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
 pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
     &[
-        "/dnsaddr/bootstrap.libp2p.io", // FIXME : Google says that it exists, by ping doesn't resolve... To remove, I doubt this is real.
+        "/dnsaddr/bootstrap.libp2p.io",
         "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
         "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
         "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
@@ -68,11 +68,16 @@ impl AntennaBehaviour {
         )
         .unwrap();
 
-        let kad_config = kad::Config::new(if cfg!(not(feature = "dht_integration_tests")) {
+        let mut kad_config = kad::Config::new(if cfg!(not(feature = "dht_integration_tests")) {
             kad::PROTOCOL_NAME
         } else {
             StreamProtocol::new("/ipfs/lan/kad/1.0.0")
         });
+        // Fewer parallel dials per query, and no automatic bootstrap every 5 minutes.
+        // The engine bootstraps once by itself.
+        kad_config.set_parallelism(NonZeroUsize::new(2).unwrap());
+        kad_config.set_query_timeout(Duration::from_secs(30));
+        kad_config.set_periodic_bootstrap_interval(None);
 
         let mut kademlia = kad::Behaviour::with_config(
             *local_peer_id,
