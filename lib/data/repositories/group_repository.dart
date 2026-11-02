@@ -75,6 +75,20 @@ class GroupRepository extends ChangeNotifier {
     );
   }
 
+  Future<void> quitGroupChat(String chatID) async {
+    await _networkService.send(
+      QuitGroupChatCommand(
+        chatId: chatID,
+      ),
+    );
+
+    await _db.managers.groupChats.filter(
+          (groupChat) => groupChat.chatId.equals(chatID),
+    ).delete();
+
+    notifyListeners();
+  }
+
   Future<List<GroupChat>> getGroups() async {
     return _groups;
   }

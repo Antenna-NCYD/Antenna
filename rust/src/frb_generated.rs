@@ -653,6 +653,12 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 return crate::api::antenna_domain_command::AntennaDomainCommand::SendGroupChatMessage{chat_id: var_chatId, content: var_content};
             }
             9 => {
+                let mut var_chatId = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::QuitGroupChat {
+                    chat_id: var_chatId,
+                };
+            }
+            10 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_messageId = <String>::sse_decode(deserializer);
                 let mut var_content = <String>::sse_decode(deserializer);
@@ -1104,12 +1110,15 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::Anten
                 content.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::api::antenna_domain_command::AntennaDomainCommand::QuitGroupChat { chat_id } => {
+                [9.into_dart(), chat_id.into_into_dart().into_dart()].into_dart()
+            }
             crate::api::antenna_domain_command::AntennaDomainCommand::SendDirectMessage {
                 peer_id,
                 message_id,
                 content,
             } => [
-                9.into_dart(),
+                10.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 message_id.into_into_dart().into_dart(),
                 content.into_into_dart().into_dart(),
@@ -1478,12 +1487,16 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 <String>::sse_encode(chat_id, serializer);
                 <String>::sse_encode(content, serializer);
             }
+            crate::api::antenna_domain_command::AntennaDomainCommand::QuitGroupChat { chat_id } => {
+                <i32>::sse_encode(9, serializer);
+                <String>::sse_encode(chat_id, serializer);
+            }
             crate::api::antenna_domain_command::AntennaDomainCommand::SendDirectMessage {
                 peer_id,
                 message_id,
                 content,
             } => {
-                <i32>::sse_encode(9, serializer);
+                <i32>::sse_encode(10, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(message_id, serializer);
                 <String>::sse_encode(content, serializer);

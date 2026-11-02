@@ -50,6 +50,9 @@ impl AntennaEngine {
                 message_id,
                 content,
             } => (self).handle_command_send_direct_message(peer_id, message_id, content),
+            AntennaDomainCommand::QuitGroupChat {
+                chat_id 
+            } => (self).handle_command_quit_group_chat(chat_id),
         }
     }
 }

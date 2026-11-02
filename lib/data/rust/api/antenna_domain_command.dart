@@ -47,6 +47,8 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
     required String chatId,
     required String content,
   }) = AntennaDomainCommand_SendGroupChatMessage;
+  const factory AntennaDomainCommand.quitGroupChat({required String chatId}) =
+      AntennaDomainCommand_QuitGroupChat;
   const factory AntennaDomainCommand.sendDirectMessage({
     required String peerId,
     required String messageId,

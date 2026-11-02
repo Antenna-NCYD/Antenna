@@ -25,6 +25,9 @@ pub enum AntennaSignalingRequest {
         chat_id: String,
         chat_name: String,
     },
+    LeaveGroupChat {
+        chat_id: String,
+    },
 
     //Direct message from 1 peer to another
     DirectMessage {

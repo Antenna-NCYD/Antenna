@@ -46,6 +46,23 @@ impl AntennaEngine {
         }
     }
 
+    pub(super) fn handle_command_quit_group_chat(
+        &mut self,
+        chat_id: String,
+    ) {
+        match self
+            .swarm
+            .behaviour_mut()
+            .gossipsub
+            .unsubscribe(&gossipsub::IdentTopic::new(&chat_id))
+        {
+            true => {
+                tracing::debug!(%chat_id, "group chat left");
+            }
+            false => {tracing::warn!(%chat_id, "group chat unsubscription failed")}
+        }
+    }
+
     pub(super) fn handle_send_group_chat_message(&mut self, chat_id: String, content: String) {
         let topic = gossipsub::IdentTopic::new(&chat_id);
 

@@ -44,6 +44,9 @@ pub enum AntennaDomainCommand {
         chat_id: String,
         content: String,
     },
+    QuitGroupChat {
+        chat_id: String,
+    },
 
     //Direct message
     SendDirectMessage {
