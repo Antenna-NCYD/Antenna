@@ -1,4 +1,5 @@
 pub mod command;
+mod autonat;
 mod dcutr;
 mod gossipsub;
 mod identify;

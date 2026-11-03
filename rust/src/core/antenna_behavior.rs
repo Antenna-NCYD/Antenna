@@ -3,11 +3,17 @@ use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::behaviour::toggle::Toggle;
 use libp2p::swarm::NetworkBehaviour;
-use libp2p::{
-    autonat, dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response, PeerId,
-    StreamProtocol,
-};
+use libp2p::{autonat, connection_limits, dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response, PeerId, StreamProtocol};
+use std::num::NonZeroUsize;
 use std::time::Duration;
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
+
+/// Cap established connections to help with cpu usage
+const MAX_ESTABLISHED_CONNECTIONS: u32 = if cfg!(any(target_os = "android", target_os = "ios")) {
+    24
+} else {
+    48
+};
 
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
 pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
@@ -37,6 +43,7 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
 #[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]
 pub struct AntennaBehaviour {
+    pub connection_limits: connection_limits::Behaviour,
     pub ping: ping::Behaviour,
 
     pub identify: identify::Behaviour,
@@ -86,7 +93,27 @@ impl AntennaBehaviour {
         );
         kademlia.set_mode(Some(kad::Mode::Client));
 
+        // Mobile devices never relay for others.
+        let relay_server = if cfg!(any(target_os = "android", target_os = "ios")) {
+            None
+        } else {
+            let mut relay_config = relay::Config::default();
+            relay_config.max_reservations = 64;
+            relay_config.max_circuits = 32;
+            // Only Antenna peers may reserve a slot or open a circuit.
+            relay_config.reservation_rate_limiters.push(Box::new(AntennaPeers::relay_access_check));
+            relay_config.circuit_src_rate_limiters.push(Box::new(AntennaPeers::relay_access_check));
+            Some(relay::Behaviour::new(*local_peer_id, relay_config))
+        };
+
         AntennaBehaviour {
+            connection_limits: connection_limits::Behaviour::new(
+                connection_limits::ConnectionLimits::default()
+                    .with_max_established(Some(MAX_ESTABLISHED_CONNECTIONS))
+                    .with_max_established_per_peer(Some(16))
+                    .with_max_pending_outgoing(Some(16))
+                    .with_max_pending_incoming(Some(16)),
+            ),
             ping: ping::Behaviour::default(),
             identify: identify::Behaviour::new(identify_config),
             dcutr: dcutr::Behaviour::new(*local_peer_id),
@@ -98,7 +125,7 @@ impl AntennaBehaviour {
             ),
             autonat_server: autonat::v2::server::Behaviour::new(rand::make_rng()),
             relay_client,
-            relay_server: None.into(), // TODO : est un server selon si c'est un desktop ou si l'utilisateur active l'option (desktop ou mobile)
+            relay_server: relay_server.into(),
             signaling: json::Behaviour::<AntennaSignalingRequest, AntennaSignalingResponse>::new(
                 [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
                 request_response::Config::default().with_request_timeout(Duration::from_secs(5)),

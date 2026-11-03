@@ -12,7 +12,9 @@ use libp2p::{mdns, Multiaddr, Swarm};
 use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
+use libp2p::autonat::NatStatus;
 use tokio::sync::mpsc;
+use crate::core::components::relay::relay_component::RelayComponent;
 
 #[flutter_rust_bridge::frb(ignore)]
 pub struct AntennaEngine {
@@ -26,8 +28,10 @@ pub struct AntennaEngine {
     pub(crate) is_bootstrapped: bool,
     pub(crate) providers_dirty: bool,
     is_external_discovery_enabled: bool,
+    pub(crate) nat_status: NatStatus,
 
     pub(crate) profile: ProfileComponent,
+    pub(crate) relay: RelayComponent,
 }
 
 impl AntennaEngine {
@@ -47,8 +51,10 @@ impl AntennaEngine {
             is_bootstrapped: false,
             providers_dirty: false,
             is_external_discovery_enabled: false, // TODO : Determine default value. Stays false to simplify tests?
+            nat_status: NatStatus::Unknown,
 
             profile: ProfileComponent::default(),
+            relay: RelayComponent::default(),
         }
     }
 
@@ -81,7 +87,7 @@ impl AntennaEngine {
         if trigger && !self.is_local_discovery_enabled() {
             let mdns = Some(mdns::tokio::Behaviour::new(mdns::Config::default(), *self.swarm.local_peer_id()).unwrap());
             self.swarm.behaviour_mut().mdns = mdns.into();
-        } else {
+        } else if !trigger {
             self.swarm.behaviour_mut().mdns = None.into();
         }
     }
@@ -149,6 +155,7 @@ impl AntennaEngine {
             },
         ));
         publish_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        let mut reservation_tick = tokio::time::interval(Duration::from_secs(30));
         loop {
             tokio::select! {
                 Some(cmd) = self.domain_cmd_rx.recv() => self.handle_command_event(cmd),
@@ -166,6 +173,24 @@ impl AntennaEngine {
                     } else {
                         let _ = self.dial_dht();
                     }
+                }
+                _ = reservation_tick.tick() => self.ensure_reservation(),
+            }
+        }
+    }
+
+    /// Holds reservations on known Antenna relays, so peers behind a NAT can be reached through them.
+    /// Once a reservation is accepted, the swarm confirms the `/p2p-circuit` address itself.
+    pub(crate) fn ensure_reservation(&mut self) {
+        while self.relay.needs_more() {
+            let Some((peer_id, addr)) = self.relay.next_candidate() else {
+                return;
+            };
+            match self.swarm.listen_on(addr.with(Protocol::P2pCircuit)) {
+                Ok(listener_id) => self.relay.on_reserving(listener_id, peer_id),
+                Err(_) => {
+                    self.relay.deprioritize(&peer_id);
+                    return;
                 }
             }
         }
@@ -202,6 +227,7 @@ impl AntennaEngine {
                 let cause = cause.map(tracing::field::display);
 
                 if num_established == 0 {
+                    self.relay.remove_candidate(&peer_id);
                     tracing::debug!(peer = %peer_id, cause, "peer disconnected");
                 } else {
                     tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
@@ -277,22 +303,23 @@ impl AntennaEngine {
                 address,
             } => self.log_first_listen_address(listener_id, &address),
             SwarmEvent::ExpiredListenAddr { .. } => {}
-            SwarmEvent::ListenerClosed { reason, .. } => {
-                tracing::debug!(?reason, "listener closed")
+            SwarmEvent::ListenerClosed { reason, listener_id, .. } => {
+                tracing::debug!(?reason, "listener closed");
+                if self.relay.on_listener_closed(listener_id) {
+                    self.ensure_reservation();
+                }
             }
             SwarmEvent::ListenerError { error, .. } => tracing::warn!(%error, "listener error"),
             SwarmEvent::Dialing { .. } => {}
             SwarmEvent::NewExternalAddrCandidate { address } => {
                 self.swarm.add_external_address(address);
             }
-            SwarmEvent::ExternalAddrExpired { .. } => {
-                if self.is_external_discovery_enabled {
-                    self.publish_providers();
-                }
             SwarmEvent::ExternalAddrConfirmed { address, .. } => {
+                self.on_external_addr_confirmed(&address);
                 self.providers_dirty = true;
             }
             SwarmEvent::ExternalAddrExpired { address, .. } => {
+                self.on_external_addr_expired(&address);
                 self.providers_dirty = true;
             }
             SwarmEvent::NewExternalAddrOfPeer { .. } => {}

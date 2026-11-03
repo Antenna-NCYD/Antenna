@@ -1,9 +1,10 @@
 use crate::core::antenna_behavior::ANTENNA_PROTOCOL;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
-use crate::utils::net_utils::{is_supported_protocol, is_wan};
+use crate::utils::net_utils::{is_relayed, is_supported_protocol, is_wan};
 use libp2p::identify::Event;
-use libp2p::kad;
+use libp2p::{kad, relay};
+use libp2p::multiaddr::Protocol;
 
 impl AntennaEngine {
     pub(crate) fn handle_identify(&mut self, event: Event) {
@@ -15,6 +16,20 @@ impl AntennaEngine {
                     .any(|p| p.as_ref() == ANTENNA_PROTOCOL);
                 if is_antenna {
                     AntennaPeers::add_peer_for(peer_id);
+                }
+
+                // An Antenna peer that offers the relay service is a candidate for our reservations.
+                let is_relay = info.protocols.iter().any(|p| *p == relay::HOP_PROTOCOL_NAME);
+                if is_antenna && is_relay {
+                    let relay_addr = info
+                        .listen_addrs
+                        .iter()
+                        .find(|a| is_wan(a) && !is_relayed(a))
+                        .cloned();
+                    if let Some(addr) = relay_addr {
+                        self.relay.add_candidate(peer_id, addr.with(Protocol::P2p(peer_id)));
+                        self.ensure_reservation();
+                    }
                 }
 
                 let speaks_kad = info.protocols.contains(&kad::PROTOCOL_NAME);
