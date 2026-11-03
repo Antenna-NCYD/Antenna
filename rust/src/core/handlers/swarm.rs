@@ -10,6 +10,7 @@ impl AntennaEngine {
             AntennaBehaviourEvent::Gossipsub(e) => self.handle_gossipsub(e),
             AntennaBehaviourEvent::Kademlia(e) => self.handle_kademlia(e),
             AntennaBehaviourEvent::Dcutr(e) => self.handle_dcutr(e),
+            AntennaBehaviourEvent::AutonatClient(e) => self.handle_autonat_client(e),
             _ => {}
         }
     }

@@ -3,17 +3,17 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent, IPFS};
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::components::profile::profile_component::ProfileComponent;
-use crate::core::components::relay::relay_component::RelayComponent;
 use crate::data::call_event_sink::CallEventSink;
+use crate::utils::net_utils::is_relayed;
 use futures::StreamExt;
 use libp2p::autonat::NatStatus;
 use libp2p::core::transport::ListenerId;
 use libp2p::multiaddr::Protocol;
-use libp2p::swarm::{DialError, ListenError, SwarmEvent};
-use libp2p::{mdns, Multiaddr, Swarm};
+use libp2p::swarm::SwarmEvent;
+use libp2p::{mdns, Multiaddr, PeerId, Swarm};
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
 #[flutter_rust_bridge::frb(ignore)]
@@ -29,9 +29,9 @@ pub struct AntennaEngine {
     pub(crate) providers_dirty: bool,
     is_external_discovery_enabled: bool,
     pub(crate) nat_status: NatStatus,
+    started_at: Instant,
 
     pub(crate) profile: ProfileComponent,
-    pub(crate) relay: RelayComponent,
 }
 
 impl AntennaEngine {
@@ -52,9 +52,9 @@ impl AntennaEngine {
             providers_dirty: false,
             is_external_discovery_enabled: false, // TODO : Determine default value. Stays false to simplify tests?
             nat_status: NatStatus::Unknown,
+            started_at: Instant::now(),
 
             profile: ProfileComponent::default(),
-            relay: RelayComponent::default(),
         }
     }
 
@@ -157,6 +157,7 @@ impl AntennaEngine {
         ));
         publish_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         let mut reservation_tick = tokio::time::interval(Duration::from_secs(30));
+        reservation_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
             tokio::select! {
                 Some(cmd) = self.domain_cmd_rx.recv() => self.handle_command_event(cmd),
@@ -180,20 +181,51 @@ impl AntennaEngine {
         }
     }
 
-    /// Holds reservations on known Antenna relays, so peers behind a NAT can be reached through them.
-    /// Once a reservation is accepted, the swarm confirms the `/p2p-circuit` address itself.
+    /// Holds reservations on relays, so peers that can't reach us directly (NAT, VPN) can do so through them.
     pub(crate) fn ensure_reservation(&mut self) {
-        while self.relay.needs_more() {
-            let Some((peer_id, addr)) = self.relay.next_candidate() else {
+        if !self.needs_relay() {
+            return;
+        }
+        while AntennaPeers::needs_more_relay_reservations() {
+            let Some((peer_id, addr)) = AntennaPeers::next_relay_candidate() else {
                 return;
             };
             match self.swarm.listen_on(addr.with(Protocol::P2pCircuit)) {
-                Ok(listener_id) => self.relay.on_reserving(listener_id, peer_id),
-                Err(_) => {
-                    self.relay.deprioritize(&peer_id);
+                Ok(listener_id) => {
+                    tracing::debug!(relay = %peer_id, "requesting relay reservation");
+                    AntennaPeers::on_relay_reserving(&peer_id, listener_id);
+                }
+                Err(err) => {
+                    tracing::debug!(relay = %peer_id, %err, "relay reservation failed");
+                    AntennaPeers::deprioritize_relay(&peer_id);
                     return;
                 }
             }
+        }
+    }
+
+    /// AutoNAT needs some time to probe our addresses, so we wait a bit before assuming we are not reachable.
+    fn needs_relay(&self) -> bool {
+        match self.nat_status {
+            NatStatus::Public(_) => false,
+            NatStatus::Private => true,
+            NatStatus::Unknown => self.started_at.elapsed() >= Duration::from_secs(60),
+        }
+    }
+
+    /// Reports to the app how an antenna peer is connected, only when it changed.
+    pub(crate) fn report_peer_status(&mut self, peer_id: &PeerId) {
+        if let Some(status) = AntennaPeers::connection_status_change(peer_id) {
+            tracing::debug!(
+                "PeerConnectionStatusChanged: peer_id: ${}, status: {:?}",
+                peer_id,
+                status
+            );
+            self.event_sink
+                .emit(AntennaDomainEvent::PeerConnectionStatusChanged {
+                    peer_id: peer_id.to_string(),
+                    status,
+                });
         }
     }
 
@@ -208,6 +240,12 @@ impl AntennaEngine {
                 ..
             } => {
                 tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
+                AntennaPeers::connection_opened(
+                    peer_id,
+                    connection_id,
+                    is_relayed(endpoint.get_remote_address()),
+                );
+                self.report_peer_status(&peer_id);
                 if num_established.get() == 1 {
                     tracing::debug!(
                         peer = %peer_id,
@@ -227,8 +265,10 @@ impl AntennaEngine {
             } => {
                 let cause = cause.map(tracing::field::display);
 
+                AntennaPeers::connection_closed(&peer_id, &connection_id);
+                self.report_peer_status(&peer_id);
                 if num_established == 0 {
-                    self.relay.remove_candidate(&peer_id);
+                    AntennaPeers::remove_relay_candidate(&peer_id);
                     tracing::debug!(peer = %peer_id, cause, "peer disconnected");
                 } else {
                     tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
@@ -258,16 +298,6 @@ impl AntennaEngine {
                     return;
                 }
                 tracing::debug!("IncomingConnectionError: {}", error);
-                match error {
-                    ListenError::Transport(..) => {
-                        // The transport supports none of the multiaddresses
-                        // or maybe the peer went awol
-                        // AntennaPeers::remove_peer_for(&peer_id);
-                        // self.swarm.close_connection(connection_id);
-                        // self.swarm.disconnect_peer_id(peer_id).unwrap_or(());
-                    }
-                    _ => {}
-                }
             }
             SwarmEvent::OutgoingConnectionError {
                 peer_id,
@@ -284,20 +314,13 @@ impl AntennaEngine {
                     return;
                 }
                 let peer_id = peer_id.unwrap();
+                // Remove DHT candidate so the next DHT lookup can retry this peer.
+                AntennaPeers::remove_dht_candidate(&peer_id);
                 if !AntennaPeers::is_antenna_peer(&peer_id) {
                     return;
                 }
+                AntennaPeers::reset_sent_ask_peer_info(&peer_id);
                 tracing::debug!("OutgoingConnectionError: {}", error);
-                match error {
-                    DialError::Transport(..) => {
-                        // The transport supports none of the multiaddresses
-                        // or maybe the peer went awol
-                        // AntennaPeers::remove_peer_for(&peer_id);
-                        // self.swarm.close_connection(connection_id);
-                        // self.swarm.disconnect_peer_id(peer_id).unwrap_or(());
-                    }
-                    _ => {}
-                }
             }
             SwarmEvent::NewListenAddr {
                 listener_id,
@@ -310,20 +333,23 @@ impl AntennaEngine {
                 ..
             } => {
                 tracing::debug!(?reason, "listener closed");
-                if self.relay.on_listener_closed(listener_id) {
+                if AntennaPeers::on_relay_listener_closed(listener_id) {
                     self.ensure_reservation();
                 }
             }
             SwarmEvent::ListenerError { error, .. } => tracing::warn!(%error, "listener error"),
             SwarmEvent::Dialing { .. } => {}
             SwarmEvent::NewExternalAddrCandidate { address } => {
-                self.swarm.add_external_address(address);
+                // Not trusted until AutoNAT confirmed that it is reachable.
+                tracing::debug!(%address, "external address candidate");
             }
             SwarmEvent::ExternalAddrConfirmed { address, .. } => {
+                tracing::debug!(%address, "external address confirmed");
                 self.on_external_addr_confirmed(&address);
                 self.providers_dirty = true;
             }
             SwarmEvent::ExternalAddrExpired { address, .. } => {
+                tracing::debug!(%address, "external address expired");
                 self.on_external_addr_expired(&address);
                 self.providers_dirty = true;
             }

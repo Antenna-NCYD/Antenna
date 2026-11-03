@@ -1,10 +1,10 @@
-use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
-use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::utils::dht_utils::dht_key;
 use libp2p::kad;
 use libp2p::kad::Event;
+use libp2p::swarm::dial_opts::{DialOpts, PeerCondition};
+use libp2p::PeerId;
 
 impl AntennaEngine {
     pub(crate) fn handle_kademlia(&mut self, event: kad::Event) {
@@ -15,27 +15,8 @@ impl AntennaEngine {
                 kad::QueryResult::GetProviders(r) => match r {
                     Ok(kad::GetProvidersOk::FoundProviders { providers, .. }) => {
                         let local_peer_id = *self.swarm.local_peer_id();
-                        for peer in providers.iter().filter(|p| {
-                            **p != local_peer_id
-                                && AntennaPeers::is_antenna_peer(p)
-                                && !AntennaPeers::has_sent_ask_peer_info(p)
-                        }) {
-                            let _bla = peer.to_string();
-
-                            tracing::debug!("Asking for peer info : ${}", peer);
-
-                            self.event_sink.emit(AntennaDomainEvent::PeerDiscovered {
-                                peer_id: peer.to_string(),
-                            });
-                            let _ = self
-                                .swarm
-                                .behaviour_mut()
-                                .signaling
-                                .send_request(peer, AntennaSignalingRequest::AskPeerInfo);
-
-                            AntennaPeers::set_sent_ask_peer_info(peer).unwrap_or_else(|err| {
-                                tracing::error!("Failed to update exposed peer info: {}", err);
-                            });
+                        for peer in providers.iter().filter(|p| **p != local_peer_id) {
+                            self.handle_dht_provider(*peer);
                         }
                     }
                     Err(err) => {
@@ -54,6 +35,7 @@ impl AntennaEngine {
                         let _ = kad.bootstrap();
                     }
                     self.discover_antenna_peers();
+                    self.publish_providers();
                     // Addresses confirmed before the bootstrap still have to be announced.
                     self.providers_dirty = true;
                 }
@@ -62,6 +44,32 @@ impl AntennaEngine {
             Event::RoutablePeer { .. } => {}
             Event::PendingRoutablePeer { .. } => {}
             Event::ModeChanged { .. } => {}
+        }
+    }
+
+    fn handle_dht_provider(&mut self, peer: PeerId) {
+        if AntennaPeers::is_antenna_peer(&peer) {
+            self.request_peer_info_after_discovery(&peer);
+            return;
+        }
+
+        if !AntennaPeers::add_dht_candidate(peer) {
+            // Already dialing / waiting for the identify of this peer.
+            return;
+        }
+
+        if self.swarm.is_connected(&peer) {
+            // Identify will (or already did) classify it.
+            return;
+        }
+
+        tracing::debug!("Dialing DHT provider peer={}", peer);
+        let opts = DialOpts::peer_id(peer)
+            .condition(PeerCondition::DisconnectedAndNotDialing)
+            .build();
+        if let Err(err) = self.swarm.dial(opts) {
+            tracing::debug!("Failed to dial DHT provider peer={}: {}", peer, err);
+            AntennaPeers::remove_dht_candidate(&peer);
         }
     }
 

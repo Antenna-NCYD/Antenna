@@ -16,8 +16,19 @@ pub fn is_wan(addr: &Multiaddr) -> bool {
     })
 }
 
+/// We only support TCP or quicv1
 pub fn is_supported_protocol(addr: &Multiaddr) -> bool {
-    if addr.iter().any(|p| matches!(p, Protocol::WebTransport)) {
+    if addr.iter().any(|p| {
+        matches!(
+            p,
+            Protocol::WebTransport
+                | Protocol::Ws(_)
+                | Protocol::Wss(_)
+                | Protocol::Tls
+                | Protocol::WebRTCDirect
+                | Protocol::WebRTC
+        )
+    }) {
         return false;
     }
     addr.iter()

@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'model/peer_connection_status.dart';
 import 'model/peer_info.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
@@ -49,6 +50,12 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
   }) = AntennaDomainEvent_PeerInfoAcquired;
   const factory AntennaDomainEvent.peerExpired({required String peerId}) =
       AntennaDomainEvent_PeerExpired;
+
+  /// Emitted when the way we are connected to an Antenna peer changes.
+  const factory AntennaDomainEvent.peerConnectionStatusChanged({
+    required String peerId,
+    required PeerConnectionStatus status,
+  }) = AntennaDomainEvent_PeerConnectionStatusChanged;
   const factory AntennaDomainEvent.groupChatJoined({
     required String chatId,
     required String name,

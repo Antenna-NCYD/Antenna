@@ -33,6 +33,8 @@ impl AntennaEngine {
         if self.nat_status != status {
             tracing::debug!("Nat status changed to {:?}", status);
             self.nat_status = status;
+            // Not reachable directly: hold a relay reservation to stay reachable.
+            self.ensure_reservation();
         }
     }
 }

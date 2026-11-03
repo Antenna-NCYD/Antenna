@@ -14,26 +14,50 @@ impl AntennaEngine {
                     .protocols
                     .iter()
                     .any(|p| p.as_ref() == ANTENNA_PROTOCOL);
+                // Must be checked before registering the peer, which confirms the candidate.
+                let was_dht_candidate = AntennaPeers::remove_dht_candidate(&peer_id);
+
                 if is_antenna {
-                    AntennaPeers::add_peer_for(peer_id);
+                    tracing::debug!("adding antenna peer={}", peer_id);
+                    AntennaPeers::add_peer(peer_id);
+                    // The connection may predate the confirmation, so tell the app how we reach it.
+                    self.report_peer_status(&peer_id);
                 }
 
-                // An Antenna peer that offers the relay service is a candidate for our reservations.
-                let is_relay = info.protocols.contains(&relay::HOP_PROTOCOL_NAME);
-                if is_antenna && is_relay {
+                // Any peer offering the relay service can hold our reservation.
+                // Public IPFS nodes usually do.
+                if info.protocols.contains(&relay::HOP_PROTOCOL_NAME) {
                     let relay_addr = info
                         .listen_addrs
                         .iter()
-                        .find(|a| is_wan(a) && !is_relayed(a))
+                        .find(|a| is_wan(a) && is_supported_protocol(a) && !is_relayed(a))
                         .cloned();
                     if let Some(addr) = relay_addr {
-                        self.relay
-                            .add_candidate(peer_id, addr.with(Protocol::P2p(peer_id)));
+                        let addr = match addr.iter().last() {
+                            Some(Protocol::P2p(_)) => addr,
+                            _ => addr.with(Protocol::P2p(peer_id)),
+                        };
+                        AntennaPeers::add_relay_candidate(peer_id, addr);
                         self.ensure_reservation();
                     }
                 }
 
                 let speaks_kad = info.protocols.contains(&kad::PROTOCOL_NAME);
+
+                // Peer found through the DHT: now we know if we should talk to it.
+                if was_dht_candidate {
+                    if is_antenna {
+                        self.request_peer_info_after_discovery(&peer_id);
+                    } else if !speaks_kad {
+                        tracing::debug!(
+                            "DHT provider is not an antenna peer, disconnecting peer={}, agent={}",
+                            peer_id,
+                            info.agent_version
+                        );
+                        let _ = self.swarm.disconnect_peer_id(peer_id);
+                        return;
+                    }
+                }
                 if speaks_kad || is_antenna {
                     for addr in info.listen_addrs {
                         if is_wan(&addr) && is_supported_protocol(&addr) {

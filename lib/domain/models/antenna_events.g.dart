@@ -11,6 +11,8 @@ typedef GroupChatMessageReceivedEvent =
     AntennaDomainEvent_GroupChatMessageReceived;
 typedef GroupChatMessageSentEvent = AntennaDomainEvent_GroupChatMessageSent;
 typedef OutboundFailureEvent = AntennaDomainEvent_OutboundFailure;
+typedef PeerConnectionStatusChangedEvent =
+    AntennaDomainEvent_PeerConnectionStatusChanged;
 typedef PeerDiscoveredEvent = AntennaDomainEvent_PeerDiscovered;
 typedef PeerExpiredEvent = AntennaDomainEvent_PeerExpired;
 typedef PeerInfoAcquiredEvent = AntennaDomainEvent_PeerInfoAcquired;

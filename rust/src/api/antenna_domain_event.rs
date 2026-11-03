@@ -1,3 +1,4 @@
+use crate::api::model::peer_connection_status::PeerConnectionStatus;
 use crate::api::model::peer_info::PeerInfo;
 /// Events used to communicate from rust's side to the flutter's side
 #[derive(Debug, Clone)]
@@ -44,6 +45,11 @@ pub enum AntennaDomainEvent {
     },
     PeerExpired {
         peer_id: String,
+    },
+    /// Emitted when the way we are connected to an Antenna peer changes.
+    PeerConnectionStatusChanged {
+        peer_id: String,
+        status: PeerConnectionStatus,
     },
 
     // Chat Room
