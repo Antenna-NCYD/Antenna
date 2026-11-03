@@ -52,7 +52,25 @@ impl AntennaEngine {
         _request_id: OutboundRequestId,
         error: OutboundFailure,
     ) {
-        tracing::debug!(%peer, %error, "signaling request failed");
+        if let Some((target_peer_id, message_id)) =
+            self.pending_direct_messages.remove(&_request_id)
+        {
+            tracing::warn!(
+                peer =%target_peer_id,
+                %message_id,
+                %_request_id,
+                %error,
+                "direct message delivery not confirmed"
+            );
+        } else {
+            tracing::debug!(
+                %peer,
+                %_request_id,
+                %error,
+                "signaling request failed"
+            );
+        }
+
         self.event_sink.emit(AntennaDomainEvent::OutboundFailure {
             peer_id: peer.to_string(),
             error: error.to_string(),
@@ -111,6 +129,38 @@ impl AntennaEngine {
         response: AntennaSignalingResponse,
         from_peer_id: PeerId,
     ) {
+        if let Some((expected_peer, expected_message_id)) =
+            self.pending_direct_messages.remove(&_response_id)
+        {
+            match response {
+                AntennaSignalingResponse::DirectMessageAcknowledged { message_id }
+                    if from_peer_id == expected_peer && message_id == expected_message_id =>
+                {
+                    tracing::debug!(
+                        peer = %from_peer_id,
+                        %message_id,
+                        request_id = %_response_id,
+                        "direct message response matched"
+                    );
+
+                    self.handle_direct_message_acknowledged(from_peer_id, message_id);
+                }
+
+                _ => {
+                    tracing::warn!(
+                        peer = %from_peer_id,
+                        expected_peer = %expected_peer,
+                        message_id = %expected_message_id,
+                        request_id = %_response_id,
+                        "unexpected response to direct message request"
+                    );
+
+                    // Étape suivante : on notifie Flutter de cette anomalie.
+                }
+            }
+
+            return;
+        }
         match response {
             // Meeting
             AntennaSignalingResponse::ReceivedCallAndRinging => {
@@ -122,7 +172,12 @@ impl AntennaEngine {
                 self.handle_discovery_peer_info_response(from_peer_id, info)
             }
             AntennaSignalingResponse::DirectMessageAcknowledged { message_id } => {
-                self.handle_direct_message_acknowledged(from_peer_id, message_id);
+                tracing::warn!(
+                    peer = %from_peer_id,
+                    %message_id,
+                    request_id = %_response_id,
+                    "direct message acknowledgement without pending request"
+                );
             }
         }
     }

@@ -269,18 +269,18 @@ class _Discovery extends State<Discovery> {
 
     final conversationId = directConversationId(localPeerId, remotePeerId);
 
+    final viewModel = MessagesViewModel(
+      messagesRepository: messagesRepository,
+      conversationId: conversationId,
+      currentUserId: localPeerId,
+      receiverId: remotePeerId,
+      contactName: peer.label,
+    );
+
     Navigator.push(
       pageContext,
       MaterialPageRoute(
-        builder: (context) => MessagesScreen(
-          viewModel: MessagesViewModel(
-            messagesRepository: messagesRepository,
-            conversationId: conversationId,
-            currentUserId: localPeerId,
-            receiverId: remotePeerId,
-            contactName: peer.label,
-          ),
-        ),
+        builder: (context) => MessagesScreen(viewModel: viewModel),
       ),
     );
   }
