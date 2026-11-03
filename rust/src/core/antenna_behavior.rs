@@ -23,12 +23,12 @@ pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
 pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
     &[
         "/dnsaddr/bootstrap.libp2p.io",
-        // "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
-        // "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
-        // "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
-        // "/dns4/lith-1.bootstrap.ipni.io/tcp/4001",
-        // "/dns4/chic-1.bootstrap.ipni.io/udp/4001/quic-v1",
-        // "/dns4/chic-1.bootstrap.ipni.io/tcp/4001",
+        "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
+        "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/lith-1.bootstrap.ipni.io/tcp/4001",
+        "/dns4/chic-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/chic-1.bootstrap.ipni.io/tcp/4001",
     ]
 } else {
     &[
