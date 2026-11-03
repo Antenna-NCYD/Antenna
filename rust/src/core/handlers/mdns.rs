@@ -40,14 +40,10 @@ impl AntennaEngine {
 
     fn mdns_addr_count(&self, peer_id: &PeerId) -> usize {
         if let Some(mdns) = &self.swarm.behaviour().mdns.as_ref() {
-            mdns.discovered_nodes()
-                .filter(|id| *id == peer_id)
-                .count()
+            mdns.discovered_nodes().filter(|id| *id == peer_id).count()
+        } else {
+            0
         }
-        else { 
-            0 
-        }
-        
     }
 
     fn unique_peers(list: &[(PeerId, Multiaddr)]) -> HashSet<PeerId> {

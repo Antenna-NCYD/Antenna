@@ -1,12 +1,15 @@
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::behaviour::toggle::Toggle;
 use libp2p::swarm::NetworkBehaviour;
-use libp2p::{autonat, connection_limits, dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response, PeerId, StreamProtocol};
+use libp2p::{
+    autonat, connection_limits, dcutr, gossipsub, identify, kad, mdns, ping, relay,
+    request_response, PeerId, StreamProtocol,
+};
 use std::num::NonZeroUsize;
 use std::time::Duration;
-use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 
 /// Cap established connections to help with cpu usage
 const MAX_ESTABLISHED_CONNECTIONS: u32 = if cfg!(any(target_os = "android", target_os = "ios")) {
@@ -67,7 +70,8 @@ impl AntennaBehaviour {
     ) -> Self {
         let identify_config =
             identify::Config::new(ANTENNA_PROTOCOL.to_string(), key_pair.public());
-        let mdns = Some(mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id).unwrap());
+        let mdns =
+            Some(mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id).unwrap());
 
         let gossipsub = gossipsub::Behaviour::new(
             gossipsub::MessageAuthenticity::Signed(key_pair.clone()),
@@ -101,8 +105,12 @@ impl AntennaBehaviour {
             relay_config.max_reservations = 64;
             relay_config.max_circuits = 32;
             // Only Antenna peers may reserve a slot or open a circuit.
-            relay_config.reservation_rate_limiters.push(Box::new(AntennaPeers::relay_access_check));
-            relay_config.circuit_src_rate_limiters.push(Box::new(AntennaPeers::relay_access_check));
+            relay_config
+                .reservation_rate_limiters
+                .push(Box::new(AntennaPeers::relay_access_check));
+            relay_config
+                .circuit_src_rate_limiters
+                .push(Box::new(AntennaPeers::relay_access_check));
             Some(relay::Behaviour::new(*local_peer_id, relay_config))
         };
 

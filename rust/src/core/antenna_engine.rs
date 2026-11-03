@@ -3,8 +3,10 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent, IPFS};
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::components::profile::profile_component::ProfileComponent;
+use crate::core::components::relay::relay_component::RelayComponent;
 use crate::data::call_event_sink::CallEventSink;
 use futures::StreamExt;
+use libp2p::autonat::NatStatus;
 use libp2p::core::transport::ListenerId;
 use libp2p::multiaddr::Protocol;
 use libp2p::swarm::{DialError, ListenError, SwarmEvent};
@@ -12,9 +14,7 @@ use libp2p::{mdns, Multiaddr, Swarm};
 use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
-use libp2p::autonat::NatStatus;
 use tokio::sync::mpsc;
-use crate::core::components::relay::relay_component::RelayComponent;
 
 #[flutter_rust_bridge::frb(ignore)]
 pub struct AntennaEngine {
@@ -85,7 +85,10 @@ impl AntennaEngine {
 
     pub fn toggle_local_discovery(&mut self, trigger: bool) {
         if trigger && !self.is_local_discovery_enabled() {
-            let mdns = Some(mdns::tokio::Behaviour::new(mdns::Config::default(), *self.swarm.local_peer_id()).unwrap());
+            let mdns = Some(
+                mdns::tokio::Behaviour::new(mdns::Config::default(), *self.swarm.local_peer_id())
+                    .unwrap(),
+            );
             self.swarm.behaviour_mut().mdns = mdns.into();
         } else if !trigger {
             self.swarm.behaviour_mut().mdns = None.into();
@@ -303,7 +306,11 @@ impl AntennaEngine {
                 address,
             } => self.log_first_listen_address(listener_id, &address),
             SwarmEvent::ExpiredListenAddr { .. } => {}
-            SwarmEvent::ListenerClosed { reason, listener_id, .. } => {
+            SwarmEvent::ListenerClosed {
+                reason,
+                listener_id,
+                ..
+            } => {
                 tracing::debug!(?reason, "listener closed");
                 if self.relay.on_listener_closed(listener_id) {
                     self.ensure_reservation();
