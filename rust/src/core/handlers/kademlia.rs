@@ -50,7 +50,9 @@ impl AntennaEngine {
                 // Event received after successfully dialed to ipfs server.
                 if !self.is_bootstrapped {
                     self.is_bootstrapped = true;
-                    let _ = self.swarm.behaviour_mut().kademlia.bootstrap();
+                    if let Some(kad) = self.swarm.behaviour_mut().kademlia.as_mut() {
+                        let _ = kad.bootstrap();
+                    }
                     self.discover_antenna_peers();
                     // Addresses confirmed before the bootstrap still have to be announced.
                     self.providers_dirty = true;
@@ -71,10 +73,9 @@ impl AntennaEngine {
         if !self.is_bootstrapped {
             return;
         }
-        self.swarm
-            .behaviour_mut()
-            .kademlia
-            .get_providers(dht_key("all", "antenna"));
+        if let Some(kad) = self.swarm.behaviour_mut().kademlia.as_mut() {
+            kad.get_providers(dht_key("all", "antenna"));
+        }
     }
 
     /// Publishes providers to the DHT.
@@ -85,13 +86,13 @@ impl AntennaEngine {
         }
 
         let local_peer_id = self.swarm.local_peer_id().to_string();
-        let kad = &mut self.swarm.behaviour_mut().kademlia;
+        if let Some(kad) = self.swarm.behaviour_mut().kademlia.as_mut() {
+            let keys = [dht_key("peer", &local_peer_id), dht_key("all", "antenna")];
 
-        let keys = [dht_key("peer", &local_peer_id), dht_key("all", "antenna")];
-
-        for key in keys {
-            if let Err(err) = kad.start_providing(key) {
-                tracing::error!("Failed to publish provider: {}", err);
+            for key in keys {
+                if let Err(err) = kad.start_providing(key) {
+                    tracing::error!("Failed to publish provider: {}", err);
+                }
             }
         }
     }

@@ -19,10 +19,7 @@ impl AntennaEngine {
                 }
 
                 // An Antenna peer that offers the relay service is a candidate for our reservations.
-                let is_relay = info
-                    .protocols
-                    .iter()
-                    .any(|p| *p == relay::HOP_PROTOCOL_NAME);
+                let is_relay = info.protocols.contains(&relay::HOP_PROTOCOL_NAME);
                 if is_antenna && is_relay {
                     let relay_addr = info
                         .listen_addrs
@@ -46,10 +43,9 @@ impl AntennaEngine {
                                 addr,
                                 info.agent_version
                             );
-                            self.swarm
-                                .behaviour_mut()
-                                .kademlia
-                                .add_address(&peer_id, addr);
+                            if let Some(kademlia) = self.swarm.behaviour_mut().kademlia.as_mut() {
+                                kademlia.add_address(&peer_id, addr);
+                            }
                         }
                     }
                 }

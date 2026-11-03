@@ -98,18 +98,16 @@ impl AntennaEngine {
         self.swarm.behaviour().mdns.is_enabled()
     }
 
-    pub fn enable_external_discovery(&mut self) {
-        // TODO: If the discovery is enabled during runtime, we need to do the cleanup.
-        // Right now, it just assumes that we haven't started the antenna engine.
-        self.is_external_discovery_enabled = true;
-    }
-    pub fn disable_external_discovery(&mut self) {
-        // TODO: If the discovery is disabled during runtime, we need to do the cleanup.
-        // Right now, it just assumes that we haven't started the antenna engine.
-        self.is_external_discovery_enabled = false;
+    pub fn toggle_external_discovery(&mut self, trigger: bool) {
+        if trigger && !self.is_external_discovery_enabled() {
+            self.swarm.behaviour_mut().kademlia =
+                Some(AntennaBehaviour::make_kademlia(self.swarm.local_peer_id())).into();
+        } else if !trigger {
+            self.swarm.behaviour_mut().kademlia = None.into();
+        }
     }
     pub fn is_external_discovery_enabled(&self) -> bool {
-        self.is_external_discovery_enabled
+        self.swarm.behaviour().kademlia.is_enabled()
     }
 
     /// Initiates a connection to the public IPFS node.

@@ -1007,8 +1007,8 @@ async fn kademlia_discovery() {
     engine_bob.toggle_local_discovery(false);
 
     // Activate external discovery.
-    engine_alice.enable_external_discovery();
-    engine_bob.enable_external_discovery();
+    engine_alice.toggle_external_discovery(true);
+    engine_bob.toggle_external_discovery(true);
 
     // Dial their respective DHTs
     engine_alice.dial_dht().unwrap();

@@ -55,7 +55,8 @@ impl AntennaInitiator {
         let mut engine = AntennaEngine::new(swarm, domain_cmd_rx, sink_arc);
         engine.listen_default()?;
 
-        engine.enable_external_discovery(); // TODO : Temporary? Should be an option set by user --> default could be disabled
+        engine.toggle_local_discovery(false); // TODO : put back to true
+        engine.toggle_external_discovery(true); // TODO : Temporary? Should be an option set by user --> default could be disabled
 
         // We use a physical thread, so it never gets dropped or pooled by foreign runtimes
         std::thread::spawn(move || {

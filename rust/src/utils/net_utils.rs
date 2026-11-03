@@ -20,12 +20,8 @@ pub fn is_supported_protocol(addr: &Multiaddr) -> bool {
     if addr.iter().any(|p| matches!(p, Protocol::WebTransport)) {
         return false;
     }
-    addr.iter().any(|p| -> bool {
-        match p {
-            Protocol::Tcp(_) | Protocol::QuicV1 => true,
-            _ => false,
-        }
-    })
+    addr.iter()
+        .any(|p| matches!(p, Protocol::Tcp(_) | Protocol::QuicV1))
 }
 
 pub fn is_relayed(addr: &Multiaddr) -> bool {

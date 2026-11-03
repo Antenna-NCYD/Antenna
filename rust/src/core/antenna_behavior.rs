@@ -1,6 +1,7 @@
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
+use libp2p::kad::store::MemoryStore;
 use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::behaviour::toggle::Toggle;
 use libp2p::swarm::NetworkBehaviour;
@@ -51,7 +52,7 @@ pub struct AntennaBehaviour {
 
     pub identify: identify::Behaviour,
     pub dcutr: dcutr::Behaviour,
-    pub kademlia: kad::Behaviour<kad::store::MemoryStore>,
+    pub kademlia: Toggle<kad::Behaviour<MemoryStore>>,
     pub mdns: Toggle<mdns::tokio::Behaviour>,
     pub autonat_client: autonat::v2::client::Behaviour,
     pub autonat_server: autonat::v2::server::Behaviour,
@@ -79,6 +80,35 @@ impl AntennaBehaviour {
         )
         .unwrap();
 
+        AntennaBehaviour {
+            connection_limits: connection_limits::Behaviour::new(
+                connection_limits::ConnectionLimits::default()
+                    .with_max_established(Some(MAX_ESTABLISHED_CONNECTIONS))
+                    .with_max_established_per_peer(Some(16))
+                    .with_max_pending_outgoing(Some(16))
+                    .with_max_pending_incoming(Some(16)),
+            ),
+            ping: ping::Behaviour::default(),
+            identify: identify::Behaviour::new(identify_config),
+            dcutr: dcutr::Behaviour::new(*local_peer_id),
+            kademlia: Some(AntennaBehaviour::make_kademlia(local_peer_id)).into(),
+            mdns: mdns.into(),
+            autonat_client: autonat::v2::client::Behaviour::new(
+                rand::make_rng(),
+                autonat::v2::client::Config::default(),
+            ),
+            autonat_server: autonat::v2::server::Behaviour::new(rand::make_rng()),
+            relay_client,
+            relay_server: AntennaBehaviour::make_relay_server(local_peer_id).into(),
+            signaling: json::Behaviour::<AntennaSignalingRequest, AntennaSignalingResponse>::new(
+                [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
+                request_response::Config::default().with_request_timeout(Duration::from_secs(5)),
+            ),
+            gossipsub,
+        }
+    }
+
+    pub fn make_kademlia(local_peer_id: &PeerId) -> kad::Behaviour<MemoryStore> {
         let mut kad_config = kad::Config::new(if cfg!(not(feature = "dht_integration_tests")) {
             kad::PROTOCOL_NAME
         } else {
@@ -97,13 +127,18 @@ impl AntennaBehaviour {
         );
         kademlia.set_mode(Some(kad::Mode::Client));
 
-        // Mobile devices never relay for others.
-        let relay_server = if cfg!(any(target_os = "android", target_os = "ios")) {
+        kademlia
+    }
+
+    pub fn make_relay_server(local_peer_id: &PeerId) -> Option<relay::Behaviour> {
+        if cfg!(any(target_os = "android", target_os = "ios")) {
             None
         } else {
-            let mut relay_config = relay::Config::default();
-            relay_config.max_reservations = 64;
-            relay_config.max_circuits = 32;
+            let mut relay_config = relay::Config {
+                max_reservations: 64,
+                max_circuits: 32,
+                ..Default::default()
+            };
             // Only Antenna peers may reserve a slot or open a circuit.
             relay_config
                 .reservation_rate_limiters
@@ -112,33 +147,6 @@ impl AntennaBehaviour {
                 .circuit_src_rate_limiters
                 .push(Box::new(AntennaPeers::relay_access_check));
             Some(relay::Behaviour::new(*local_peer_id, relay_config))
-        };
-
-        AntennaBehaviour {
-            connection_limits: connection_limits::Behaviour::new(
-                connection_limits::ConnectionLimits::default()
-                    .with_max_established(Some(MAX_ESTABLISHED_CONNECTIONS))
-                    .with_max_established_per_peer(Some(16))
-                    .with_max_pending_outgoing(Some(16))
-                    .with_max_pending_incoming(Some(16)),
-            ),
-            ping: ping::Behaviour::default(),
-            identify: identify::Behaviour::new(identify_config),
-            dcutr: dcutr::Behaviour::new(*local_peer_id),
-            kademlia,
-            mdns: mdns.into(),
-            autonat_client: autonat::v2::client::Behaviour::new(
-                rand::make_rng(),
-                autonat::v2::client::Config::default(),
-            ),
-            autonat_server: autonat::v2::server::Behaviour::new(rand::make_rng()),
-            relay_client,
-            relay_server: relay_server.into(),
-            signaling: json::Behaviour::<AntennaSignalingRequest, AntennaSignalingResponse>::new(
-                [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
-                request_response::Config::default().with_request_timeout(Duration::from_secs(5)),
-            ),
-            gossipsub,
         }
     }
 }

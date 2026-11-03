@@ -1,4 +1,3 @@
-use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::utils::net_utils::is_relayed;
 use libp2p::autonat;
