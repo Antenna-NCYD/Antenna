@@ -6,18 +6,18 @@ use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::behaviour::toggle::Toggle;
 use libp2p::swarm::NetworkBehaviour;
 use libp2p::{
-    autonat, connection_limits, dcutr, gossipsub, identify, kad, mdns, ping, relay,
-    request_response, PeerId, StreamProtocol,
+    autonat, dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response, PeerId,
+    StreamProtocol,
 };
 use std::num::NonZeroUsize;
 use std::time::Duration;
 
-/// Cap established connections to help with cpu usage
-const MAX_ESTABLISHED_CONNECTIONS: u32 = if cfg!(any(target_os = "android", target_os = "ios")) {
-    24
-} else {
-    48
-};
+// /// Cap established connections to help with cpu usage
+// const MAX_ESTABLISHED_CONNECTIONS: u32 = if cfg!(any(target_os = "android", target_os = "ios")) {
+//     24
+// } else {
+//     48
+// };
 
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
 pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
@@ -47,7 +47,7 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
 #[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]
 pub struct AntennaBehaviour {
-    pub connection_limits: connection_limits::Behaviour,
+    //pub connection_limits: connection_limits::Behaviour,
     pub ping: ping::Behaviour,
 
     pub identify: identify::Behaviour,
@@ -81,13 +81,13 @@ impl AntennaBehaviour {
         .unwrap();
 
         AntennaBehaviour {
-            connection_limits: connection_limits::Behaviour::new(
-                connection_limits::ConnectionLimits::default()
-                    .with_max_established(Some(MAX_ESTABLISHED_CONNECTIONS))
-                    .with_max_established_per_peer(Some(16))
-                    .with_max_pending_outgoing(Some(16))
-                    .with_max_pending_incoming(Some(16)),
-            ),
+            // connection_limits: connection_limits::Behaviour::new(
+            //     connection_limits::ConnectionLimits::default()
+            //         .with_max_established(Some(MAX_ESTABLISHED_CONNECTIONS))
+            //         .with_max_established_per_peer(Some(16))
+            //         .with_max_pending_outgoing(Some(16))
+            //         .with_max_pending_incoming(Some(16)),
+            // ),
             ping: ping::Behaviour::default(),
             identify: identify::Behaviour::new(identify_config),
             dcutr: dcutr::Behaviour::new(*local_peer_id),
