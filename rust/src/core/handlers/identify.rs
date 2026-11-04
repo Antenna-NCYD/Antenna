@@ -1,6 +1,5 @@
 use crate::core::antenna_behavior::ANTENNA_PROTOCOL;
 use crate::core::antenna_engine::AntennaEngine;
-use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::utils::net_utils::{is_relayed, is_supported_protocol, is_wan};
 use libp2p::identify::Event;
 use libp2p::multiaddr::Protocol;
@@ -15,11 +14,11 @@ impl AntennaEngine {
                     .iter()
                     .any(|p| p.as_ref() == ANTENNA_PROTOCOL);
                 // Must be checked before registering the peer, which confirms the candidate.
-                let was_dht_candidate = AntennaPeers::remove_dht_candidate(&peer_id);
+                let was_dht_candidate = self.peers.remove_dht_candidate(&peer_id);
 
                 if is_antenna {
                     tracing::debug!("adding antenna peer={}", peer_id);
-                    AntennaPeers::add_peer(peer_id);
+                    self.peers.add_peer(peer_id);
                     // The connection may predate the confirmation, so tell the app how we reach it.
                     self.report_peer_status(&peer_id);
                 }
@@ -37,7 +36,7 @@ impl AntennaEngine {
                             Some(Protocol::P2p(_)) => addr,
                             _ => addr.with(Protocol::P2p(peer_id)),
                         };
-                        AntennaPeers::add_relay_candidate(peer_id, addr);
+                        self.peers.add_relay_candidate(peer_id, addr);
                         self.ensure_reservation();
                     }
                 }

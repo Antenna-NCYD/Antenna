@@ -5,7 +5,7 @@ use libp2p::swarm::ConnectionId;
 use libp2p::{Multiaddr, PeerId};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Mutex, MutexGuard, OnceLock};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
 /// A few reservations are enough: they only have to keep us reachable for peers that can't dial us directly.
@@ -75,22 +75,18 @@ fn next_relay_priority() -> u64 {
 /// Peers currently connected that advertise the Antenna protocol.
 /// It's possible that peers are connected that do not advertise the Antenna protocol
 /// (example: when using the dht servers)
-pub(crate) struct AntennaPeers;
+#[derive(Clone, Default)]
+pub struct AntennaPeers {
+    peers: Arc<Mutex<HashMap<PeerId, InternalPeerInfo>>>,
+}
+
 impl AntennaPeers {
-    /// Peers couldn't be in the `AntennaPeers` struct as the `relay_access_check` shouldn't
-    /// reference `self` when passing it to the `reservation_rate_limiters` and
-    /// `circuit_src_rate_limiters` of the relay configuration.
-    fn peers() -> &'static Mutex<HashMap<PeerId, InternalPeerInfo>> {
-        static PEERS: OnceLock<Mutex<HashMap<PeerId, InternalPeerInfo>>> = OnceLock::new();
-        PEERS.get_or_init(|| Mutex::new(HashMap::new()))
+    fn peers_lock(&self) -> MutexGuard<'_, HashMap<PeerId, InternalPeerInfo>> {
+        self.peers.lock().unwrap()
     }
 
-    fn peers_lock() -> MutexGuard<'static, HashMap<PeerId, InternalPeerInfo>> {
-        AntennaPeers::peers().lock().unwrap()
-    }
-
-    pub(crate) fn add_dht_candidate(peer_id: PeerId) -> bool {
-        let mut peers = AntennaPeers::peers_lock();
+    pub(crate) fn add_dht_candidate(&self, peer_id: PeerId) -> bool {
+        let mut peers = self.peers_lock();
         if peers.contains_key(&peer_id) {
             return false;
         }
@@ -107,8 +103,8 @@ impl AntennaPeers {
 
     /// Removes a peer that was only a candidate (never confirmed as an antenna peer).
     /// Returns true if the peer was a candidate.
-    pub(crate) fn remove_dht_candidate(peer_id: &PeerId) -> bool {
-        let mut peers = AntennaPeers::peers_lock();
+    pub(crate) fn remove_dht_candidate(&self, peer_id: &PeerId) -> bool {
+        let mut peers = self.peers_lock();
         let Some(info) = peers.get_mut(peer_id) else {
             return false;
         };
@@ -120,8 +116,13 @@ impl AntennaPeers {
         was_candidate
     }
 
-    pub(crate) fn connection_opened(peer_id: PeerId, connection_id: ConnectionId, relayed: bool) {
-        AntennaPeers::peers_lock()
+    pub(crate) fn connection_opened(
+        &self,
+        peer_id: PeerId,
+        connection_id: ConnectionId,
+        relayed: bool,
+    ) {
+        self.peers_lock()
             .entry(peer_id)
             .or_insert_with(|| InternalPeerInfo {
                 is_confirmed_antenna: false,
@@ -131,8 +132,8 @@ impl AntennaPeers {
             .insert(connection_id, relayed);
     }
 
-    pub(crate) fn connection_closed(peer_id: &PeerId, connection_id: &ConnectionId) {
-        let mut peers = AntennaPeers::peers_lock();
+    pub(crate) fn connection_closed(&self, peer_id: &PeerId, connection_id: &ConnectionId) {
+        let mut peers = self.peers_lock();
         if let Some(info) = peers.get_mut(peer_id) {
             info.connections.remove(connection_id);
             if info.is_unused() {
@@ -141,8 +142,11 @@ impl AntennaPeers {
         }
     }
 
-    pub(crate) fn connection_status_change(peer_id: &PeerId) -> Option<PeerConnectionStatus> {
-        let mut peers = AntennaPeers::peers_lock();
+    pub(crate) fn connection_status_change(
+        &self,
+        peer_id: &PeerId,
+    ) -> Option<PeerConnectionStatus> {
+        let mut peers = self.peers_lock();
         let info = peers.get_mut(peer_id)?;
         if !info.is_confirmed_antenna {
             return None;
@@ -155,8 +159,8 @@ impl AntennaPeers {
         Some(status)
     }
 
-    pub(crate) fn add_relay_candidate(peer_id: PeerId, addr: Multiaddr) {
-        let mut peers = AntennaPeers::peers_lock();
+    pub(crate) fn add_relay_candidate(&self, peer_id: PeerId, addr: Multiaddr) {
+        let mut peers = self.peers_lock();
         let info = peers.entry(peer_id).or_insert_with(|| InternalPeerInfo {
             is_confirmed_antenna: false,
             ..InternalPeerInfo::default()
@@ -167,8 +171,8 @@ impl AntennaPeers {
         info.relay_addr = Some(addr);
     }
 
-    pub(crate) fn remove_relay_candidate(peer_id: &PeerId) {
-        let mut peers = AntennaPeers::peers_lock();
+    pub(crate) fn remove_relay_candidate(&self, peer_id: &PeerId) {
+        let mut peers = self.peers_lock();
         if let Some(info) = peers.get_mut(peer_id) {
             info.relay_addr = None;
             if info.is_unused() {
@@ -177,8 +181,8 @@ impl AntennaPeers {
         }
     }
 
-    pub(crate) fn needs_more_relay_reservations() -> bool {
-        AntennaPeers::peers_lock()
+    pub(crate) fn needs_more_relay_reservations(&self) -> bool {
+        self.peers_lock()
             .values()
             .filter(|pi| pi.relay_reservation.is_some())
             .count()
@@ -186,8 +190,8 @@ impl AntennaPeers {
     }
 
     /// First relay (in priority order) that we don't already hold a reservation on.
-    pub(crate) fn next_relay_candidate() -> Option<(PeerId, Multiaddr)> {
-        AntennaPeers::peers_lock()
+    pub(crate) fn next_relay_candidate(&self) -> Option<(PeerId, Multiaddr)> {
+        self.peers_lock()
             .iter()
             .filter(|(_, pi)| pi.relay_reservation.is_none())
             .filter_map(|(peer_id, pi)| {
@@ -199,22 +203,22 @@ impl AntennaPeers {
             .map(|(_, peer_id, addr)| (peer_id, addr))
     }
 
-    pub(crate) fn on_relay_reserving(peer_id: &PeerId, listener_id: ListenerId) {
-        if let Some(info) = AntennaPeers::peers_lock().get_mut(peer_id) {
+    pub(crate) fn on_relay_reserving(&self, peer_id: &PeerId, listener_id: ListenerId) {
+        if let Some(info) = self.peers_lock().get_mut(peer_id) {
             info.relay_reservation = Some(listener_id);
         }
     }
 
     /// Moves a relay to the back, so the next attempt tries another relay first.
-    pub(crate) fn deprioritize_relay(peer_id: &PeerId) {
-        if let Some(info) = AntennaPeers::peers_lock().get_mut(peer_id) {
+    pub(crate) fn deprioritize_relay(&self, peer_id: &PeerId) {
+        if let Some(info) = self.peers_lock().get_mut(peer_id) {
             info.relay_priority = next_relay_priority();
         }
     }
 
     /// Returns true if the closed listener was a relay reservation.
-    pub(crate) fn on_relay_listener_closed(listener_id: ListenerId) -> bool {
-        let mut peers = AntennaPeers::peers_lock();
+    pub(crate) fn on_relay_listener_closed(&self, listener_id: ListenerId) -> bool {
+        let mut peers = self.peers_lock();
         let Some(peer_id) = peers
             .iter()
             .find(|(_, pi)| pi.relay_reservation == Some(listener_id))
@@ -232,19 +236,19 @@ impl AntennaPeers {
     }
 
     /// Registers the peer as an antenna peer (also confirms a DHT candidate).
-    pub(crate) fn add_peer(peer_id: PeerId) {
-        AntennaPeers::peers_lock()
+    pub(crate) fn add_peer(&self, peer_id: PeerId) {
+        self.peers_lock()
             .entry(peer_id)
             .and_modify(|pi| pi.is_confirmed_antenna = true)
             .or_default();
     }
 
-    pub(crate) fn remove_peer(peer_id: &PeerId) {
-        AntennaPeers::peers_lock().remove(peer_id);
+    pub(crate) fn remove_peer(&self, peer_id: &PeerId) {
+        self.peers_lock().remove(peer_id);
     }
 
-    pub(crate) fn is_antenna_peer(peer_id: &PeerId) -> bool {
-        AntennaPeers::peers_lock()
+    pub(crate) fn is_antenna_peer(&self, peer_id: &PeerId) -> bool {
+        self.peers_lock()
             .get(peer_id)
             .is_some_and(|pi| pi.is_confirmed_antenna)
     }
@@ -252,19 +256,24 @@ impl AntennaPeers {
     /// Rate limiter used as an access check by the relay server. // TODO : Use for relay servers
     /// Returning false makes the relay deny the reservation or the circuit.
     /// Returning true if peer is truly an antenna peer.
-    pub(crate) fn relay_access_check(peer_id: PeerId, _addr: &Multiaddr, _now: Instant) -> bool {
-        AntennaPeers::is_antenna_peer(&peer_id)
+    pub(crate) fn relay_access_check(
+        &self,
+        peer_id: PeerId,
+        _addr: &Multiaddr,
+        _now: Instant,
+    ) -> bool {
+        self.is_antenna_peer(&peer_id)
     }
 
-    pub(crate) fn has_sent_ask_peer_info(peer_id: &PeerId) -> bool {
-        AntennaPeers::peers_lock()
+    pub(crate) fn has_sent_ask_peer_info(&self, peer_id: &PeerId) -> bool {
+        self.peers_lock()
             .get(peer_id)
             .map(|pi| pi.has_sent_ask_peer_info)
             .unwrap_or(false)
     }
 
-    pub(crate) fn set_sent_ask_peer_info(peer_id: &PeerId) -> anyhow::Result<()> {
-        AntennaPeers::peers_lock()
+    pub(crate) fn set_sent_ask_peer_info(&self, peer_id: &PeerId) -> anyhow::Result<()> {
+        self.peers_lock()
             .get_mut(peer_id)
             .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
             .has_sent_ask_peer_info = true;
@@ -272,17 +281,18 @@ impl AntennaPeers {
     }
 
     /// Allows asking the peer for its info again (for example after a failed connection).
-    pub(crate) fn reset_sent_ask_peer_info(peer_id: &PeerId) {
-        if let Some(info) = AntennaPeers::peers_lock().get_mut(peer_id) {
+    pub(crate) fn reset_sent_ask_peer_info(&self, peer_id: &PeerId) {
+        if let Some(info) = self.peers_lock().get_mut(peer_id) {
             info.has_sent_ask_peer_info = false;
         }
     }
 
     pub(crate) fn update_exposed_peer_info(
+        &self,
         peer_id: &PeerId,
         peer_info: PeerInfo,
     ) -> anyhow::Result<()> {
-        AntennaPeers::peers_lock()
+        self.peers_lock()
             .get_mut(peer_id)
             .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
             .exposed_peer_info = peer_info;
@@ -296,18 +306,20 @@ mod tests {
 
     #[test]
     fn antenna_peer_not_discovered() {
+        let peers = AntennaPeers::default();
         let antenna = PeerId::random();
 
-        assert!(!AntennaPeers::is_antenna_peer(&antenna));
+        assert!(!peers.is_antenna_peer(&antenna));
     }
 
     #[test]
     fn antenna_peer_discovered() {
+        let peers = AntennaPeers::default();
         let antenna = PeerId::random();
         let stranger = PeerId::random();
 
-        AntennaPeers::add_peer(antenna);
-        assert!(AntennaPeers::is_antenna_peer(&antenna));
-        assert!(!AntennaPeers::is_antenna_peer(&stranger));
+        peers.add_peer(antenna);
+        assert!(peers.is_antenna_peer(&antenna));
+        assert!(!peers.is_antenna_peer(&stranger));
     }
 }

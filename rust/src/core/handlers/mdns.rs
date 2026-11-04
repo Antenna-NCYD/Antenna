@@ -1,6 +1,5 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
-use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use libp2p::{mdns::Event, Multiaddr, PeerId};
 use std::collections::HashSet;
 
@@ -9,11 +8,11 @@ impl AntennaEngine {
         match event {
             Event::Discovered(list) => {
                 for peer_id in Self::unique_peers(&list) {
-                    if AntennaPeers::is_antenna_peer(&peer_id) {
+                    if self.peers.is_antenna_peer(&peer_id) {
                         continue;
                     }
                     tracing::info!(peer = %peer_id, "peer discovered via mdns");
-                    AntennaPeers::add_peer(peer_id); // Moves it there
+                    self.peers.add_peer(peer_id); // Moves it there
                     self.request_peer_info_after_discovery(&peer_id); // still have ref
                 }
             }

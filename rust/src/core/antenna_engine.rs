@@ -19,6 +19,7 @@ use tokio::sync::mpsc;
 #[flutter_rust_bridge::frb(ignore)]
 pub struct AntennaEngine {
     pub(crate) swarm: Swarm<AntennaBehaviour>,
+    pub(crate) peers: AntennaPeers,
     domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
 
@@ -37,11 +38,13 @@ pub struct AntennaEngine {
 impl AntennaEngine {
     pub fn new(
         swarm: Swarm<AntennaBehaviour>,
+        peers: AntennaPeers,
         domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
         event_sink: Arc<dyn CallEventSink>,
     ) -> Self {
         Self {
             swarm,
+            peers,
             domain_cmd_rx,
             event_sink,
 
@@ -186,18 +189,18 @@ impl AntennaEngine {
         if !self.needs_relay() {
             return;
         }
-        while AntennaPeers::needs_more_relay_reservations() {
-            let Some((peer_id, addr)) = AntennaPeers::next_relay_candidate() else {
+        while self.peers.needs_more_relay_reservations() {
+            let Some((peer_id, addr)) = self.peers.next_relay_candidate() else {
                 return;
             };
             match self.swarm.listen_on(addr.with(Protocol::P2pCircuit)) {
                 Ok(listener_id) => {
                     tracing::debug!(relay = %peer_id, "requesting relay reservation");
-                    AntennaPeers::on_relay_reserving(&peer_id, listener_id);
+                    self.peers.on_relay_reserving(&peer_id, listener_id);
                 }
                 Err(err) => {
                     tracing::debug!(relay = %peer_id, %err, "relay reservation failed");
-                    AntennaPeers::deprioritize_relay(&peer_id);
+                    self.peers.deprioritize_relay(&peer_id);
                     return;
                 }
             }
@@ -215,7 +218,7 @@ impl AntennaEngine {
 
     /// Reports to the app how an antenna peer is connected, only when it changed.
     pub(crate) fn report_peer_status(&mut self, peer_id: &PeerId) {
-        if let Some(status) = AntennaPeers::connection_status_change(peer_id) {
+        if let Some(status) = self.peers.connection_status_change(peer_id) {
             tracing::debug!(
                 "PeerConnectionStatusChanged: peer_id: ${}, status: {:?}",
                 peer_id,
@@ -240,7 +243,7 @@ impl AntennaEngine {
                 ..
             } => {
                 tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
-                AntennaPeers::connection_opened(
+                self.peers.connection_opened(
                     peer_id,
                     connection_id,
                     is_relayed(endpoint.get_remote_address()),
@@ -265,10 +268,10 @@ impl AntennaEngine {
             } => {
                 let cause = cause.map(tracing::field::display);
 
-                AntennaPeers::connection_closed(&peer_id, &connection_id);
+                self.peers.connection_closed(&peer_id, &connection_id);
                 self.report_peer_status(&peer_id);
                 if num_established == 0 {
-                    AntennaPeers::remove_relay_candidate(&peer_id);
+                    self.peers.remove_relay_candidate(&peer_id);
                     tracing::debug!(peer = %peer_id, cause, "peer disconnected");
                 } else {
                     tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
@@ -294,7 +297,7 @@ impl AntennaEngine {
                     return;
                 }
                 let peer_id = peer_id.unwrap();
-                if !AntennaPeers::is_antenna_peer(&peer_id) {
+                if !self.peers.is_antenna_peer(&peer_id) {
                     return;
                 }
                 tracing::debug!("IncomingConnectionError: {}", error);
@@ -315,11 +318,11 @@ impl AntennaEngine {
                 }
                 let peer_id = peer_id.unwrap();
                 // Remove DHT candidate so the next DHT lookup can retry this peer.
-                AntennaPeers::remove_dht_candidate(&peer_id);
-                if !AntennaPeers::is_antenna_peer(&peer_id) {
+                self.peers.remove_dht_candidate(&peer_id);
+                if !self.peers.is_antenna_peer(&peer_id) {
                     return;
                 }
-                AntennaPeers::reset_sent_ask_peer_info(&peer_id);
+                self.peers.reset_sent_ask_peer_info(&peer_id);
                 tracing::debug!("OutgoingConnectionError: {}", error);
             }
             SwarmEvent::NewListenAddr {
@@ -333,7 +336,7 @@ impl AntennaEngine {
                 ..
             } => {
                 tracing::debug!(?reason, "listener closed");
-                if AntennaPeers::on_relay_listener_closed(listener_id) {
+                if self.peers.on_relay_listener_closed(listener_id) {
                     self.ensure_reservation();
                 }
             }

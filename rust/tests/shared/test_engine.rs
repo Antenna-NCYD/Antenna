@@ -16,9 +16,9 @@ pub fn setup_engine() -> (
     let keypair = identity::Keypair::generate_ed25519();
     let (tx, rx) = mpsc::unbounded_channel();
     let sink = Arc::new(MockEventSink::new());
-    let swarm = AntennaInitiator::build_swarm(keypair);
+    let (swarm, peers) = AntennaInitiator::build_swarm(keypair);
 
-    let mut engine = AntennaEngine::new(swarm, rx, sink.clone());
+    let mut engine = AntennaEngine::new(swarm, peers, rx, sink.clone());
     // In the majority of cases, we want to enable local discovery.
     engine.toggle_local_discovery(true);
 

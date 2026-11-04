@@ -1,1 +1,1 @@
-pub(crate) mod antenna_peers;
+pub mod antenna_peers;

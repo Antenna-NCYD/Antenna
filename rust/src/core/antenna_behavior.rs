@@ -6,11 +6,11 @@ use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::behaviour::toggle::Toggle;
 use libp2p::swarm::NetworkBehaviour;
 use libp2p::{
-    autonat, dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response, PeerId,
-    StreamProtocol,
+    autonat, dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response, Multiaddr,
+    PeerId, StreamProtocol,
 };
 use std::num::NonZeroUsize;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 // /// Cap established connections to help with cpu usage
 // const MAX_ESTABLISHED_CONNECTIONS: u32 = if cfg!(any(target_os = "android", target_os = "ios")) {
@@ -68,6 +68,7 @@ impl AntennaBehaviour {
         key_pair: &libp2p::identity::Keypair,
         local_peer_id: &PeerId,
         relay_client: relay::client::Behaviour,
+        peers: AntennaPeers,
     ) -> Self {
         let identify_config =
             identify::Config::new(ANTENNA_PROTOCOL.to_string(), key_pair.public());
@@ -99,7 +100,7 @@ impl AntennaBehaviour {
             ),
             autonat_server: autonat::v2::server::Behaviour::new(rand::make_rng()),
             relay_client,
-            relay_server: AntennaBehaviour::make_relay_server(local_peer_id).into(),
+            relay_server: AntennaBehaviour::make_relay_server(local_peer_id, peers).into(),
             signaling: json::Behaviour::<AntennaSignalingRequest, AntennaSignalingResponse>::new(
                 [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
                 request_response::Config::default().with_request_timeout(Duration::from_secs(5)),
@@ -130,7 +131,10 @@ impl AntennaBehaviour {
         kademlia
     }
 
-    pub fn make_relay_server(local_peer_id: &PeerId) -> Option<relay::Behaviour> {
+    pub fn make_relay_server(
+        local_peer_id: &PeerId,
+        peers: AntennaPeers,
+    ) -> Option<relay::Behaviour> {
         if cfg!(any(target_os = "android", target_os = "ios")) {
             None
         } else {
@@ -140,12 +144,17 @@ impl AntennaBehaviour {
                 ..Default::default()
             };
             // Only Antenna peers may reserve a slot or open a circuit.
-            relay_config
-                .reservation_rate_limiters
-                .push(Box::new(AntennaPeers::relay_access_check));
-            relay_config
-                .circuit_src_rate_limiters
-                .push(Box::new(AntennaPeers::relay_access_check));
+            let reservation_peers = peers.clone();
+            relay_config.reservation_rate_limiters.push(Box::new(
+                move |peer_id: PeerId, addr: &Multiaddr, now: Instant| {
+                    reservation_peers.relay_access_check(peer_id, addr, now)
+                },
+            ));
+            relay_config.circuit_src_rate_limiters.push(Box::new(
+                move |peer_id: PeerId, addr: &Multiaddr, now: Instant| {
+                    peers.relay_access_check(peer_id, addr, now)
+                },
+            ));
             Some(relay::Behaviour::new(*local_peer_id, relay_config))
         }
     }

@@ -1,5 +1,4 @@
 use crate::core::antenna_engine::AntennaEngine;
-use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::utils::dht_utils::dht_key;
 use libp2p::kad;
 use libp2p::kad::Event;
@@ -48,12 +47,12 @@ impl AntennaEngine {
     }
 
     fn handle_dht_provider(&mut self, peer: PeerId) {
-        if AntennaPeers::is_antenna_peer(&peer) {
+        if self.peers.is_antenna_peer(&peer) {
             self.request_peer_info_after_discovery(&peer);
             return;
         }
 
-        if !AntennaPeers::add_dht_candidate(peer) {
+        if !self.peers.add_dht_candidate(peer) {
             // Already dialing / waiting for the identify of this peer.
             return;
         }
@@ -69,7 +68,7 @@ impl AntennaEngine {
             .build();
         if let Err(err) = self.swarm.dial(opts) {
             tracing::debug!("Failed to dial DHT provider peer={}: {}", peer, err);
-            AntennaPeers::remove_dht_candidate(&peer);
+            self.peers.remove_dht_candidate(&peer);
         }
     }
 
