@@ -1,4 +1,3 @@
-
 String directConversationId(String firstPeerId, String secondPeerId) {
   if (firstPeerId.isEmpty || secondPeerId.isEmpty) {
     throw ArgumentError('Both peer IDs are required');

@@ -93,8 +93,7 @@ class MessagesRepository extends ChangeNotifier {
         senderId: event.peerId,
         receiverId: profile.peerId,
         content: event.content,
-        sentAt:
-            DateTime.now(), //reception time
+        sentAt: DateTime.now(), //reception time
         isRead: false,
       );
 
