@@ -27,6 +27,7 @@ class _Discovery extends State<Discovery> {
   }
 
   List<GroupChat> groups = [];
+  String _searchQuery = '';
 
   Future<void> _loadGroups() async {
     final result = await widget.discoveryViewModel.getGroups();
@@ -149,91 +150,106 @@ class _Discovery extends State<Discovery> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Discovery')),
-      body: ListenableBuilder(
-        listenable: widget.discoveryViewModel,
-        builder: (context, _) {
-          final peers = widget.discoveryViewModel.peers;
-          return ListView.builder(
-            padding: const EdgeInsets.all(8),
-            itemCount: peers.length,
-            itemBuilder: (context, index) {
-              final peer = peers[index];
-
-              return ListTile(
-                title: Text(peer.label),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(context, _createMeeting(peer));
-                      },
-                      icon: const Icon(Icons.call, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Call',
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.add_ic_call_rounded, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Add contact',
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      onPressed: () {
-                        _openMessages(context, peer);
-                      },
-                      icon: const Icon(Icons.message_rounded, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Message',
-                    ),
-                    const SizedBox(width: 4),
-                    PopupMenuButton<ListTileTitleAlignment>(
-                      onSelected: (ListTileTitleAlignment? value) {
-                        setState(() {
-                          titleAlignment = value;
-                        });
-                      },
-                      itemBuilder: (BuildContext context) =>
-                          <PopupMenuEntry<ListTileTitleAlignment>>[
-                            PopupMenuItem<ListTileTitleAlignment>(
-                              value: ListTileTitleAlignment.threeLine,
-                              child: const Text('Create group'),
-                              onTap: () {
-                                _openGroupCreationPopup(context, peer);
-                              },
-                            ),
-                            PopupMenuItem<ListTileTitleAlignment>(
-                              value: ListTileTitleAlignment.threeLine,
-                              child: const Text('Add to group'),
-                              onTap: () {
-                                _openGroupPopup(context, peer);
-                              },
-                            ),
-                          ],
-                    ),
-                  ],
+      body: Column(
+        children: [
+          // Search bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Align(
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width * 0.9,
+                child: SearchBar(
+                  hintText: 'Search people...',
+                  leading: const Icon(Icons.search),
+                  padding: const WidgetStatePropertyAll<EdgeInsets>(
+                    EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value;
+                    });
+                  },
                 ),
-              );
-            },
-          );
-        },
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: widget.discoveryViewModel,
+              builder: (context, _) {
+                final peers = widget.discoveryViewModel.peers
+                    .where(
+                      (peer) => peer.label.toLowerCase().contains(
+                        _searchQuery.toLowerCase(),
+                      ),
+                    )
+                    .toList();
+
+                if (peers.isEmpty) {
+                  return const Center(child: Text('No people found.'));
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(8),
+                  itemCount: peers.length,
+                  itemBuilder: (context, index) {
+                    final peer = peers[index];
+
+                    return ListTile(
+                      title: Text(peer.label),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            onPressed: () {
+                              Navigator.push(context, _createMeeting(peer));
+                            },
+                            icon: const Icon(Icons.call, size: 20),
+                            tooltip: 'Call',
+                          ),
+                          IconButton(
+                            onPressed: () {},
+                            icon: const Icon(
+                              Icons.add_ic_call_rounded,
+                              size: 20,
+                            ),
+                            tooltip: 'Add contact',
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              _openMessages(context, peer);
+                            },
+                            icon: const Icon(Icons.message_rounded, size: 20),
+                            tooltip: 'Message',
+                          ),
+                          PopupMenuButton<ListTileTitleAlignment>(
+                            itemBuilder: (context) => [
+                              PopupMenuItem(
+                                value: ListTileTitleAlignment.threeLine,
+                                child: const Text('Create group'),
+                                onTap: () {
+                                  _openGroupCreationPopup(context, peer);
+                                },
+                              ),
+                              PopupMenuItem(
+                                value: ListTileTitleAlignment.threeLine,
+                                child: const Text('Add to group'),
+                                onTap: () {
+                                  _openGroupPopup(context, peer);
+                                },
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
