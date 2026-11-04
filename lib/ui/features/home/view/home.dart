@@ -148,11 +148,30 @@ class _Home extends State<Home> {
               itemBuilder: (context, index) {
                 final group = groups[index];
 
-                return ListTile(
-                  title: Text(group.name),
-                  onTap: () {
-                    publishMessage(context, group.chatId);
+                return Dismissible(
+                  key: Key(group.chatId),
+                  onDismissed: (direction) {
+                    setState(() {
+                      widget.contactsViewModel.leaveGroup(group.chatId);
+                      groups.removeAt(index);
+                    });
                   },
+                  background: Container(
+                    color: Colors.red,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    child: const Icon(
+                      Icons.delete,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
+                  child: ListTile(
+                    title: Text(group.name),
+                    onTap: () {
+                      publishMessage(context, group.chatId);
+                    },
+                  ),
                 );
               },
             ),

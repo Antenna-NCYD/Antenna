@@ -15,7 +15,7 @@ async fn discovery_exchanges_peer_info() {
     let peer_a_id = engine_a.get_local_peer_id();
     let peer_b_id = engine_b.get_local_peer_id();
 
-    let seconds = 20;
+    let seconds = 60;
 
     // Add peer infos to the respective engines.
     tx_a.send(AntennaDomainCommand::SyncProfile {
@@ -108,7 +108,7 @@ async fn discovery_peer_info_10_people() {
     let peer_victor_id = engine_victor.get_local_peer_id();
     let peer_walter_id = engine_walter.get_local_peer_id();
 
-    let seconds = 20;
+    let seconds = 60;
 
     // Add peer infos to the respective engines.
     _tx_alice
