@@ -42,9 +42,9 @@ impl AntennaEngine {
                 peer_ids,
                 chat_name,
             } => (self).handle_command_group_chat_invite(chat_id, peer_ids, chat_name),
-            AntennaDomainCommand::SubToTopic {
-                chat_id,
-            } => (self).handle_command_sub_to_topic(chat_id),
+            AntennaDomainCommand::SubToTopic { chat_id} => {
+                (self).handle_command_sub_to_topic(chat_id)
+            }
             AntennaDomainCommand::SendGroupChatMessage { chat_id, content } => {
                 (self).handle_send_group_chat_message(chat_id, content)
             }
@@ -53,9 +53,9 @@ impl AntennaEngine {
                 message_id,
                 content,
             } => (self).handle_command_send_direct_message(peer_id, message_id, content),
-            AntennaDomainCommand::QuitGroupChat {
-                chat_id 
-            } => (self).handle_command_quit_group_chat(chat_id),
+            AntennaDomainCommand::QuitGroupChat { chat_id } => {
+                (self).handle_command_quit_group_chat(chat_id)
+            }
         }
     }
 }

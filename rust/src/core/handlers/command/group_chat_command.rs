@@ -46,10 +46,7 @@ impl AntennaEngine {
         }
     }
 
-    pub(super) fn handle_command_quit_group_chat(
-        &mut self,
-        chat_id: String,
-    ) {
+    pub(super) fn handle_command_quit_group_chat(&mut self, chat_id: String) {
         match self
             .swarm
             .behaviour_mut()
@@ -59,14 +56,13 @@ impl AntennaEngine {
             true => {
                 tracing::debug!(%chat_id, "group chat left");
             }
-            false => {tracing::warn!(%chat_id, "group chat unsubscription failed")}
+            false => {
+                tracing::warn!(%chat_id, "group chat unsubscription failed")
+            }
         }
     }
 
-    pub(super) fn handle_command_sub_to_topic(
-        &mut self,
-        chat_id: String,
-    ) {
+    pub(super) fn handle_command_sub_to_topic(&mut self, chat_id: String) {
         match self
             .swarm
             .behaviour_mut()

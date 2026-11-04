@@ -84,14 +84,14 @@ class _AppStart extends State<AppStart> {
   }
 
   Future<void> _subToGroups(
-      GroupRepository groupRepository,
-      ProfileRepository profileRepository,
-      NetworkService networkService,
+    GroupRepository groupRepository,
+    ProfileRepository profileRepository,
+    NetworkService networkService,
   ) async {
     await groupRepository.fetchGroups();
     List<GroupChat> groups = await groupRepository.getGroups();
 
-    if(groups.isEmpty) {
+    if (groups.isEmpty) {
       return;
     }
     for (var group in groups) {
