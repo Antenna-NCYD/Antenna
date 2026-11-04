@@ -54,7 +54,7 @@ impl AntennaEngine {
             .unsubscribe(&gossipsub::IdentTopic::new(&chat_id))
         {
             true => {
-                tracing::debug!(%chat_id, "group chat left");
+                tracing::info!(%chat_id, "group chat left");
             }
             false => {
                 tracing::warn!(%chat_id, "group chat unsubscription failed")
