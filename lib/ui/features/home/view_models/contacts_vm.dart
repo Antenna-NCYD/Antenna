@@ -28,6 +28,10 @@ class ContactsViewModel extends ChangeNotifier {
     return result;
   }
 
+  Future<void> leaveGroup(String chatID) async {
+    await _groupRepository.quitGroupChat(chatID);
+  }
+
   Future<void> publishMessage(String chatID) async {
     return _groupRepository.publishMessage(chatID, "Salut mon pote!");
   }

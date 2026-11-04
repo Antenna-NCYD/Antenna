@@ -101,6 +101,7 @@ impl AntennaEngine {
                 message_id,
                 content,
             } => self.handle_direct_message_request(from_peer_id, message_id, content, channel),
+            _ => {}
         }
     }
 
