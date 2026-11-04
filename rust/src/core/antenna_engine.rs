@@ -216,6 +216,22 @@ impl AntennaEngine {
         }
     }
 
+    /// Keeps the connections of a connected antenna peer open. If the limit is reached,
+    /// the antenna peer that has been kept the longest is released (its connection idles out).
+    pub(crate) fn keep_antenna_peer_alive(&mut self, peer_id: &PeerId) {
+        if !self.peers.is_antenna_peer(peer_id) {
+            return;
+        }
+        let was_kept = self.swarm.behaviour().keep_alive.is_kept_alive(peer_id);
+        let released = self.swarm.behaviour_mut().keep_alive.keep_alive(*peer_id);
+        if let Some(released) = released {
+            tracing::debug!(peer = %released, "antenna peer released to make room");
+        }
+        if !was_kept && self.swarm.behaviour().keep_alive.is_kept_alive(peer_id) {
+            tracing::debug!(peer = %peer_id, "keeping antenna peer connection alive");
+        }
+    }
+
     /// Reports to the app how an antenna peer is connected, only when it changed.
     pub(crate) fn report_peer_status(&mut self, peer_id: &PeerId) {
         if let Some(status) = self.peers.connection_status_change(peer_id) {
@@ -249,6 +265,7 @@ impl AntennaEngine {
                     is_relayed(endpoint.get_remote_address()),
                 );
                 self.report_peer_status(&peer_id);
+                self.keep_antenna_peer_alive(&peer_id);
                 if num_established.get() == 1 {
                     tracing::debug!(
                         peer = %peer_id,

@@ -1,4 +1,5 @@
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
+use crate::core::connection_keep_alive::KeepAliveBehaviour;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
 use libp2p::kad::store::MemoryStore;
@@ -49,6 +50,8 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
 pub struct AntennaBehaviour {
     //pub connection_limits: connection_limits::Behaviour,
     pub ping: ping::Behaviour,
+    /// Keeps the connections of a limited number of antenna peers alive.
+    pub keep_alive: KeepAliveBehaviour,
 
     pub identify: identify::Behaviour,
     pub dcutr: dcutr::Behaviour,
@@ -81,6 +84,10 @@ impl AntennaBehaviour {
         )
         .unwrap();
 
+        let ping_config = ping::Config::new()
+            .with_interval(Duration::from_secs(10))
+            .with_timeout(Duration::from_secs(20));
+
         AntennaBehaviour {
             // connection_limits: connection_limits::Behaviour::new(
             //     connection_limits::ConnectionLimits::default()
@@ -89,7 +96,8 @@ impl AntennaBehaviour {
             //         .with_max_pending_outgoing(Some(16))
             //         .with_max_pending_incoming(Some(16)),
             // ),
-            ping: ping::Behaviour::default(),
+            ping: ping::Behaviour::new(ping_config),
+            keep_alive: KeepAliveBehaviour::default(),
             identify: identify::Behaviour::new(identify_config),
             dcutr: dcutr::Behaviour::new(*local_peer_id),
             kademlia: Some(AntennaBehaviour::make_kademlia(local_peer_id)).into(),
