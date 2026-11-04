@@ -6,6 +6,7 @@ import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/ui/features/messaging/view/messages.dart';
+import 'package:antenna/ui/features/discovery/view/search.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
 
 import '../../../../domain/models/group_chat.dart';
@@ -179,11 +180,7 @@ class _Discovery extends State<Discovery> {
               listenable: widget.discoveryViewModel,
               builder: (context, _) {
                 final peers = widget.discoveryViewModel.peers
-                    .where(
-                      (peer) => peer.label.toLowerCase().contains(
-                        _searchQuery.toLowerCase(),
-                      ),
-                    )
+                    .where((peer) => matchesSearch(peer.label, _searchQuery))
                     .toList();
 
                 if (peers.isEmpty) {
