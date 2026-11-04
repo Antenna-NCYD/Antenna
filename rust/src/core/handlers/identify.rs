@@ -19,7 +19,6 @@ impl AntennaEngine {
                 if is_antenna {
                     tracing::debug!("adding antenna peer={}", peer_id);
                     self.peers.add_peer(peer_id);
-                    // The connection may predate the confirmation, so tell the app how we reach it.
                     self.report_peer_status(&peer_id);
                 }
 

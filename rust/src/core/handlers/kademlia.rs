@@ -73,9 +73,6 @@ impl AntennaEngine {
     }
 
     /// Looks for the peers that announced themselves under `all/antenna`.
-    /// Although, idk why, but there are peers that aren't antenna that
-    /// announced themselves there as well... // TODO : investigate why, I suspect bots since the internet is dead and all.
-    /// TODO : Function should be elsewhere?
     pub(crate) fn discover_antenna_peers(&mut self) {
         if !self.is_bootstrapped {
             return;

@@ -145,7 +145,7 @@ impl AntennaEngine {
         // TODO : For now we search for all peers in the DHT, but in the future we should be able to filter by antenna id/peerid, so this will disappear and won't be able to "globally" discover peers that way.
         let mut discovery_tick = tokio::time::interval(Duration::from_secs(
             if cfg!(feature = "dht_integration_tests") {
-                1
+                2
             } else {
                 60
             },
@@ -345,6 +345,11 @@ impl AntennaEngine {
             SwarmEvent::NewExternalAddrCandidate { address } => {
                 // Not trusted until AutoNAT confirmed that it is reachable.
                 tracing::debug!(%address, "external address candidate");
+
+                // During integration tests, bypass the confirmation from AutoNAT.
+                if cfg!(feature = "dht_integration_tests") {
+                    self.swarm.add_external_address(address);
+                }
             }
             SwarmEvent::ExternalAddrConfirmed { address, .. } => {
                 tracing::debug!(%address, "external address confirmed");

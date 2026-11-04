@@ -54,7 +54,6 @@ impl Default for InternalPeerInfo {
             exposed_peer_info: PeerInfo {
                 display_name: "".to_string(),
             },
-            // TODO : Add known relays
             has_sent_ask_peer_info: false,
             is_confirmed_antenna: true,
             is_dht_candidate: false,
@@ -85,6 +84,7 @@ impl AntennaPeers {
         self.peers.lock().unwrap()
     }
 
+    /// Adds DHT candidate Not necessarily an antenna peer.
     pub(crate) fn add_dht_candidate(&self, peer_id: PeerId) -> bool {
         let mut peers = self.peers_lock();
         if peers.contains_key(&peer_id) {
