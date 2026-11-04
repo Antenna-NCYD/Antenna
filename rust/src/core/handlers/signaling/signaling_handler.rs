@@ -155,7 +155,7 @@ impl AntennaEngine {
                         "unexpected response to direct message request"
                     );
 
-                    // Étape suivante : on notifie Flutter de cette anomalie.
+                    // TODO: need to emit a specific failure event to Flutter in Message status ticket.
                 }
             }
 

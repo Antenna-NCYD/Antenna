@@ -191,7 +191,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 controller: messageController,
                 maxLength: maxMessageLength,
 
-                maxLines: 1,
+                maxLines: 5,
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.send,
 

@@ -25,7 +25,7 @@ class MessagesViewModel extends ChangeNotifier {
 
   List<ChatMessage> _messages = const [];
 
-  bool _isLoading = false; //indique si les msgs sont actuellement en chargement
+  bool _isLoading = false;
   bool _isSending = false;
   bool _disposed = false;
   String? _errorMessage;

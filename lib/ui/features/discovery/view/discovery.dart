@@ -257,7 +257,7 @@ class _Discovery extends State<Discovery> {
       ScaffoldMessenger.of(pageContext).showSnackBar(
         const SnackBar(
           content: Text(
-            'Impossible to open the conversation : local identity not found.',
+            'Unable to open the conversation : local identity not found.',
           ),
         ),
       );

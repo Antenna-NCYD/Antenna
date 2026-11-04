@@ -15,7 +15,6 @@ class MessagesRepository extends ChangeNotifier {
     this._networkService,
     this._profileRepository,
   ) {
-    // Écouter au niveau de l'application aussi, pas uniquement dans l'écran.
     _networkService.on<DirectMessageReceivedEvent>(
       this,
       _handleDirectMessageReceived,
@@ -95,7 +94,7 @@ class MessagesRepository extends ChangeNotifier {
         receiverId: profile.peerId,
         content: event.content,
         sentAt:
-            DateTime.now(), //contient donc pour le moment l'heure de réception
+            DateTime.now(), //reception time
         isRead: false,
       );
 
