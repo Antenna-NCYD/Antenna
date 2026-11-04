@@ -40,6 +40,9 @@ pub enum AntennaDomainCommand {
         peer_ids: HashSet<String>,
         chat_name: String,
     },
+    SubToTopic {
+        chat_id: String,
+    },
     SendGroupChatMessage {
         chat_id: String,
         content: String,

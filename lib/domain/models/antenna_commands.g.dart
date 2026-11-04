@@ -10,4 +10,5 @@ typedef SendDirectMessageCommand = AntennaDomainCommand_SendDirectMessage;
 typedef SendGroupChatMessageCommand = AntennaDomainCommand_SendGroupChatMessage;
 typedef SendIceCandidateCommand = AntennaDomainCommand_SendIceCandidate;
 typedef StartCallCommand = AntennaDomainCommand_StartCall;
+typedef SubToTopicCommand = AntennaDomainCommand_SubToTopic;
 typedef SyncProfileCommand = AntennaDomainCommand_SyncProfile;

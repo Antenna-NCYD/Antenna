@@ -89,6 +89,14 @@ class GroupRepository extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> subToGroup(String chatID) async {
+    await _networkService.send(
+      SubToTopicCommand(
+        chatId: chatID,
+      ),
+    );
+  }
+
   Future<List<GroupChat>> getGroups() async {
     return _groups;
   }

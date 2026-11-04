@@ -63,6 +63,24 @@ impl AntennaEngine {
         }
     }
 
+    pub(super) fn handle_command_sub_to_topic(
+        &mut self,
+        chat_id: String,
+    ) {
+        match self
+            .swarm
+            .behaviour_mut()
+            .gossipsub
+            .subscribe(&gossipsub::IdentTopic::new(&chat_id))
+        {
+            Ok(true) => {
+                tracing::debug!(%chat_id, "group chat joined");
+            }
+            Ok(false) => {}
+            Err(error) => tracing::warn!(%chat_id, %error, "group chat subscription failed"),
+        }
+    }
+
     pub(super) fn handle_send_group_chat_message(&mut self, chat_id: String, content: String) {
         let topic = gossipsub::IdentTopic::new(&chat_id);
 

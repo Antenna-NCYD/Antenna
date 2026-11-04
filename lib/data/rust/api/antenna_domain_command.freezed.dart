@@ -56,7 +56,7 @@ extension AntennaDomainCommandPatterns on AntennaDomainCommand {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_SendIceCandidate value)?  sendIceCandidate,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult Function( AntennaDomainCommand_CreateGroupChat value)?  createGroupChat,TResult Function( AntennaDomainCommand_InviteToGroupChat value)?  inviteToGroupChat,TResult Function( AntennaDomainCommand_SendGroupChatMessage value)?  sendGroupChatMessage,TResult Function( AntennaDomainCommand_QuitGroupChat value)?  quitGroupChat,TResult Function( AntennaDomainCommand_SendDirectMessage value)?  sendDirectMessage,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_SendIceCandidate value)?  sendIceCandidate,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult Function( AntennaDomainCommand_CreateGroupChat value)?  createGroupChat,TResult Function( AntennaDomainCommand_InviteToGroupChat value)?  inviteToGroupChat,TResult Function( AntennaDomainCommand_SubToTopic value)?  subToTopic,TResult Function( AntennaDomainCommand_SendGroupChatMessage value)?  sendGroupChatMessage,TResult Function( AntennaDomainCommand_QuitGroupChat value)?  quitGroupChat,TResult Function( AntennaDomainCommand_SendDirectMessage value)?  sendDirectMessage,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
@@ -67,7 +67,8 @@ return sendIceCandidate(_that);case AntennaDomainCommand_PublishIdentity() when 
 return publishIdentity(_that);case AntennaDomainCommand_SyncProfile() when syncProfile != null:
 return syncProfile(_that);case AntennaDomainCommand_CreateGroupChat() when createGroupChat != null:
 return createGroupChat(_that);case AntennaDomainCommand_InviteToGroupChat() when inviteToGroupChat != null:
-return inviteToGroupChat(_that);case AntennaDomainCommand_SendGroupChatMessage() when sendGroupChatMessage != null:
+return inviteToGroupChat(_that);case AntennaDomainCommand_SubToTopic() when subToTopic != null:
+return subToTopic(_that);case AntennaDomainCommand_SendGroupChatMessage() when sendGroupChatMessage != null:
 return sendGroupChatMessage(_that);case AntennaDomainCommand_QuitGroupChat() when quitGroupChat != null:
 return quitGroupChat(_that);case AntennaDomainCommand_SendDirectMessage() when sendDirectMessage != null:
 return sendDirectMessage(_that);case _:
@@ -88,7 +89,7 @@ return sendDirectMessage(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_AcceptCall value)  acceptCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_SendIceCandidate value)  sendIceCandidate,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_SyncProfile value)  syncProfile,required TResult Function( AntennaDomainCommand_CreateGroupChat value)  createGroupChat,required TResult Function( AntennaDomainCommand_InviteToGroupChat value)  inviteToGroupChat,required TResult Function( AntennaDomainCommand_SendGroupChatMessage value)  sendGroupChatMessage,required TResult Function( AntennaDomainCommand_QuitGroupChat value)  quitGroupChat,required TResult Function( AntennaDomainCommand_SendDirectMessage value)  sendDirectMessage,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_AcceptCall value)  acceptCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_SendIceCandidate value)  sendIceCandidate,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_SyncProfile value)  syncProfile,required TResult Function( AntennaDomainCommand_CreateGroupChat value)  createGroupChat,required TResult Function( AntennaDomainCommand_InviteToGroupChat value)  inviteToGroupChat,required TResult Function( AntennaDomainCommand_SubToTopic value)  subToTopic,required TResult Function( AntennaDomainCommand_SendGroupChatMessage value)  sendGroupChatMessage,required TResult Function( AntennaDomainCommand_QuitGroupChat value)  quitGroupChat,required TResult Function( AntennaDomainCommand_SendDirectMessage value)  sendDirectMessage,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
@@ -99,7 +100,8 @@ return sendIceCandidate(_that);case AntennaDomainCommand_PublishIdentity():
 return publishIdentity(_that);case AntennaDomainCommand_SyncProfile():
 return syncProfile(_that);case AntennaDomainCommand_CreateGroupChat():
 return createGroupChat(_that);case AntennaDomainCommand_InviteToGroupChat():
-return inviteToGroupChat(_that);case AntennaDomainCommand_SendGroupChatMessage():
+return inviteToGroupChat(_that);case AntennaDomainCommand_SubToTopic():
+return subToTopic(_that);case AntennaDomainCommand_SendGroupChatMessage():
 return sendGroupChatMessage(_that);case AntennaDomainCommand_QuitGroupChat():
 return quitGroupChat(_that);case AntennaDomainCommand_SendDirectMessage():
 return sendDirectMessage(_that);}
@@ -116,7 +118,7 @@ return sendDirectMessage(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_SendIceCandidate value)?  sendIceCandidate,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult? Function( AntennaDomainCommand_CreateGroupChat value)?  createGroupChat,TResult? Function( AntennaDomainCommand_InviteToGroupChat value)?  inviteToGroupChat,TResult? Function( AntennaDomainCommand_SendGroupChatMessage value)?  sendGroupChatMessage,TResult? Function( AntennaDomainCommand_QuitGroupChat value)?  quitGroupChat,TResult? Function( AntennaDomainCommand_SendDirectMessage value)?  sendDirectMessage,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_SendIceCandidate value)?  sendIceCandidate,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult? Function( AntennaDomainCommand_CreateGroupChat value)?  createGroupChat,TResult? Function( AntennaDomainCommand_InviteToGroupChat value)?  inviteToGroupChat,TResult? Function( AntennaDomainCommand_SubToTopic value)?  subToTopic,TResult? Function( AntennaDomainCommand_SendGroupChatMessage value)?  sendGroupChatMessage,TResult? Function( AntennaDomainCommand_QuitGroupChat value)?  quitGroupChat,TResult? Function( AntennaDomainCommand_SendDirectMessage value)?  sendDirectMessage,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
@@ -127,7 +129,8 @@ return sendIceCandidate(_that);case AntennaDomainCommand_PublishIdentity() when 
 return publishIdentity(_that);case AntennaDomainCommand_SyncProfile() when syncProfile != null:
 return syncProfile(_that);case AntennaDomainCommand_CreateGroupChat() when createGroupChat != null:
 return createGroupChat(_that);case AntennaDomainCommand_InviteToGroupChat() when inviteToGroupChat != null:
-return inviteToGroupChat(_that);case AntennaDomainCommand_SendGroupChatMessage() when sendGroupChatMessage != null:
+return inviteToGroupChat(_that);case AntennaDomainCommand_SubToTopic() when subToTopic != null:
+return subToTopic(_that);case AntennaDomainCommand_SendGroupChatMessage() when sendGroupChatMessage != null:
 return sendGroupChatMessage(_that);case AntennaDomainCommand_QuitGroupChat() when quitGroupChat != null:
 return quitGroupChat(_that);case AntennaDomainCommand_SendDirectMessage() when sendDirectMessage != null:
 return sendDirectMessage(_that);case _:
@@ -147,7 +150,7 @@ return sendDirectMessage(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String sdp)?  startCall,TResult Function( String peerId,  String sdp)?  acceptCall,TResult Function( String peerId)?  endCall,TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult Function()?  publishIdentity,TResult Function( PeerInfo info)?  syncProfile,TResult Function( String chatId,  Set<String> peerIds,  String chatName)?  createGroupChat,TResult Function( String chatId,  Set<String> peerIds,  String chatName)?  inviteToGroupChat,TResult Function( String chatId,  String content)?  sendGroupChatMessage,TResult Function( String chatId)?  quitGroupChat,TResult Function( String peerId,  String messageId,  String content)?  sendDirectMessage,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String sdp)?  startCall,TResult Function( String peerId,  String sdp)?  acceptCall,TResult Function( String peerId)?  endCall,TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult Function()?  publishIdentity,TResult Function( PeerInfo info)?  syncProfile,TResult Function( String chatId,  Set<String> peerIds,  String chatName)?  createGroupChat,TResult Function( String chatId,  Set<String> peerIds,  String chatName)?  inviteToGroupChat,TResult Function( String chatId)?  subToTopic,TResult Function( String chatId,  String content)?  sendGroupChatMessage,TResult Function( String chatId)?  quitGroupChat,TResult Function( String peerId,  String messageId,  String content)?  sendDirectMessage,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
@@ -157,7 +160,8 @@ return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.s
 return publishIdentity();case AntennaDomainCommand_SyncProfile() when syncProfile != null:
 return syncProfile(_that.info);case AntennaDomainCommand_CreateGroupChat() when createGroupChat != null:
 return createGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_InviteToGroupChat() when inviteToGroupChat != null:
-return inviteToGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_SendGroupChatMessage() when sendGroupChatMessage != null:
+return inviteToGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_SubToTopic() when subToTopic != null:
+return subToTopic(_that.chatId);case AntennaDomainCommand_SendGroupChatMessage() when sendGroupChatMessage != null:
 return sendGroupChatMessage(_that.chatId,_that.content);case AntennaDomainCommand_QuitGroupChat() when quitGroupChat != null:
 return quitGroupChat(_that.chatId);case AntennaDomainCommand_SendDirectMessage() when sendDirectMessage != null:
 return sendDirectMessage(_that.peerId,_that.messageId,_that.content);case _:
@@ -178,7 +182,7 @@ return sendDirectMessage(_that.peerId,_that.messageId,_that.content);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String sdp)  startCall,required TResult Function( String peerId,  String sdp)  acceptCall,required TResult Function( String peerId)  endCall,required TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)  sendIceCandidate,required TResult Function()  publishIdentity,required TResult Function( PeerInfo info)  syncProfile,required TResult Function( String chatId,  Set<String> peerIds,  String chatName)  createGroupChat,required TResult Function( String chatId,  Set<String> peerIds,  String chatName)  inviteToGroupChat,required TResult Function( String chatId,  String content)  sendGroupChatMessage,required TResult Function( String chatId)  quitGroupChat,required TResult Function( String peerId,  String messageId,  String content)  sendDirectMessage,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String sdp)  startCall,required TResult Function( String peerId,  String sdp)  acceptCall,required TResult Function( String peerId)  endCall,required TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)  sendIceCandidate,required TResult Function()  publishIdentity,required TResult Function( PeerInfo info)  syncProfile,required TResult Function( String chatId,  Set<String> peerIds,  String chatName)  createGroupChat,required TResult Function( String chatId,  Set<String> peerIds,  String chatName)  inviteToGroupChat,required TResult Function( String chatId)  subToTopic,required TResult Function( String chatId,  String content)  sendGroupChatMessage,required TResult Function( String chatId)  quitGroupChat,required TResult Function( String peerId,  String messageId,  String content)  sendDirectMessage,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall():
@@ -188,7 +192,8 @@ return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.s
 return publishIdentity();case AntennaDomainCommand_SyncProfile():
 return syncProfile(_that.info);case AntennaDomainCommand_CreateGroupChat():
 return createGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_InviteToGroupChat():
-return inviteToGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_SendGroupChatMessage():
+return inviteToGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_SubToTopic():
+return subToTopic(_that.chatId);case AntennaDomainCommand_SendGroupChatMessage():
 return sendGroupChatMessage(_that.chatId,_that.content);case AntennaDomainCommand_QuitGroupChat():
 return quitGroupChat(_that.chatId);case AntennaDomainCommand_SendDirectMessage():
 return sendDirectMessage(_that.peerId,_that.messageId,_that.content);}
@@ -205,7 +210,7 @@ return sendDirectMessage(_that.peerId,_that.messageId,_that.content);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String sdp)?  startCall,TResult? Function( String peerId,  String sdp)?  acceptCall,TResult? Function( String peerId)?  endCall,TResult? Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult? Function()?  publishIdentity,TResult? Function( PeerInfo info)?  syncProfile,TResult? Function( String chatId,  Set<String> peerIds,  String chatName)?  createGroupChat,TResult? Function( String chatId,  Set<String> peerIds,  String chatName)?  inviteToGroupChat,TResult? Function( String chatId,  String content)?  sendGroupChatMessage,TResult? Function( String chatId)?  quitGroupChat,TResult? Function( String peerId,  String messageId,  String content)?  sendDirectMessage,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String sdp)?  startCall,TResult? Function( String peerId,  String sdp)?  acceptCall,TResult? Function( String peerId)?  endCall,TResult? Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult? Function()?  publishIdentity,TResult? Function( PeerInfo info)?  syncProfile,TResult? Function( String chatId,  Set<String> peerIds,  String chatName)?  createGroupChat,TResult? Function( String chatId,  Set<String> peerIds,  String chatName)?  inviteToGroupChat,TResult? Function( String chatId)?  subToTopic,TResult? Function( String chatId,  String content)?  sendGroupChatMessage,TResult? Function( String chatId)?  quitGroupChat,TResult? Function( String peerId,  String messageId,  String content)?  sendDirectMessage,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
@@ -215,7 +220,8 @@ return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.s
 return publishIdentity();case AntennaDomainCommand_SyncProfile() when syncProfile != null:
 return syncProfile(_that.info);case AntennaDomainCommand_CreateGroupChat() when createGroupChat != null:
 return createGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_InviteToGroupChat() when inviteToGroupChat != null:
-return inviteToGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_SendGroupChatMessage() when sendGroupChatMessage != null:
+return inviteToGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_SubToTopic() when subToTopic != null:
+return subToTopic(_that.chatId);case AntennaDomainCommand_SendGroupChatMessage() when sendGroupChatMessage != null:
 return sendGroupChatMessage(_that.chatId,_that.content);case AntennaDomainCommand_QuitGroupChat() when quitGroupChat != null:
 return quitGroupChat(_that.chatId);case AntennaDomainCommand_SendDirectMessage() when sendDirectMessage != null:
 return sendDirectMessage(_that.peerId,_that.messageId,_that.content);case _:
@@ -757,6 +763,74 @@ class _$AntennaDomainCommand_InviteToGroupChatCopyWithImpl<$Res>
 chatId: null == chatId ? _self.chatId : chatId // ignore: cast_nullable_to_non_nullable
 as String,peerIds: null == peerIds ? _self._peerIds : peerIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,chatName: null == chatName ? _self.chatName : chatName // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainCommand_SubToTopic extends AntennaDomainCommand {
+  const AntennaDomainCommand_SubToTopic({required this.chatId}): super._();
+  
+
+ final  String chatId;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainCommand_SubToTopicCopyWith<AntennaDomainCommand_SubToTopic> get copyWith => _$AntennaDomainCommand_SubToTopicCopyWithImpl<AntennaDomainCommand_SubToTopic>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_SubToTopic&&(identical(other.chatId, chatId) || other.chatId == chatId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,chatId);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.subToTopic(chatId: $chatId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainCommand_SubToTopicCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
+  factory $AntennaDomainCommand_SubToTopicCopyWith(AntennaDomainCommand_SubToTopic value, $Res Function(AntennaDomainCommand_SubToTopic) _then) = _$AntennaDomainCommand_SubToTopicCopyWithImpl;
+@useResult
+$Res call({
+ String chatId
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainCommand_SubToTopicCopyWithImpl<$Res>
+    implements $AntennaDomainCommand_SubToTopicCopyWith<$Res> {
+  _$AntennaDomainCommand_SubToTopicCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainCommand_SubToTopic _self;
+  final $Res Function(AntennaDomainCommand_SubToTopic) _then;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? chatId = null,}) {
+  return _then(AntennaDomainCommand_SubToTopic(
+chatId: null == chatId ? _self.chatId : chatId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
