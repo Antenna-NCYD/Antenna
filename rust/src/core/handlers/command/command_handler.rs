@@ -42,7 +42,7 @@ impl AntennaEngine {
                 peer_ids,
                 chat_name,
             } => (self).handle_command_group_chat_invite(chat_id, peer_ids, chat_name),
-            AntennaDomainCommand::SubToTopic { chat_id} => {
+            AntennaDomainCommand::SubToTopic { chat_id } => {
                 (self).handle_command_sub_to_topic(chat_id)
             }
             AntennaDomainCommand::SendGroupChatMessage { chat_id, content } => {
