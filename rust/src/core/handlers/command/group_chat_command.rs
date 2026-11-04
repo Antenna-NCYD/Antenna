@@ -70,7 +70,7 @@ impl AntennaEngine {
             .subscribe(&gossipsub::IdentTopic::new(&chat_id))
         {
             Ok(true) => {
-                tracing::debug!(%chat_id, "group chat joined");
+                tracing::info!(%chat_id, "group chat joined");
             }
             Ok(false) => {}
             Err(error) => tracing::warn!(%chat_id, %error, "group chat subscription failed"),
