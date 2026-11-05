@@ -6,7 +6,10 @@ import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/ui/features/messaging/view/messages.dart';
+import 'package:similarity/similarity.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
+import 'package:antenna/data/repositories/profile_repository.dart';
+import 'package:antenna/domain/models/direct_conversation.dart';
 
 import '../../../../domain/models/group_chat.dart';
 import '../../meeting/view/meeting.dart';
@@ -27,6 +30,7 @@ class _Discovery extends State<Discovery> {
   }
 
   List<GroupChat> groups = [];
+  String _searchQuery = '';
 
   Future<void> _loadGroups() async {
     final result = await widget.discoveryViewModel.getGroups();
@@ -34,6 +38,29 @@ class _Discovery extends State<Discovery> {
     setState(() {
       groups = result;
     });
+  }
+
+  bool matchesSearch(String name, String query) {
+    if (query.isEmpty) return true;
+
+    name = name.toLowerCase().trim();
+    query = query.toLowerCase().trim();
+
+    if (name.contains(query)) return true;
+
+    final words = name.split(RegExp(r'\s+'));
+
+    for (final word in words) {
+      final distance = dLStringDistance(word, query);
+
+      final maxErrors = query.length >= 6 ? 2 : 1;
+
+      if (distance <= maxErrors) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   void _openGroupPopup(BuildContext pageContext, DiscoveredPeer peer) {
@@ -149,110 +176,147 @@ class _Discovery extends State<Discovery> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Discovery')),
-      body: ListenableBuilder(
-        listenable: widget.discoveryViewModel,
-        builder: (context, _) {
-          final peers = widget.discoveryViewModel.peers;
-          return ListView.builder(
-            padding: const EdgeInsets.all(8),
-            itemCount: peers.length,
-            itemBuilder: (context, index) {
-              final peer = peers[index];
-
-              return ListTile(
-                title: Text(peer.label),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(context, _createMeeting(peer));
-                      },
-                      icon: const Icon(Icons.call, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Call',
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.add_ic_call_rounded, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Add contact',
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      onPressed: () {
-                        _openMessages(context, peer);
-                      },
-                      icon: const Icon(Icons.message_rounded, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Message',
-                    ),
-                    const SizedBox(width: 4),
-                    PopupMenuButton<ListTileTitleAlignment>(
-                      onSelected: (ListTileTitleAlignment? value) {
-                        setState(() {
-                          titleAlignment = value;
-                        });
-                      },
-                      itemBuilder: (BuildContext context) =>
-                          <PopupMenuEntry<ListTileTitleAlignment>>[
-                            PopupMenuItem<ListTileTitleAlignment>(
-                              value: ListTileTitleAlignment.threeLine,
-                              child: const Text('Create group'),
-                              onTap: () {
-                                _openGroupCreationPopup(context, peer);
-                              },
-                            ),
-                            PopupMenuItem<ListTileTitleAlignment>(
-                              value: ListTileTitleAlignment.threeLine,
-                              child: const Text('Add to group'),
-                              onTap: () {
-                                _openGroupPopup(context, peer);
-                              },
-                            ),
-                          ],
-                    ),
-                  ],
+      body: Column(
+        children: [
+          // Search bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Align(
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width * 0.9,
+                child: SearchBar(
+                  hintText: 'Search people...',
+                  leading: const Icon(Icons.search),
+                  padding: const WidgetStatePropertyAll<EdgeInsets>(
+                    EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value;
+                    });
+                  },
                 ),
-              );
-            },
-          );
-        },
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: widget.discoveryViewModel,
+              builder: (context, _) {
+                final peers = widget.discoveryViewModel.peers
+                    .where((peer) => matchesSearch(peer.label, _searchQuery))
+                    .toList();
+
+                if (peers.isEmpty) {
+                  return const Center(child: Text('No people found.'));
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(8),
+                  itemCount: peers.length,
+                  itemBuilder: (context, index) {
+                    final peer = peers[index];
+
+                    return ListTile(
+                      title: Text(peer.label),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            onPressed: () {
+                              Navigator.push(context, _createMeeting(peer));
+                            },
+                            icon: const Icon(Icons.call, size: 20),
+                            tooltip: 'Call',
+                          ),
+                          IconButton(
+                            onPressed: () {},
+                            icon: const Icon(
+                              Icons.add_ic_call_rounded,
+                              size: 20,
+                            ),
+                            tooltip: 'Add contact',
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              _openMessages(context, peer);
+                            },
+                            icon: const Icon(Icons.message_rounded, size: 20),
+                            tooltip: 'Message',
+                          ),
+                          PopupMenuButton<ListTileTitleAlignment>(
+                            itemBuilder: (context) => [
+                              PopupMenuItem(
+                                value: ListTileTitleAlignment.threeLine,
+                                child: const Text('Create group'),
+                                onTap: () {
+                                  _openGroupCreationPopup(context, peer);
+                                },
+                              ),
+                              PopupMenuItem(
+                                value: ListTileTitleAlignment.threeLine,
+                                child: const Text('Add to group'),
+                                onTap: () {
+                                  _openGroupPopup(context, peer);
+                                },
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  void _openMessages(BuildContext pageContext, DiscoveredPeer peer) {
+  Future<void> _openMessages(
+    BuildContext pageContext,
+    DiscoveredPeer peer,
+  ) async {
+    final profileRepository = pageContext.read<ProfileRepository>();
     final messagesRepository = pageContext.read<MessagesRepository>();
+
+    final profile = await profileRepository.getProfile();
+
+    if (!pageContext.mounted) {
+      return;
+    }
+
+    if (profile == null || profile.peerId.isEmpty) {
+      ScaffoldMessenger.of(pageContext).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to open the conversation : local identity not found.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final localPeerId = profile.peerId;
+    final remotePeerId = peer.peerId;
+
+    final conversationId = directConversationId(localPeerId, remotePeerId);
+
+    final viewModel = MessagesViewModel(
+      messagesRepository: messagesRepository,
+      conversationId: conversationId,
+      currentUserId: localPeerId,
+      receiverId: remotePeerId,
+      contactName: peer.label,
+    );
 
     Navigator.push(
       pageContext,
       MaterialPageRoute(
-        builder: (context) => MessagesScreen(
-          viewModel: MessagesViewModel(
-            messagesRepository: messagesRepository,
-            conversationId: 'current-user-${peer.peerId}',
-            currentUserId: 'current-user',
-            receiverId: peer.peerId,
-            contactName: peer.label,
-          ),
-        ),
+        builder: (context) => MessagesScreen(viewModel: viewModel),
       ),
     );
   }

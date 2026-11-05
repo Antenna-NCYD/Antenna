@@ -8,9 +8,10 @@ use futures::StreamExt;
 use libp2p::autonat::NatStatus;
 use libp2p::core::transport::ListenerId;
 use libp2p::multiaddr::Protocol;
+use libp2p::request_response::OutboundRequestId;
 use libp2p::swarm::SwarmEvent;
 use libp2p::{mdns, Multiaddr, PeerId, Swarm};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
@@ -32,6 +33,9 @@ pub struct AntennaEngine {
     started_at: Instant,
 
     pub(crate) profile: ProfileComponent,
+
+    // FIXME : Remove that!
+    pub(crate) pending_direct_messages: HashMap<OutboundRequestId, (PeerId, String)>,
 }
 
 impl AntennaEngine {
@@ -57,6 +61,7 @@ impl AntennaEngine {
             started_at: Instant::now(),
 
             profile: ProfileComponent::default(),
+            pending_direct_messages: HashMap::new(),
         }
     }
 

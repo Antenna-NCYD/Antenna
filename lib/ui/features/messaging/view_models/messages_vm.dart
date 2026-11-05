@@ -14,17 +14,20 @@ class MessagesViewModel extends ChangeNotifier {
     required this.currentUserId,
     required this.receiverId,
     required this.contactName,
-  });
+  }) {
+    messagesRepository.addListener(_onMessagesChanged);
+  }
 
   final String conversationId;
   final String currentUserId;
   final String receiverId;
   final String contactName;
 
-  List<ChatMessage> _messages = [];
+  List<ChatMessage> _messages = const [];
 
-  bool _isLoading = false; //indique si les msgs sont actuellement en chargement
+  bool _isLoading = false;
   bool _isSending = false;
+  bool _disposed = false;
   String? _errorMessage;
 
   List<ChatMessage> get messages => _messages;
@@ -32,13 +35,22 @@ class MessagesViewModel extends ChangeNotifier {
   bool get isSending => _isSending;
   String? get errorMessage => _errorMessage;
 
+  void _onMessagesChanged() {
+    if (_disposed) {
+      return;
+    }
+
+    _messages = messagesRepository.messagesFor(conversationId);
+    notifyListeners();
+  }
+
   Future<void> loadMessages() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _messages = await messagesRepository.getMessages(conversationId);
+      _messages = messagesRepository.messagesFor(conversationId);
     } catch (error, stackTrace) {
       _logger.warning('Failed to load messages', error, stackTrace);
       _errorMessage = 'Unable to load messages!!';
@@ -57,15 +69,12 @@ class MessagesViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final message = await messagesRepository.sendMessage(
+      await messagesRepository.sendMessage(
         conversationId: conversationId,
         senderId: currentUserId,
         receiverId: receiverId,
         content: userMessage,
       );
-
-      _messages.add(message);
-      notifyListeners();
 
       return true;
     } catch (error, stackTrace) {
@@ -73,7 +82,17 @@ class MessagesViewModel extends ChangeNotifier {
       return false;
     } finally {
       _isSending = false;
-      notifyListeners();
+
+      if (!_disposed) {
+        notifyListeners();
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    messagesRepository.removeListener(_onMessagesChanged);
+    super.dispose();
   }
 }
