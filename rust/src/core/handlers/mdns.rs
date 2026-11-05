@@ -7,20 +7,30 @@ impl AntennaEngine {
     pub(crate) fn handle_mdns(&mut self, event: Event) {
         match event {
             Event::Discovered(list) => {
-                for peer_id in Self::unique_peers(&list) {
-                    if self.peers.is_antenna_peer(&peer_id) {
+                for (peer_id, addr) in list {
+                    // Check if peer already have been discovered
+                    let is_antenna: bool = self.peers.is_antenna_peer(&peer_id);
+                    if is_antenna {
                         continue;
                     }
-                    tracing::info!(peer = %peer_id, "peer discovered via mdns");
-                    self.peers.add_peer(peer_id); // Moves it there
-                    self.request_peer_info_after_discovery(&peer_id); // still have ref
+                    tracing::trace!(peer = %peer_id, "peer discovered via mdns");
+
+                    self.peers.add_discovery_candidate(peer_id);
+
+                    // Triggers Identity exchange
+                    let _ = self.swarm.dial(addr);
                 }
             }
 
             Event::Expired(list) => {
                 for peer_id in Self::unique_peers(&list) {
                     if self.mdns_addr_count(&peer_id) == 0 {
-                        tracing::info!(peer = %peer_id, "peer expired");
+                        tracing::trace!(peer = %peer_id, "peer expired");
+
+                        // TODO : may have to rethink peer expiration; it doesn't work and we should probably keep it but have an indication of the connection status. see `report_peer_status` function
+                        // Indeed, for the peers which their connection status is unknown or disconnected,
+                        // after a certain number of disconnected peers, we could prune them with some kind of
+                        // cron job on flutter's side.
                         self.event_sink.emit(AntennaDomainEvent::PeerExpired {
                             peer_id: peer_id.to_string(),
                         });

@@ -52,7 +52,7 @@ impl AntennaEngine {
             return;
         }
 
-        if !self.peers.add_dht_candidate(peer) {
+        if !self.peers.is_discovery_candidate(&peer) {
             // Already dialing / waiting for the identify of this peer.
             return;
         }
@@ -68,7 +68,7 @@ impl AntennaEngine {
             .build();
         if let Err(err) = self.swarm.dial(opts) {
             tracing::debug!("Failed to dial DHT provider peer={}: {}", peer, err);
-            self.peers.remove_dht_candidate(&peer);
+            self.peers.remove_discovery_candidate(&peer);
         }
     }
 

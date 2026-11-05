@@ -106,7 +106,7 @@ impl AntennaEngine {
         }
         let peer_id = peer_id.unwrap();
         // Remove DHT candidate so the next DHT lookup can retry this peer.
-        self.peers.remove_dht_candidate(&peer_id);
+        self.peers.remove_discovery_candidate(&peer_id);
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }

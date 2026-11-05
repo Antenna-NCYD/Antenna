@@ -16,6 +16,18 @@ pub fn is_wan(addr: &Multiaddr) -> bool {
     })
 }
 
+pub fn is_not_localhost(addr: &Multiaddr) -> bool {
+    addr.iter().any(|p| match p {
+        Protocol::Dns(h) | Protocol::Dns4(h) | Protocol::Dns6(h) | Protocol::Dnsaddr(h) => {
+            let h = h.to_ascii_lowercase();
+            !h.contains("localhost")
+        }
+        Protocol::Ip4(ip) => !ip.is_loopback(),
+        Protocol::Ip6(ip) => !ip.is_loopback(),
+        _ => false,
+    })
+}
+
 /// We only support TCP or quicv1
 pub fn is_supported_protocol(addr: &Multiaddr) -> bool {
     if addr.iter().any(|p| {
