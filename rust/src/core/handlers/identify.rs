@@ -1,6 +1,6 @@
 use crate::core::antenna_behavior::ANTENNA_PROTOCOL;
 use crate::core::antenna_engine::AntennaEngine;
-use crate::utils::net_utils::{is_relayed, is_supported_protocol, is_wan};
+use crate::utils::net_utils::{is_not_localhost, is_relayed, is_supported_protocol, is_wan};
 use libp2p::identify::Event;
 use libp2p::multiaddr::Protocol;
 use libp2p::{kad, relay};
@@ -14,9 +14,20 @@ impl AntennaEngine {
                     .iter()
                     .any(|p| p.as_ref() == ANTENNA_PROTOCOL);
                 // Must be checked before registering the peer, which confirms the candidate.
-                let was_dht_candidate = self.peers.remove_dht_candidate(&peer_id);
+                let is_discovery_candidate = self.peers.remove_discovery_candidate(&peer_id);
 
                 if is_antenna {
+                    if !self.peers.is_antenna_peer(&peer_id) && !is_discovery_candidate {
+                        // Haven't discovered this peer before, we'll set it as discovery candidate.
+                        self.peers.add_discovery_candidate(peer_id);
+
+                        for addr in info.listen_addrs.iter() {
+                            if is_not_localhost(addr) {
+                                let _ = self.swarm.dial(addr.clone());
+                            }
+                        }
+                    }
+
                     tracing::debug!("adding antenna peer={}", peer_id);
                     self.peers.add_peer(peer_id);
                     self.report_peer_status(&peer_id);
@@ -44,9 +55,9 @@ impl AntennaEngine {
                 let speaks_kad = info.protocols.contains(&kad::PROTOCOL_NAME);
 
                 // Peer found through the DHT: now we know if we should talk to it.
-                if was_dht_candidate {
+                if is_discovery_candidate && !speaks_kad {
                     if is_antenna {
-                        self.request_peer_info_after_discovery(&peer_id);
+                        self.request_peer_info_after_discovery(&peer_id)
                     } else if !speaks_kad {
                         tracing::debug!(
                             "DHT provider is not an antenna peer, disconnecting peer={}, agent={}",
@@ -57,7 +68,7 @@ impl AntennaEngine {
                         return;
                     }
                 }
-                if speaks_kad || is_antenna {
+                if speaks_kad && self.is_external_discovery_enabled() {
                     for addr in info.listen_addrs {
                         if is_wan(&addr) && is_supported_protocol(&addr) {
                             tracing::debug!(

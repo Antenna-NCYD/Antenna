@@ -12,19 +12,22 @@ impl AntennaEngine {
         }
     }
 
-    /// Relayed addresses say nothing about direct reachability, so they are ignored.
     pub(crate) fn on_external_addr_confirmed(&mut self, address: &libp2p::Multiaddr) {
+        // Relayed addresses say nothing about direct reachability, so they are ignored.
         if !is_relayed(address) {
+            tracing::trace!("External address confirmed - Now public: {:?}", address);
             self.set_nat_status(NatStatus::Public(address.clone()));
         }
     }
 
     pub(crate) fn on_external_addr_expired(&mut self, address: &libp2p::Multiaddr) {
+        // Relayed addresses say nothing about direct reachability, so they are ignored.
         if is_relayed(address) {
             return;
         }
         let has_direct = self.swarm.external_addresses().any(|a| !is_relayed(a));
         if !has_direct {
+            tracing::trace!("No direct addresses available - Now private");
             self.set_nat_status(NatStatus::Private);
         }
     }

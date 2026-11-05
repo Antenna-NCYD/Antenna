@@ -1,5 +1,12 @@
 use crate::core::antenna_behavior::AntennaBehaviourEvent;
 use crate::core::antenna_engine::AntennaEngine;
+use crate::utils::net_utils::is_relayed;
+use libp2p::core::transport::ListenerId;
+use libp2p::core::ConnectedPoint;
+use libp2p::swarm::{ConnectionError, ConnectionId, DialError, ListenError};
+use libp2p::{Multiaddr, PeerId};
+use std::io::Error;
+use std::num::NonZeroU32;
 
 impl AntennaEngine {
     pub(crate) fn handle_behavior_event(&mut self, event: AntennaBehaviourEvent) {
@@ -13,5 +20,131 @@ impl AntennaEngine {
             AntennaBehaviourEvent::AutonatClient(e) => self.handle_autonat_client(e),
             _ => {}
         }
+    }
+
+    pub(crate) fn handle_connection_established(
+        &mut self,
+        peer_id: &PeerId,
+        connection_id: ConnectionId,
+        endpoint: ConnectedPoint,
+        num_established: NonZeroU32,
+    ) {
+        tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
+        self.peers.connection_opened(
+            *peer_id,
+            connection_id,
+            is_relayed(endpoint.get_remote_address()),
+        );
+        self.report_peer_status(peer_id);
+        self.keep_antenna_peer_alive(peer_id);
+        if num_established.get() == 1 {
+            tracing::debug!(
+                peer = %peer_id,
+                address = %endpoint.get_remote_address(),
+                "peer connected"
+            );
+        } else {
+            tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
+        }
+    }
+
+    pub(crate) fn handle_connection_closed(
+        &mut self,
+        peer_id: &PeerId,
+        num_established: u32,
+        connection_id: &ConnectionId,
+        cause: Option<ConnectionError>,
+    ) {
+        let cause = cause.map(tracing::field::display);
+
+        self.peers.connection_closed(peer_id, connection_id);
+        self.report_peer_status(peer_id);
+        if num_established == 0 {
+            self.peers.remove_relay_candidate(peer_id);
+            tracing::debug!(peer = %peer_id, cause, "peer disconnected");
+        } else {
+            tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
+        }
+    }
+
+    pub(crate) fn handle_incoming_connection_error(
+        &mut self,
+        peer_id: Option<PeerId>,
+        error: ListenError,
+        connection_id: ConnectionId,
+        send_back_addr: Multiaddr,
+    ) {
+        tracing::debug!(
+            id = %connection_id,
+            address = %send_back_addr,
+            %error,
+            "incoming connection failed"
+        );
+        if peer_id.is_none() {
+            return;
+        }
+        let peer_id = peer_id.unwrap();
+        if !self.peers.is_antenna_peer(&peer_id) {
+            return;
+        }
+        tracing::debug!("IncomingConnectionError: {}", error);
+    }
+
+    pub(crate) fn handle_outgoing_connection_error(
+        &mut self,
+        peer_id: Option<PeerId>,
+        error: DialError,
+        connection_id: ConnectionId,
+    ) {
+        tracing::debug!(
+            id = %connection_id,
+            peer = peer_id.map(tracing::field::display),
+            %error,
+            "outgoing connection failed"
+        );
+        if peer_id.is_none() {
+            return;
+        }
+        let peer_id = peer_id.unwrap();
+        // Remove DHT candidate so the next DHT lookup can retry this peer.
+        self.peers.remove_discovery_candidate(&peer_id);
+        if !self.peers.is_antenna_peer(&peer_id) {
+            return;
+        }
+        self.peers.reset_sent_ask_peer_info(&peer_id);
+        tracing::debug!("OutgoingConnectionError: {}", error);
+    }
+
+    pub(crate) fn hande_listener_closed(
+        &mut self,
+        reason: Result<(), Error>,
+        listener_id: ListenerId,
+    ) {
+        tracing::debug!(?reason, "listener closed");
+        if self.peers.on_relay_listener_closed(listener_id) {
+            self.ensure_reservation();
+        }
+    }
+
+    pub(crate) fn handle_new_external_addr_candidate(&mut self, address: Multiaddr) {
+        // Not trusted until AutoNAT confirmed that it is reachable.
+        tracing::debug!(%address, "external address candidate");
+
+        // During integration tests, bypass the confirmation from AutoNAT.
+        if cfg!(feature = "dht_integration_tests") {
+            self.swarm.add_external_address(address);
+        }
+    }
+
+    pub(crate) fn handle_external_addr_confirmed(&mut self, address: &Multiaddr) {
+        tracing::debug!(%address, "external address confirmed");
+        self.on_external_addr_confirmed(address);
+        self.providers_dirty = true;
+    }
+
+    pub(crate) fn handle_external_addr_expired(&mut self, address: &Multiaddr) {
+        tracing::debug!(%address, "external address expired");
+        self.on_external_addr_expired(address);
+        self.providers_dirty = true;
     }
 }

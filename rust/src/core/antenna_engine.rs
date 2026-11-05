@@ -4,14 +4,14 @@ use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent, IPF
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::call_event_sink::CallEventSink;
-use crate::utils::net_utils::is_relayed;
 use futures::StreamExt;
 use libp2p::autonat::NatStatus;
 use libp2p::core::transport::ListenerId;
 use libp2p::multiaddr::Protocol;
+use libp2p::request_response::OutboundRequestId;
 use libp2p::swarm::SwarmEvent;
 use libp2p::{mdns, Multiaddr, PeerId, Swarm};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
@@ -33,6 +33,9 @@ pub struct AntennaEngine {
     started_at: Instant,
 
     pub(crate) profile: ProfileComponent,
+
+    // FIXME : Remove that!
+    pub(crate) pending_direct_messages: HashMap<OutboundRequestId, (PeerId, String)>,
 }
 
 impl AntennaEngine {
@@ -58,6 +61,7 @@ impl AntennaEngine {
             started_at: Instant::now(),
 
             profile: ProfileComponent::default(),
+            pending_direct_messages: HashMap::new(),
         }
     }
 
@@ -105,6 +109,10 @@ impl AntennaEngine {
         if trigger && !self.is_external_discovery_enabled() {
             self.swarm.behaviour_mut().kademlia =
                 Some(AntennaBehaviour::make_kademlia(self.swarm.local_peer_id())).into();
+
+            // Reset bootstrap and dial DHT
+            self.is_bootstrapped = false;
+            let _ = self.dial_dht();
         } else if !trigger {
             self.swarm.behaviour_mut().kademlia = None.into();
         }
@@ -257,43 +265,19 @@ impl AntennaEngine {
                 endpoint,
                 num_established,
                 ..
-            } => {
-                tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
-                self.peers.connection_opened(
-                    peer_id,
-                    connection_id,
-                    is_relayed(endpoint.get_remote_address()),
-                );
-                self.report_peer_status(&peer_id);
-                self.keep_antenna_peer_alive(&peer_id);
-                if num_established.get() == 1 {
-                    tracing::debug!(
-                        peer = %peer_id,
-                        address = %endpoint.get_remote_address(),
-                        "peer connected"
-                    );
-                } else {
-                    tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
-                }
-            }
+            } => self.handle_connection_established(
+                &peer_id,
+                connection_id,
+                endpoint,
+                num_established,
+            ),
             SwarmEvent::ConnectionClosed {
                 peer_id,
                 num_established,
                 connection_id,
                 cause,
                 ..
-            } => {
-                let cause = cause.map(tracing::field::display);
-
-                self.peers.connection_closed(&peer_id, &connection_id);
-                self.report_peer_status(&peer_id);
-                if num_established == 0 {
-                    self.peers.remove_relay_candidate(&peer_id);
-                    tracing::debug!(peer = %peer_id, cause, "peer disconnected");
-                } else {
-                    tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
-                }
-            }
+            } => self.handle_connection_closed(&peer_id, num_established, &connection_id, cause),
             SwarmEvent::IncomingConnection { send_back_addr, .. } => {
                 tracing::debug!("IncomingConnection: ${}", send_back_addr)
             }
@@ -304,44 +288,13 @@ impl AntennaEngine {
                 send_back_addr,
                 ..
             } => {
-                tracing::debug!(
-                    id = %connection_id,
-                    address = %send_back_addr,
-                    %error,
-                    "incoming connection failed"
-                );
-                if peer_id.is_none() {
-                    return;
-                }
-                let peer_id = peer_id.unwrap();
-                if !self.peers.is_antenna_peer(&peer_id) {
-                    return;
-                }
-                tracing::debug!("IncomingConnectionError: {}", error);
+                self.handle_incoming_connection_error(peer_id, error, connection_id, send_back_addr)
             }
             SwarmEvent::OutgoingConnectionError {
                 peer_id,
                 error,
                 connection_id,
-            } => {
-                tracing::debug!(
-                    id = %connection_id,
-                    peer = peer_id.map(tracing::field::display),
-                    %error,
-                    "outgoing connection failed"
-                );
-                if peer_id.is_none() {
-                    return;
-                }
-                let peer_id = peer_id.unwrap();
-                // Remove DHT candidate so the next DHT lookup can retry this peer.
-                self.peers.remove_dht_candidate(&peer_id);
-                if !self.peers.is_antenna_peer(&peer_id) {
-                    return;
-                }
-                self.peers.reset_sent_ask_peer_info(&peer_id);
-                tracing::debug!("OutgoingConnectionError: {}", error);
-            }
+            } => self.handle_outgoing_connection_error(peer_id, error, connection_id),
             SwarmEvent::NewListenAddr {
                 listener_id,
                 address,
@@ -351,32 +304,17 @@ impl AntennaEngine {
                 reason,
                 listener_id,
                 ..
-            } => {
-                tracing::debug!(?reason, "listener closed");
-                if self.peers.on_relay_listener_closed(listener_id) {
-                    self.ensure_reservation();
-                }
-            }
+            } => self.hande_listener_closed(reason, listener_id),
             SwarmEvent::ListenerError { error, .. } => tracing::warn!(%error, "listener error"),
             SwarmEvent::Dialing { .. } => {}
             SwarmEvent::NewExternalAddrCandidate { address } => {
-                // Not trusted until AutoNAT confirmed that it is reachable.
-                tracing::debug!(%address, "external address candidate");
-
-                // During integration tests, bypass the confirmation from AutoNAT.
-                if cfg!(feature = "dht_integration_tests") {
-                    self.swarm.add_external_address(address);
-                }
+                self.handle_new_external_addr_candidate(address)
             }
             SwarmEvent::ExternalAddrConfirmed { address, .. } => {
-                tracing::debug!(%address, "external address confirmed");
-                self.on_external_addr_confirmed(&address);
-                self.providers_dirty = true;
+                self.handle_external_addr_confirmed(&address)
             }
             SwarmEvent::ExternalAddrExpired { address, .. } => {
-                tracing::debug!(%address, "external address expired");
-                self.on_external_addr_expired(&address);
-                self.providers_dirty = true;
+                self.handle_external_addr_expired(&address)
             }
             SwarmEvent::NewExternalAddrOfPeer { .. } => {}
             _ => {}

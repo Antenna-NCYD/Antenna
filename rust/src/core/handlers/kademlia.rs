@@ -29,9 +29,8 @@ impl AntennaEngine {
             Event::RoutingUpdated { .. } => {
                 // Event received after successfully dialed to ipfs server.
                 if !self.is_bootstrapped {
-                    self.is_bootstrapped = true;
                     if let Some(kad) = self.swarm.behaviour_mut().kademlia.as_mut() {
-                        let _ = kad.bootstrap();
+                        self.is_bootstrapped = kad.bootstrap().map(|_| true).unwrap_or(false);
                     }
                     self.discover_antenna_peers();
                     self.publish_providers();
@@ -52,7 +51,7 @@ impl AntennaEngine {
             return;
         }
 
-        if !self.peers.add_dht_candidate(peer) {
+        if !self.peers.is_discovery_candidate(&peer) {
             // Already dialing / waiting for the identify of this peer.
             return;
         }
@@ -68,7 +67,7 @@ impl AntennaEngine {
             .build();
         if let Err(err) = self.swarm.dial(opts) {
             tracing::debug!("Failed to dial DHT provider peer={}: {}", peer, err);
-            self.peers.remove_dht_candidate(&peer);
+            self.peers.remove_discovery_candidate(&peer);
         }
     }
 

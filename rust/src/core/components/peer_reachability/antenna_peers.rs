@@ -16,7 +16,7 @@ struct InternalPeerInfo {
     exposed_peer_info: PeerInfo,
     has_sent_ask_peer_info: bool,
     is_confirmed_antenna: bool,
-    is_dht_candidate: bool,
+    is_discovery_candidate: bool,
     /// Open connections to the peer. The value tells if the connection is relayed.
     connections: HashMap<ConnectionId, bool>,
     reported_status: PeerConnectionStatus,
@@ -41,7 +41,7 @@ impl InternalPeerInfo {
     /// Entries of peers that are neither antenna peers nor candidates only exist while connected.
     fn is_unused(&self) -> bool {
         !self.is_confirmed_antenna
-            && !self.is_dht_candidate
+            && !self.is_discovery_candidate
             && self.connections.is_empty()
             && self.relay_addr.is_none()
             && self.relay_reservation.is_none()
@@ -56,7 +56,7 @@ impl Default for InternalPeerInfo {
             },
             has_sent_ask_peer_info: false,
             is_confirmed_antenna: true,
-            is_dht_candidate: false,
+            is_discovery_candidate: false,
             connections: HashMap::new(),
             reported_status: PeerConnectionStatus::Disconnected,
             relay_addr: None,
@@ -83,36 +83,44 @@ impl AntennaPeers {
         self.peers.lock().unwrap()
     }
 
-    /// Adds DHT candidate Not necessarily an antenna peer.
-    pub(crate) fn add_dht_candidate(&self, peer_id: PeerId) -> bool {
+    /// Adds discovery candidate Not necessarily an antenna peer.
+    pub(crate) fn add_discovery_candidate(&self, peer_id: PeerId) {
         let mut peers = self.peers_lock();
-        if peers.contains_key(&peer_id) {
-            return false;
+        if let Some(info) = peers.get_mut(&peer_id) {
+            info.is_discovery_candidate = true;
+        } else {
+            peers.insert(
+                peer_id,
+                InternalPeerInfo {
+                    is_confirmed_antenna: false,
+                    is_discovery_candidate: true,
+                    ..InternalPeerInfo::default()
+                },
+            );
         }
-        peers.insert(
-            peer_id,
-            InternalPeerInfo {
-                is_confirmed_antenna: false,
-                is_dht_candidate: true,
-                ..InternalPeerInfo::default()
-            },
-        );
-        true
     }
 
     /// Removes a peer that was only a candidate (never confirmed as an antenna peer).
     /// Returns true if the peer was a candidate.
-    pub(crate) fn remove_dht_candidate(&self, peer_id: &PeerId) -> bool {
+    pub(crate) fn remove_discovery_candidate(&self, peer_id: &PeerId) -> bool {
         let mut peers = self.peers_lock();
         let Some(info) = peers.get_mut(peer_id) else {
             return false;
         };
-        let was_candidate = info.is_dht_candidate;
-        info.is_dht_candidate = false;
+        let was_candidate = info.is_discovery_candidate;
+        info.is_discovery_candidate = false;
         if info.is_unused() {
             peers.remove(peer_id);
         }
         was_candidate
+    }
+
+    pub(crate) fn is_discovery_candidate(&self, peer_id: &PeerId) -> bool {
+        let peers = self.peers_lock();
+        if let Some(info) = peers.get(peer_id) {
+            return info.is_discovery_candidate;
+        }
+        false
     }
 
     pub(crate) fn connection_opened(
@@ -250,6 +258,10 @@ impl AntennaPeers {
         self.peers_lock()
             .get(peer_id)
             .is_some_and(|pi| pi.is_confirmed_antenna)
+    }
+
+    pub(crate) fn contains(&self, peer_id: &PeerId) -> bool {
+        self.peers_lock().contains_key(peer_id)
     }
 
     /// Rate limiter used as an access check by the relay server. // TODO : Use for relay servers

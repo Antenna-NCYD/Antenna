@@ -9,6 +9,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `eq`, `fmt`
 
 /// How we are currently connected to a peer.
+/// TODO : Suggestion: relay could represented blue, connection as green, disconnected as yellow (since we could still re-establish a new connection).
+/// TODO : We could add offline (red), antenna_relay (greenish?), public_dht_relay (cannot call btw) (blue).
 enum PeerConnectionStatus {
   /// Connected without going through a relay.
   direct,
