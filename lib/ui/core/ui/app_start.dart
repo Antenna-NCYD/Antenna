@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:antenna/data/repositories/group_repository.dart';
 import 'package:antenna/data/repositories/meeting_repository.dart';
+import 'package:antenna/domain/models/group_chat.dart';
 import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
@@ -40,6 +42,12 @@ class _AppStart extends State<AppStart> {
       context.read<NetworkService>(),
     );
 
+    _subToGroups(
+      context.read<GroupRepository>(),
+      context.read<ProfileRepository>(),
+      context.read<NetworkService>(),
+    );
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _listenForCalls();
     });
@@ -73,6 +81,22 @@ class _AppStart extends State<AppStart> {
     await profileRepository.syncWithNetwork(profile);
     networkService.start(profile.peerId);
     return true;
+  }
+
+  Future<void> _subToGroups(
+    GroupRepository groupRepository,
+    ProfileRepository profileRepository,
+    NetworkService networkService,
+  ) async {
+    await groupRepository.fetchGroups();
+    List<GroupChat> groups = await groupRepository.getGroups();
+
+    if (groups.isEmpty) {
+      return;
+    }
+    for (var group in groups) {
+      groupRepository.subToGroup(group.chatId);
+    }
   }
 
   void _listenForCalls() {

@@ -43,10 +43,14 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
     required Set<String> peerIds,
     required String chatName,
   }) = AntennaDomainCommand_InviteToGroupChat;
+  const factory AntennaDomainCommand.subToTopic({required String chatId}) =
+      AntennaDomainCommand_SubToTopic;
   const factory AntennaDomainCommand.sendGroupChatMessage({
     required String chatId,
     required String content,
   }) = AntennaDomainCommand_SendGroupChatMessage;
+  const factory AntennaDomainCommand.quitGroupChat({required String chatId}) =
+      AntennaDomainCommand_QuitGroupChat;
   const factory AntennaDomainCommand.sendDirectMessage({
     required String peerId,
     required String messageId,
