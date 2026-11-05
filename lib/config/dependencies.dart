@@ -36,7 +36,6 @@ List<SingleChildWidget> providers({
   ),
   Provider(create: (context) => ExampleRepository(context.read())),
   Provider(create: (context) => MessagesService()),
-  Provider(create: (context) => MessagesRepository(context.read())),
   Provider(create: (context) => NetworkService(initiator), lazy: false),
   Provider(create: (context) => WebRTCService(), lazy: false),
   Provider(
@@ -56,6 +55,14 @@ List<SingleChildWidget> providers({
   Provider(
     create: (context) =>
         ProfileRepository(context.read(), context.read(), context.read()),
+  ),
+  ChangeNotifierProvider<MessagesRepository>(
+    create: (context) => MessagesRepository(
+      context.read<MessagesService>(),
+      context.read<NetworkService>(),
+      context.read<ProfileRepository>(),
+    ),
+    lazy: false,
   ),
   ListenableProvider(
     create: (context) => GroupRepository(context.read(), context.read()),

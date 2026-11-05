@@ -7,6 +7,8 @@ import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/ui/features/messaging/view/messages.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
+import 'package:antenna/data/repositories/profile_repository.dart';
+import 'package:antenna/domain/models/direct_conversation.dart';
 
 import '../../../../domain/models/group_chat.dart';
 import '../../meeting/view/meeting.dart';
@@ -238,21 +240,47 @@ class _Discovery extends State<Discovery> {
     );
   }
 
-  void _openMessages(BuildContext pageContext, DiscoveredPeer peer) {
+  Future<void> _openMessages(
+    BuildContext pageContext,
+    DiscoveredPeer peer,
+  ) async {
+    final profileRepository = pageContext.read<ProfileRepository>();
     final messagesRepository = pageContext.read<MessagesRepository>();
+
+    final profile = await profileRepository.getProfile();
+
+    if (!pageContext.mounted) {
+      return;
+    }
+
+    if (profile == null || profile.peerId.isEmpty) {
+      ScaffoldMessenger.of(pageContext).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to open the conversation : local identity not found.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final localPeerId = profile.peerId;
+    final remotePeerId = peer.peerId;
+
+    final conversationId = directConversationId(localPeerId, remotePeerId);
+
+    final viewModel = MessagesViewModel(
+      messagesRepository: messagesRepository,
+      conversationId: conversationId,
+      currentUserId: localPeerId,
+      receiverId: remotePeerId,
+      contactName: peer.label,
+    );
 
     Navigator.push(
       pageContext,
       MaterialPageRoute(
-        builder: (context) => MessagesScreen(
-          viewModel: MessagesViewModel(
-            messagesRepository: messagesRepository,
-            conversationId: 'current-user-${peer.peerId}',
-            currentUserId: 'current-user',
-            receiverId: peer.peerId,
-            contactName: peer.label,
-          ),
-        ),
+        builder: (context) => MessagesScreen(viewModel: viewModel),
       ),
     );
   }

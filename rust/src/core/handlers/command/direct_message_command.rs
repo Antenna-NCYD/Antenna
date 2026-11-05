@@ -12,14 +12,14 @@ impl AntennaEngine {
         let Ok(peer_id) = target_peer_id.parse::<PeerId>() else {
             tracing::warn!(
                 peer_id = %target_peer_id,
+                %message_id,
                 "SendDirectMessage: invalid peer id"
             );
             return;
         };
 
-        tracing::debug!(peer = %peer_id, %message_id, "direct message sent");
         let request = AntennaSignalingRequest::DirectMessage {
-            message_id,
+            message_id: message_id.clone(),
             content,
         };
 
@@ -28,5 +28,10 @@ impl AntennaEngine {
             .behaviour_mut()
             .signaling
             .send_request(&peer_id, request);
+
+        self.pending_direct_messages
+            .insert(_request_id, (peer_id, message_id.clone()));
+
+        tracing::debug!(peer = %peer_id, %message_id, "direct message request queued");
     }
 }

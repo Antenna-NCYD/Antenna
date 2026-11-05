@@ -33,4 +33,24 @@ class MessagesService {
     _messages.add(message);
     return message;
   }
+
+  List<ChatMessage> messagesFor(String conversationId) {
+    return List<ChatMessage>.unmodifiable(
+      _messages.where((message) => message.conversationId == conversationId),
+    );
+  }
+
+  bool addReceivedMessage(ChatMessage message) {
+    final alreadyExists = _messages.any(
+      (existing) =>
+          existing.id == message.id && existing.senderId == message.senderId,
+    );
+
+    if (alreadyExists) {
+      return false;
+    }
+
+    _messages.add(message);
+    return true;
+  }
 }

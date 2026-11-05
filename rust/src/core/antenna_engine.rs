@@ -6,9 +6,11 @@ use crate::data::call_event_sink::CallEventSink;
 use futures::StreamExt;
 use libp2p::core::transport::ListenerId;
 use libp2p::multiaddr::Protocol;
+use libp2p::request_response::OutboundRequestId;
 use libp2p::swarm::SwarmEvent;
+use libp2p::PeerId;
 use libp2p::{Multiaddr, Swarm};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use tokio::sync::mpsc;
 
@@ -22,6 +24,7 @@ pub struct AntennaEngine {
     logged_listeners: HashSet<ListenerId>,
 
     pub(crate) profile: ProfileComponent,
+    pub(crate) pending_direct_messages: HashMap<OutboundRequestId, (PeerId, String)>,
 }
 
 impl AntennaEngine {
@@ -37,6 +40,7 @@ impl AntennaEngine {
             listener_ids: Vec::new(),
             logged_listeners: HashSet::new(),
             profile: ProfileComponent::default(),
+            pending_direct_messages: HashMap::new(),
         }
     }
 
