@@ -72,8 +72,7 @@ fn next_relay_priority() -> u64 {
 }
 
 /// Peers currently connected that advertise the Antenna protocol.
-/// It's possible that peers are connected that do not advertise the Antenna protocol
-/// (example: when using the dht servers)
+/// It's possible that some of them, do not use Antenna protocol, such as relays and dht candidates
 #[derive(Clone, Default)]
 pub struct AntennaPeers {
     peers: Arc<Mutex<HashMap<PeerId, InternalPeerInfo>>>,
