@@ -104,6 +104,10 @@ impl AntennaEngine {
         if trigger && !self.is_external_discovery_enabled() {
             self.swarm.behaviour_mut().kademlia =
                 Some(AntennaBehaviour::make_kademlia(self.swarm.local_peer_id())).into();
+
+            // Reset bootstrap and dial DHT
+            self.is_bootstrapped = false;
+            let _ = self.dial_dht();
         } else if !trigger {
             self.swarm.behaviour_mut().kademlia = None.into();
         }

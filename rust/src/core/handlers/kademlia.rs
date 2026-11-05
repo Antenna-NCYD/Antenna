@@ -29,9 +29,8 @@ impl AntennaEngine {
             Event::RoutingUpdated { .. } => {
                 // Event received after successfully dialed to ipfs server.
                 if !self.is_bootstrapped {
-                    self.is_bootstrapped = true;
                     if let Some(kad) = self.swarm.behaviour_mut().kademlia.as_mut() {
-                        let _ = kad.bootstrap();
+                        self.is_bootstrapped = kad.bootstrap().map(|_| true).unwrap_or(false);
                     }
                     self.discover_antenna_peers();
                     self.publish_providers();
