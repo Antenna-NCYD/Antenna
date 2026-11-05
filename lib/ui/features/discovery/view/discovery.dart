@@ -6,7 +6,7 @@ import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/ui/features/messaging/view/messages.dart';
-import 'package:antenna/ui/features/discovery/view/search.dart';
+import 'package:similarity/similarity.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
 
 import '../../../../domain/models/group_chat.dart';
@@ -36,6 +36,29 @@ class _Discovery extends State<Discovery> {
     setState(() {
       groups = result;
     });
+  }
+
+  bool matchesSearch(String name, String query) {
+    if (query.isEmpty) return true;
+
+    name = name.toLowerCase().trim();
+    query = query.toLowerCase().trim();
+
+    if (name.contains(query)) return true;
+
+    final words = name.split(RegExp(r'\s+'));
+
+    for (final word in words) {
+      final distance = dLStringDistance(word, query);
+
+      final maxErrors = query.length >= 6 ? 2 : 1;
+
+      if (distance <= maxErrors) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   void _openGroupPopup(BuildContext pageContext, DiscoveredPeer peer) {
