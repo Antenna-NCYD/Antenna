@@ -2,6 +2,7 @@ pub mod shared;
 
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
+use rust_lib_antenna::api::model::peer_connection_status::PeerConnectionStatus;
 use rust_lib_antenna::api::model::peer_info::PeerInfo;
 use shared::test_engine;
 
