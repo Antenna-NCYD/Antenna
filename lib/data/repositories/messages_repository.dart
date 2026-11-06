@@ -1,4 +1,6 @@
+import 'package:antenna/data/service/database/app_database.dart';
 import 'package:antenna/data/service/group_service.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
@@ -7,14 +9,19 @@ import 'package:antenna/data/service/messages_service.dart';
 import 'package:antenna/data/service/network_service.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
 import 'package:antenna/domain/models/chat_message.dart';
-import 'package:antenna/domain/models/direct_conversation.dart';
+import 'package:uuid/data.dart';
+import 'package:uuid/rng.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../domain/models/conversation.dart';
 
 class MessagesRepository extends ChangeNotifier {
   MessagesRepository(
     this._messagesService,
     this._networkService,
     this._profileRepository,
-    this._messageDispatcher
+    this._messageDispatcher,
+    this._db,
   ) {
     _networkService.on<DirectMessageReceivedEvent>(
       _handleDirectMessageReceived,
@@ -24,42 +31,60 @@ class MessagesRepository extends ChangeNotifier {
   final NetworkService _networkService;
   final ProfileRepository _profileRepository;
   final MessageDispatcher _messageDispatcher;
+  final AppDatabase _db;
+  late List<Message> _messages;
 
   final Logger _logger = Logger('antenna.messages.repository');
 
   bool _disposed = false;
 
-  Future<List<ChatMessage>> getMessages(String conversationId) {
-    return _messagesService.getMessages(conversationId);
+  Future<void> fetchConversationMessages(String conversationId) async {
+    final rows = await (_db.select(_db.messages)
+      ..where((m) => m.conversationId.equals(conversationId)))
+        .get();
+
+    _messages = rows.map((row) => row.toDomain()).toList();
+  }
+
+  Future<List<Message>> getConversationMessage() async {
+    return _messages;
   }
 
   List<ChatMessage> messagesFor(String conversationId) {
     return _messagesService.messagesFor(conversationId);
   }
 
-  Future<ChatMessage> sendMessage({
+  Future<void> sendMessage({
     required Conversation conversation,
     required String senderId,
     required String content,
   }) async {
-    final message = _messagesService.createMessage(
-      conversationId: conversation.id,
-      senderId: senderId,
-      content: content,
-    );
 
     _logger.fine(
-      ''
-      'Direct message command submitted: '
-      //'messageId=${message.id}, peerId=${message.receiverId}',
+      'Direct message command submitted: ${content}'
     );
 
     if (!_disposed) {
       notifyListeners();
     }
+    Message messageToSend = Message(
+        id: Uuid().v4(config: V4Options(null, CryptoRNG())),
+        content: content,
+        conversationId: conversation.id,
+    );
 
-    await _messageDispatcher.send(conversation, message);
-    return message;
+    await _db.managers.messages.create(
+          (message) => message(
+            id: messageToSend.id,
+            conversationId: messageToSend.conversationId,
+            senderId: senderId,
+            content: messageToSend.content,
+            sentAt: DateTime.now(),
+            status: MessageStatus.sending,
+          ),
+    );
+
+    await _messageDispatcher.send(conversation, messageToSend);
   }
 
   Future<void> _handleDirectMessageReceived(
@@ -78,24 +103,18 @@ class MessagesRepository extends ChangeNotifier {
       return;
     }
 
-      final message = ChatMessage(
-        id: event.messageId,
-        conversationId: directConversationId(profile.peerId, event.peerId),
-        senderId: event.peerId,
-        receiverId: "",
-        content: event.content,
-        sentAt: DateTime.now(), //reception time
-        isRead: false,
-      );
-
-    final added = _messagesService.addReceivedMessage(message);
-
-    if (!added) {
-      _logger.fine(
-        'Duplicate direct message ignored: messageId=${event.messageId}',
-      );
-      return;
-    }
+    await _db.managers.messages.create(
+          (message) => message(
+              id: event.messageId,
+              conversationId: event., // faudra modifier dde quoi du côté de rust
+              senderId: event.peerId,
+              content: event.content,
+              sentAt: event., // idem
+              status: MessageStatus.received,
+            ),
+          ),
+      mode: InsertMode.insertOrReplace
+    );
 
     _logger.fine(
       'Incoming direct message stored in memory: '

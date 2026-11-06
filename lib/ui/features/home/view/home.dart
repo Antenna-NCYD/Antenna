@@ -20,29 +20,19 @@ class Home extends StatefulWidget {
 }
 
 class _Home extends State<Home> {
-  List<Contact> contacts = [];
-  List<GroupChat> groups = [];
+  List<Conversation> conversations = [];
 
   @override
   void initState() {
     super.initState();
-    _loadUsers();
-    _loadGroups();
+    _loadConversations();
   }
 
-  Future<void> _loadUsers() async {
-    final result = await widget.contactsViewModel.getContacts();
+  Future<void> _loadConversations() async {
+    final result = await widget.contactsViewModel.getConversations();
 
     setState(() {
-      contacts = result;
-    });
-  }
-
-  Future<void> _loadGroups() async {
-    final result = await widget.contactsViewModel.getGroups();
-
-    setState(() {
-      groups = result;
+      conversations = result;
     });
   }
 
@@ -121,41 +111,21 @@ class _Home extends State<Home> {
         children: [
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text('Contacts', style: TextStyle(fontSize: 18)),
+            child: Text('Conversations', style: TextStyle(fontSize: 18)),
           ),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(8),
-              itemCount: contacts.length,
+              itemCount: conversations.length,
               itemBuilder: (context, index) {
-                final username = contacts[index].displayName;
-
-                return ListTile(
-                  title: Text(username),
-                  onTap: () {
-                    _openPopup(context, username);
-                  },
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text('Groups', style: TextStyle(fontSize: 18)),
-          ),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(8),
-              itemCount: groups.length,
-              itemBuilder: (context, index) {
-                final group = groups[index];
+                final conversation = conversations[index];
 
                 return Dismissible(
-                  key: Key(group.chatId),
+                  key: Key(conversation.id),
                   onDismissed: (direction) {
                     setState(() {
-                      widget.contactsViewModel.leaveGroup(group.chatId);
-                      groups.removeAt(index);
+                      widget.contactsViewModel.leaveGroup(conversation as MessageDestination);
+                      conversations.removeAt(index);
                     });
                   },
                   background: Container(
@@ -169,7 +139,7 @@ class _Home extends State<Home> {
                     ),
                   ),
                   child: ListTile(
-                    title: Text(group.name),
+                    title: Text(conversation.name),
                     onTap: () {
                     },
                   ),

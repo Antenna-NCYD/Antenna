@@ -1,6 +1,8 @@
 import 'package:antenna/data/service/database/tables/contact_table.dart';
+import 'package:antenna/data/service/database/tables/conversations_table.dart';
 import 'package:antenna/data/service/database/tables/group_chats_table.dart';
 import 'package:antenna/data/service/database/tables/group_members_table.dart';
+import 'package:antenna/data/service/group_service.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -26,7 +28,7 @@ void configureConnection(CommonDatabase rawDb) {
 }
 
 @DriftDatabase(
-  tables: [ExampleEntries, Messages, Profiles, GroupChats, GroupMembers, Contacts],
+  tables: [ExampleEntries, Messages, Profiles, GroupChats, GroupMembers, Contacts, Conversations ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.validateSchemaOnOpen = kDebugMode});
@@ -47,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   final bool validateSchemaOnOpen;
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration {
@@ -83,6 +85,11 @@ class AppDatabase extends _$AppDatabase {
             },
             from6To7: (m, schema) async {
               await m.createTable(schema.contacts);
+            },
+            from7To8: (m, schema) async {
+              await m.deleteTable('messages');
+              await m.createTable(schema.conversations);
+              await m.createTable(schema.messages);
             },
           )(m, from, to);
         });

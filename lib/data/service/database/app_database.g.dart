@@ -165,6 +165,257 @@ class ExampleEntriesCompanion extends UpdateCompanion<ExampleEntry> {
   }
 }
 
+class $ConversationsTable extends Conversations
+    with TableInfo<$ConversationsTable, Conversation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ConversationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ConversationType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ConversationType>($ConversationsTable.$convertertype);
+  static const VerificationMeta _destinationIdMeta = const VerificationMeta(
+    'destinationId',
+  );
+  @override
+  late final GeneratedColumn<String> destinationId = GeneratedColumn<String>(
+    'destination_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastMessageAtMeta = const VerificationMeta(
+    'lastMessageAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastMessageAt =
+      GeneratedColumn<DateTime>(
+        'last_message_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    destinationId,
+    name,
+    lastMessageAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'conversations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Conversation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('destination_id')) {
+      context.handle(
+        _destinationIdMeta,
+        destinationId.isAcceptableOrUnknown(
+          data['destination_id']!,
+          _destinationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_destinationIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('last_message_at')) {
+      context.handle(
+        _lastMessageAtMeta,
+        lastMessageAt.isAcceptableOrUnknown(
+          data['last_message_at']!,
+          _lastMessageAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {type, destinationId},
+  ];
+  @override
+  Conversation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Conversation(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      type: $ConversationsTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      destinationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}destination_id'],
+      )!,
+      lastMessageAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_message_at'],
+      ),
+    );
+  }
+
+  @override
+  $ConversationsTable createAlias(String alias) {
+    return $ConversationsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ConversationType, String, String> $convertertype =
+      const EnumNameConverter<ConversationType>(ConversationType.values);
+}
+
+class ConversationsCompanion extends UpdateCompanion<Conversation> {
+  final Value<String> id;
+  final Value<ConversationType> type;
+  final Value<String> destinationId;
+  final Value<String?> name;
+  final Value<DateTime?> lastMessageAt;
+  final Value<int> rowid;
+  const ConversationsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.destinationId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.lastMessageAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ConversationsCompanion.insert({
+    required String id,
+    required ConversationType type,
+    required String destinationId,
+    this.name = const Value.absent(),
+    this.lastMessageAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       type = Value(type),
+       destinationId = Value(destinationId);
+  static Insertable<Conversation> custom({
+    Expression<String>? id,
+    Expression<String>? type,
+    Expression<String>? destinationId,
+    Expression<String>? name,
+    Expression<DateTime>? lastMessageAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (destinationId != null) 'destination_id': destinationId,
+      if (name != null) 'name': name,
+      if (lastMessageAt != null) 'last_message_at': lastMessageAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ConversationsCompanion copyWith({
+    Value<String>? id,
+    Value<ConversationType>? type,
+    Value<String>? destinationId,
+    Value<String?>? name,
+    Value<DateTime?>? lastMessageAt,
+    Value<int>? rowid,
+  }) {
+    return ConversationsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      destinationId: destinationId ?? this.destinationId,
+      name: name ?? this.name,
+      lastMessageAt: lastMessageAt ?? this.lastMessageAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $ConversationsTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (destinationId.present) {
+      map['destination_id'] = Variable<String>(destinationId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (lastMessageAt.present) {
+      map['last_message_at'] = Variable<DateTime>(lastMessageAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConversationsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('destinationId: $destinationId, ')
+          ..write('name: $name, ')
+          ..write('lastMessageAt: $lastMessageAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $MessagesTable extends Messages
     with TableInfo<$MessagesTable, ChatMessage> {
   @override
@@ -190,6 +441,9 @@ class $MessagesTable extends Messages
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES conversations (id) ON DELETE CASCADE',
+    ),
   );
   static const VerificationMeta _senderIdMeta = const VerificationMeta(
     'senderId',
@@ -197,17 +451,6 @@ class $MessagesTable extends Messages
   @override
   late final GeneratedColumn<String> senderId = GeneratedColumn<String>(
     'sender_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _receiverIdMeta = const VerificationMeta(
-    'receiverId',
-  );
-  @override
-  late final GeneratedColumn<String> receiverId = GeneratedColumn<String>(
-    'receiver_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -233,6 +476,15 @@ class $MessagesTable extends Messages
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<MessageStatus, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<MessageStatus>($MessagesTable.$converterstatus);
   static const VerificationMeta _isReadMeta = const VerificationMeta('isRead');
   @override
   late final GeneratedColumn<bool> isRead = GeneratedColumn<bool>(
@@ -251,9 +503,9 @@ class $MessagesTable extends Messages
     id,
     conversationId,
     senderId,
-    receiverId,
     content,
     sentAt,
+    status,
     isRead,
   ];
   @override
@@ -292,14 +544,6 @@ class $MessagesTable extends Messages
     } else if (isInserting) {
       context.missing(_senderIdMeta);
     }
-    if (data.containsKey('receiver_id')) {
-      context.handle(
-        _receiverIdMeta,
-        receiverId.isAcceptableOrUnknown(data['receiver_id']!, _receiverIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_receiverIdMeta);
-    }
     if (data.containsKey('content')) {
       context.handle(
         _contentMeta,
@@ -326,7 +570,7 @@ class $MessagesTable extends Messages
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {id, senderId};
   @override
   ChatMessage map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -343,10 +587,6 @@ class $MessagesTable extends Messages
         DriftSqlType.string,
         data['${effectivePrefix}sender_id'],
       )!,
-      receiverId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}receiver_id'],
-      )!,
       content: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}content'],
@@ -355,6 +595,12 @@ class $MessagesTable extends Messages
         DriftSqlType.dateTime,
         data['${effectivePrefix}sent_at'],
       )!,
+      status: $MessagesTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
       isRead: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_read'],
@@ -366,24 +612,27 @@ class $MessagesTable extends Messages
   $MessagesTable createAlias(String alias) {
     return $MessagesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<MessageStatus, String, String> $converterstatus =
+      const EnumNameConverter<MessageStatus>(MessageStatus.values);
 }
 
 class MessagesCompanion extends UpdateCompanion<ChatMessage> {
   final Value<String> id;
   final Value<String> conversationId;
   final Value<String> senderId;
-  final Value<String> receiverId;
   final Value<String> content;
   final Value<DateTime> sentAt;
+  final Value<MessageStatus> status;
   final Value<bool> isRead;
   final Value<int> rowid;
   const MessagesCompanion({
     this.id = const Value.absent(),
     this.conversationId = const Value.absent(),
     this.senderId = const Value.absent(),
-    this.receiverId = const Value.absent(),
     this.content = const Value.absent(),
     this.sentAt = const Value.absent(),
+    this.status = const Value.absent(),
     this.isRead = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -391,24 +640,24 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
     required String id,
     required String conversationId,
     required String senderId,
-    required String receiverId,
     required String content,
     required DateTime sentAt,
+    required MessageStatus status,
     this.isRead = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        conversationId = Value(conversationId),
        senderId = Value(senderId),
-       receiverId = Value(receiverId),
        content = Value(content),
-       sentAt = Value(sentAt);
+       sentAt = Value(sentAt),
+       status = Value(status);
   static Insertable<ChatMessage> custom({
     Expression<String>? id,
     Expression<String>? conversationId,
     Expression<String>? senderId,
-    Expression<String>? receiverId,
     Expression<String>? content,
     Expression<DateTime>? sentAt,
+    Expression<String>? status,
     Expression<bool>? isRead,
     Expression<int>? rowid,
   }) {
@@ -416,9 +665,9 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
       if (id != null) 'id': id,
       if (conversationId != null) 'conversation_id': conversationId,
       if (senderId != null) 'sender_id': senderId,
-      if (receiverId != null) 'receiver_id': receiverId,
       if (content != null) 'content': content,
       if (sentAt != null) 'sent_at': sentAt,
+      if (status != null) 'status': status,
       if (isRead != null) 'is_read': isRead,
       if (rowid != null) 'rowid': rowid,
     });
@@ -428,9 +677,9 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
     Value<String>? id,
     Value<String>? conversationId,
     Value<String>? senderId,
-    Value<String>? receiverId,
     Value<String>? content,
     Value<DateTime>? sentAt,
+    Value<MessageStatus>? status,
     Value<bool>? isRead,
     Value<int>? rowid,
   }) {
@@ -438,9 +687,9 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
       id: id ?? this.id,
       conversationId: conversationId ?? this.conversationId,
       senderId: senderId ?? this.senderId,
-      receiverId: receiverId ?? this.receiverId,
       content: content ?? this.content,
       sentAt: sentAt ?? this.sentAt,
+      status: status ?? this.status,
       isRead: isRead ?? this.isRead,
       rowid: rowid ?? this.rowid,
     );
@@ -458,14 +707,16 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
     if (senderId.present) {
       map['sender_id'] = Variable<String>(senderId.value);
     }
-    if (receiverId.present) {
-      map['receiver_id'] = Variable<String>(receiverId.value);
-    }
     if (content.present) {
       map['content'] = Variable<String>(content.value);
     }
     if (sentAt.present) {
       map['sent_at'] = Variable<DateTime>(sentAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(
+        $MessagesTable.$converterstatus.toSql(status.value),
+      );
     }
     if (isRead.present) {
       map['is_read'] = Variable<bool>(isRead.value);
@@ -482,9 +733,9 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
           ..write('id: $id, ')
           ..write('conversationId: $conversationId, ')
           ..write('senderId: $senderId, ')
-          ..write('receiverId: $receiverId, ')
           ..write('content: $content, ')
           ..write('sentAt: $sentAt, ')
+          ..write('status: $status, ')
           ..write('isRead: $isRead, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1326,25 +1577,39 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ExampleEntriesTable exampleEntries = $ExampleEntriesTable(this);
+  late final $ConversationsTable conversations = $ConversationsTable(this);
   late final $MessagesTable messages = $MessagesTable(this);
   late final $ProfilesTable profiles = $ProfilesTable(this);
   late final $GroupChatsTable groupChats = $GroupChatsTable(this);
   late final $GroupMembersTable groupMembers = $GroupMembersTable(this);
   late final $ContactsTable contacts = $ContactsTable(this);
+  late final Index idxMessagesConversationSent = Index(
+    'idx_messages_conversation_sent',
+    'CREATE INDEX idx_messages_conversation_sent ON messages (conversation_id, sent_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     exampleEntries,
+    conversations,
     messages,
     profiles,
     groupChats,
     groupMembers,
     contacts,
+    idxMessagesConversationSent,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'conversations',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('messages', kind: UpdateKind.delete)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'group_chats',
@@ -1521,14 +1786,325 @@ typedef $$ExampleEntriesTableProcessedTableManager =
       ExampleEntry,
       PrefetchHooks Function()
     >;
+typedef $$ConversationsTableCreateCompanionBuilder =
+    ConversationsCompanion Function({
+      required String id,
+      required ConversationType type,
+      required String destinationId,
+      Value<String?> name,
+      Value<DateTime?> lastMessageAt,
+      Value<int> rowid,
+    });
+typedef $$ConversationsTableUpdateCompanionBuilder =
+    ConversationsCompanion Function({
+      Value<String> id,
+      Value<ConversationType> type,
+      Value<String> destinationId,
+      Value<String?> name,
+      Value<DateTime?> lastMessageAt,
+      Value<int> rowid,
+    });
+
+final class $$ConversationsTableReferences
+    extends BaseReferences<_$AppDatabase, $ConversationsTable, Conversation> {
+  $$ConversationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$MessagesTable, List<ChatMessage>>
+  _messagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.messages,
+    aliasName: 'conversations__id__messages__conversation_id',
+  );
+
+  $$MessagesTableProcessedTableManager get messagesRefs {
+    final manager = $$MessagesTableTableManager(
+      $_db,
+      $_db.messages,
+    ).filter((f) => f.conversationId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_messagesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ConversationsTableFilterComposer
+    extends Composer<_$AppDatabase, $ConversationsTable> {
+  $$ConversationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ConversationType, ConversationType, String>
+  get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get destinationId => $composableBuilder(
+    column: $table.destinationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastMessageAt => $composableBuilder(
+    column: $table.lastMessageAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> messagesRefs(
+    Expression<bool> Function($$MessagesTableFilterComposer f) f,
+  ) {
+    final $$MessagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.conversationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableFilterComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ConversationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ConversationsTable> {
+  $$ConversationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get destinationId => $composableBuilder(
+    column: $table.destinationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastMessageAt => $composableBuilder(
+    column: $table.lastMessageAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ConversationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ConversationsTable> {
+  $$ConversationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ConversationType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get destinationId => $composableBuilder(
+    column: $table.destinationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastMessageAt => $composableBuilder(
+    column: $table.lastMessageAt,
+    builder: (column) => column,
+  );
+
+  Expression<T> messagesRefs<T extends Object>(
+    Expression<T> Function($$MessagesTableAnnotationComposer a) f,
+  ) {
+    final $$MessagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.conversationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ConversationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ConversationsTable,
+          Conversation,
+          $$ConversationsTableFilterComposer,
+          $$ConversationsTableOrderingComposer,
+          $$ConversationsTableAnnotationComposer,
+          $$ConversationsTableCreateCompanionBuilder,
+          $$ConversationsTableUpdateCompanionBuilder,
+          (Conversation, $$ConversationsTableReferences),
+          Conversation,
+          PrefetchHooks Function({bool messagesRefs})
+        > {
+  $$ConversationsTableTableManager(_$AppDatabase db, $ConversationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConversationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConversationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConversationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<ConversationType> type = const Value.absent(),
+                Value<String> destinationId = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<DateTime?> lastMessageAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationsCompanion(
+                id: id,
+                type: type,
+                destinationId: destinationId,
+                name: name,
+                lastMessageAt: lastMessageAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required ConversationType type,
+                required String destinationId,
+                Value<String?> name = const Value.absent(),
+                Value<DateTime?> lastMessageAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationsCompanion.insert(
+                id: id,
+                type: type,
+                destinationId: destinationId,
+                name: name,
+                lastMessageAt: lastMessageAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConversationsTable, Conversation>(table),
+                  $$ConversationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({messagesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (messagesRefs) db.messages],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (messagesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Conversation,
+                      $ConversationsTable,
+                      ChatMessage,
+                      $MessagesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ConversationsTableReferences
+                          ._messagesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ConversationsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).messagesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'conversation_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ConversationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ConversationsTable,
+      Conversation,
+      $$ConversationsTableFilterComposer,
+      $$ConversationsTableOrderingComposer,
+      $$ConversationsTableAnnotationComposer,
+      $$ConversationsTableCreateCompanionBuilder,
+      $$ConversationsTableUpdateCompanionBuilder,
+      (Conversation, $$ConversationsTableReferences),
+      Conversation,
+      PrefetchHooks Function({bool messagesRefs})
+    >;
 typedef $$MessagesTableCreateCompanionBuilder =
     MessagesCompanion Function({
       required String id,
       required String conversationId,
       required String senderId,
-      required String receiverId,
       required String content,
       required DateTime sentAt,
+      required MessageStatus status,
       Value<bool> isRead,
       Value<int> rowid,
     });
@@ -1537,12 +2113,35 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> conversationId,
       Value<String> senderId,
-      Value<String> receiverId,
       Value<String> content,
       Value<DateTime> sentAt,
+      Value<MessageStatus> status,
       Value<bool> isRead,
       Value<int> rowid,
     });
+
+final class $$MessagesTableReferences
+    extends BaseReferences<_$AppDatabase, $MessagesTable, ChatMessage> {
+  $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ConversationsTable _conversationIdTable(_$AppDatabase db) => db
+      .conversations
+      .createAlias('messages__conversation_id__conversations__id');
+
+  $$ConversationsTableProcessedTableManager get conversationId {
+    final $_column = $_itemColumn<String>('conversation_id')!;
+
+    final manager = $$ConversationsTableTableManager(
+      $_db,
+      $_db.conversations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_conversationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
 
 class $$MessagesTableFilterComposer
     extends Composer<_$AppDatabase, $MessagesTable> {
@@ -1558,18 +2157,8 @@ class $$MessagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get conversationId => $composableBuilder(
-    column: $table.conversationId,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get senderId => $composableBuilder(
     column: $table.senderId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get receiverId => $composableBuilder(
-    column: $table.receiverId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1583,10 +2172,39 @@ class $$MessagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<MessageStatus, MessageStatus, String>
+  get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   ColumnFilters<bool> get isRead => $composableBuilder(
     column: $table.isRead,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$ConversationsTableFilterComposer get conversationId {
+    final $$ConversationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableFilterComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$MessagesTableOrderingComposer
@@ -1603,18 +2221,8 @@ class $$MessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get conversationId => $composableBuilder(
-    column: $table.conversationId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get senderId => $composableBuilder(
     column: $table.senderId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get receiverId => $composableBuilder(
-    column: $table.receiverId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1628,10 +2236,38 @@ class $$MessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isRead => $composableBuilder(
     column: $table.isRead,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$ConversationsTableOrderingComposer get conversationId {
+    final $$ConversationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$MessagesTableAnnotationComposer
@@ -1646,18 +2282,8 @@ class $$MessagesTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get conversationId => $composableBuilder(
-    column: $table.conversationId,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get senderId =>
       $composableBuilder(column: $table.senderId, builder: (column) => column);
-
-  GeneratedColumn<String> get receiverId => $composableBuilder(
-    column: $table.receiverId,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<String> get content =>
       $composableBuilder(column: $table.content, builder: (column) => column);
@@ -1665,8 +2291,34 @@ class $$MessagesTableAnnotationComposer
   GeneratedColumn<DateTime> get sentAt =>
       $composableBuilder(column: $table.sentAt, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<MessageStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
   GeneratedColumn<bool> get isRead =>
       $composableBuilder(column: $table.isRead, builder: (column) => column);
+
+  $$ConversationsTableAnnotationComposer get conversationId {
+    final $$ConversationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$MessagesTableTableManager
@@ -1680,12 +2332,9 @@ class $$MessagesTableTableManager
           $$MessagesTableAnnotationComposer,
           $$MessagesTableCreateCompanionBuilder,
           $$MessagesTableUpdateCompanionBuilder,
-          (
-            ChatMessage,
-            BaseReferences<_$AppDatabase, $MessagesTable, ChatMessage>,
-          ),
+          (ChatMessage, $$MessagesTableReferences),
           ChatMessage,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool conversationId})
         > {
   $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
     : super(
@@ -1703,18 +2352,18 @@ class $$MessagesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> conversationId = const Value.absent(),
                 Value<String> senderId = const Value.absent(),
-                Value<String> receiverId = const Value.absent(),
                 Value<String> content = const Value.absent(),
                 Value<DateTime> sentAt = const Value.absent(),
+                Value<MessageStatus> status = const Value.absent(),
                 Value<bool> isRead = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion(
                 id: id,
                 conversationId: conversationId,
                 senderId: senderId,
-                receiverId: receiverId,
                 content: content,
                 sentAt: sentAt,
+                status: status,
                 isRead: isRead,
                 rowid: rowid,
               ),
@@ -1723,18 +2372,18 @@ class $$MessagesTableTableManager
                 required String id,
                 required String conversationId,
                 required String senderId,
-                required String receiverId,
                 required String content,
                 required DateTime sentAt,
+                required MessageStatus status,
                 Value<bool> isRead = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion.insert(
                 id: id,
                 conversationId: conversationId,
                 senderId: senderId,
-                receiverId: receiverId,
                 content: content,
                 sentAt: sentAt,
+                status: status,
                 isRead: isRead,
                 rowid: rowid,
               ),
@@ -1742,15 +2391,51 @@ class $$MessagesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$MessagesTable, ChatMessage>(table),
-                  BaseReferences<_$AppDatabase, $MessagesTable, ChatMessage>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$MessagesTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({conversationId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (conversationId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.conversationId,
+                                referencedTable: $$MessagesTableReferences
+                                    ._conversationIdTable(db),
+                                referencedColumn: $$MessagesTableReferences
+                                    ._conversationIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
         ),
       );
 }
@@ -1765,9 +2450,9 @@ typedef $$MessagesTableProcessedTableManager =
       $$MessagesTableAnnotationComposer,
       $$MessagesTableCreateCompanionBuilder,
       $$MessagesTableUpdateCompanionBuilder,
-      (ChatMessage, BaseReferences<_$AppDatabase, $MessagesTable, ChatMessage>),
+      (ChatMessage, $$MessagesTableReferences),
       ChatMessage,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool conversationId})
     >;
 typedef $$ProfilesTableCreateCompanionBuilder =
     ProfilesCompanion Function({
@@ -2589,6 +3274,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$ExampleEntriesTableTableManager get exampleEntries =>
       $$ExampleEntriesTableTableManager(_db, _db.exampleEntries);
+  $$ConversationsTableTableManager get conversations =>
+      $$ConversationsTableTableManager(_db, _db.conversations);
   $$MessagesTableTableManager get messages =>
       $$MessagesTableTableManager(_db, _db.messages);
   $$ProfilesTableTableManager get profiles =>

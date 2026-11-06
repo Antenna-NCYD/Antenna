@@ -53,7 +53,7 @@ List<SingleChildWidget> providers({
   ),
   Provider(
     create: (context) =>
-        DirectMessageSender(context.read()),
+        DirectMessageSender(context.read(), context.read()),
   ),
   Provider(
     create: (context) =>

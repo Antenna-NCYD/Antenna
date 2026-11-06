@@ -8,11 +8,12 @@ class MessagesService {
     return messagesFor(conversationId);
   }
 
-  ChatMessage createMessage({
+  Future<ChatMessage> sendMessage({
     required String conversationId,
     required String senderId,
+    required String receiverId,
     required String content,
-  }) {
+  }) async {
     final cleanedContent = content.trim();
 
     if (cleanedContent.isEmpty) {
@@ -23,7 +24,7 @@ class MessagesService {
       id: Ulid().toBase32(),
       conversationId: conversationId,
       senderId: senderId,
-      receiverId: "",
+      receiverId: receiverId,
       content: cleanedContent,
       sentAt: DateTime.now(),
       isRead: false,
