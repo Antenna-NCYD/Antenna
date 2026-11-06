@@ -10,7 +10,6 @@ import 'package:antenna/data/repositories/messages_repository.dart';
 import '../data/repositories/discovery_repository.dart';
 import '../data/repositories/example_repository.dart';
 import '../data/repositories/meeting_repository.dart';
-import '../data/repositories/peer_identity_repository.dart';
 import '../data/repositories/profile_repository.dart';
 import '../data/service/database/app_database.dart';
 import '../data/service/network_service.dart';
@@ -38,11 +37,6 @@ List<SingleChildWidget> providers({
   Provider(create: (context) => MessagesService()),
   Provider(create: (context) => NetworkService(initiator), lazy: false),
   Provider(create: (context) => WebRTCService(), lazy: false),
-  Provider(
-    create: (context) => PeerIdentityRepository(context.read()),
-    dispose: (context, repository) => repository.dispose(),
-    lazy: false,
-  ),
   ListenableProvider(
     create: (context) => DiscoveryRepository(context.read()),
     dispose: (context, repository) => repository.dispose(),

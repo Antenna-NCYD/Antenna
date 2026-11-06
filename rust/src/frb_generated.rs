@@ -758,11 +758,11 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
             }
             11 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
-                let mut var_agentVersion = <String>::sse_decode(deserializer);
-                return crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
-                    peer_id: var_peerId,
-                    agent_version: var_agentVersion,
-                };
+                let mut var_status =
+                    <crate::api::model::peer_connection_status::PeerConnectionStatus>::sse_decode(
+                        deserializer,
+                    );
+                return crate::api::antenna_domain_event::AntennaDomainEvent::PeerConnectionStatusChanged{peer_id: var_peerId, status: var_status};
             }
             12 => {
                 let mut var_chatId = <String>::sse_decode(deserializer);
@@ -878,6 +878,19 @@ impl SseDecode for Option<u32> {
         } else {
             return None;
         }
+    }
+}
+
+impl SseDecode for crate::api::model::peer_connection_status::PeerConnectionStatus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::model::peer_connection_status::PeerConnectionStatus::Direct,
+            1 => crate::api::model::peer_connection_status::PeerConnectionStatus::Relayed,
+            2 => crate::api::model::peer_connection_status::PeerConnectionStatus::Disconnected,
+            _ => unreachable!("Invalid variant for PeerConnectionStatus: {}", inner),
+        };
     }
 }
 
@@ -1220,13 +1233,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
                 [10.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerConnectionStatusChanged {
                 peer_id,
-                agent_version,
+                status,
             } => [
                 11.into_dart(),
                 peer_id.into_into_dart().into_dart(),
-                agent_version.into_into_dart().into_dart(),
+                status.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatJoined {
@@ -1313,6 +1326,32 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::logging::FrbLogRecord>
     for crate::api::logging::FrbLogRecord
 {
     fn into_into_dart(self) -> crate::api::logging::FrbLogRecord {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart
+    for crate::api::model::peer_connection_status::PeerConnectionStatus
+{
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Direct => 0.into_dart(),
+            Self::Relayed => 1.into_dart(),
+            Self::Disconnected => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::model::peer_connection_status::PeerConnectionStatus
+{
+}
+impl
+    flutter_rust_bridge::IntoIntoDart<
+        crate::api::model::peer_connection_status::PeerConnectionStatus,
+    > for crate::api::model::peer_connection_status::PeerConnectionStatus
+{
+    fn into_into_dart(self) -> crate::api::model::peer_connection_status::PeerConnectionStatus {
         self
     }
 }
@@ -1590,13 +1629,15 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 <i32>::sse_encode(10, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::PeerIdentified {
+            crate::api::antenna_domain_event::AntennaDomainEvent::PeerConnectionStatusChanged {
                 peer_id,
-                agent_version,
+                status,
             } => {
                 <i32>::sse_encode(11, serializer);
                 <String>::sse_encode(peer_id, serializer);
-                <String>::sse_encode(agent_version, serializer);
+                <crate::api::model::peer_connection_status::PeerConnectionStatus>::sse_encode(
+                    status, serializer,
+                );
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::GroupChatJoined {
                 chat_id,
@@ -1712,6 +1753,23 @@ impl SseEncode for Option<u32> {
         if let Some(value) = self {
             <u32>::sse_encode(value, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::model::peer_connection_status::PeerConnectionStatus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::model::peer_connection_status::PeerConnectionStatus::Direct => 0,
+                crate::api::model::peer_connection_status::PeerConnectionStatus::Relayed => 1,
+                crate::api::model::peer_connection_status::PeerConnectionStatus::Disconnected => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

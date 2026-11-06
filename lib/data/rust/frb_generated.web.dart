@@ -12,6 +12,7 @@ import 'api/antenna_domain_event.dart';
 import 'api/antenna_identity.dart';
 import 'api/antenna_initiator.dart';
 import 'api/logging.dart';
+import 'api/model/peer_connection_status.dart';
 import 'api/model/peer_info.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -115,6 +116,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  PeerConnectionStatus dco_decode_peer_connection_status(dynamic raw);
 
   @protected
   PeerInfo dco_decode_peer_info(dynamic raw);
@@ -225,6 +229,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  PeerConnectionStatus sse_decode_peer_connection_status(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PeerInfo sse_decode_peer_info(SseDeserializer deserializer);
@@ -355,6 +364,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_peer_connection_status(
+    PeerConnectionStatus self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_peer_info(PeerInfo self, SseSerializer serializer);

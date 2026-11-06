@@ -4,10 +4,10 @@ use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::api::antenna_identity;
 use crate::core::antenna_behavior::AntennaBehaviour;
 use crate::core::antenna_engine::AntennaEngine;
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::tokio_runtime;
 use crate::frb_generated::StreamSink;
 use libp2p::{identity, noise, tcp, yamux, PeerId, Swarm, SwarmBuilder};
-use libp2p_webrtc::tokio::Certificate;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc;
@@ -49,12 +49,15 @@ impl AntennaInitiator {
             anyhow::anyhow!("Initialize can only be called once, domain_cmd_rx is already taken")
         })?;
 
-        let swarm = AntennaInitiator::build_swarm(local_key);
+        let (swarm, peers) = AntennaInitiator::build_swarm(local_key);
 
         let sink_arc = Arc::new(sink);
 
-        let mut engine = AntennaEngine::new(swarm, domain_cmd_rx, sink_arc);
+        let mut engine = AntennaEngine::new(swarm, peers, domain_cmd_rx, sink_arc);
         engine.listen_default()?;
+
+        engine.toggle_local_discovery(false); // TODO : put back to true
+        engine.toggle_external_discovery(true); // TODO : Temporary? Should be an option set by user --> default could be disabled
 
         // We use a physical thread, so it never gets dropped or pooled by foreign runtimes
         std::thread::spawn(move || {
@@ -75,12 +78,12 @@ impl AntennaInitiator {
     }
 
     #[flutter_rust_bridge::frb(ignore)]
-    pub fn build_swarm(keypair: identity::Keypair) -> Swarm<AntennaBehaviour> {
+    pub fn build_swarm(keypair: identity::Keypair) -> (Swarm<AntennaBehaviour>, AntennaPeers) {
         let local_peer_id = PeerId::from(keypair.public());
+        let peers = AntennaPeers::default();
+        let behaviour_peers = peers.clone();
 
-        let certificate = Certificate::generate(&mut rand::rng()).unwrap();
-
-        SwarmBuilder::with_existing_identity(keypair.clone())
+        let swarm = SwarmBuilder::with_existing_identity(keypair.clone())
             .with_tokio()
             .with_tcp(
                 tcp::Config::default(),
@@ -89,17 +92,17 @@ impl AntennaInitiator {
             )
             .unwrap()
             .with_quic()
-            .with_other_transport(move |keypair| {
-                libp2p_webrtc::tokio::Transport::new(keypair.clone(), certificate)
-            })
+            .with_dns()
             .unwrap()
             .with_relay_client(noise::Config::new, yamux::Config::default)
             .unwrap()
             .with_behaviour(|key, relay_client| {
-                AntennaBehaviour::new(key, &local_peer_id, relay_client)
+                AntennaBehaviour::new(key, &local_peer_id, relay_client, behaviour_peers)
             })
             .unwrap()
             .with_swarm_config(|c| c.with_idle_connection_timeout(Duration::from_secs(60)))
-            .build()
+            .build();
+
+        (swarm, peers)
     }
 }

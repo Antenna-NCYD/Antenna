@@ -10,15 +10,14 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
 
-libp2p = { version = "0.57.0", features = ["tcp", "tls", "noise", "yamux", "gossipsub", "mdns", "macros", "tokio", "ping", "relay", "dcutr", "identify", "quic", "request-response", "json"] }
-libp2p-webrtc = { version = "0.10.0-alpha", features = ["tokio"]}
+libp2p = { version = "0.57.0", features = ["tcp", "tls", "noise", "yamux", "gossipsub", "mdns", "macros", "tokio", "ping", "relay", "dcutr", "identify", "quic", "request-response", "json", "kad", "autonat", "upnp", "dns", "rsa"] }
 
 futures = "0.3"
-#async-std = { version = "1.12", features = ["attributes"] }
 anyhow = "1.0.104"
 tokio = { version = "1.53.1", features = ["full"] }
 
 serde = { version = "1.0.229", features = ["derive"] }
+sha2 = "0.11.1"
 rand = "0.10.2"
 thiserror = "2.0.21"
 tracing = { version = "0.1.44", features = ["log"] }
@@ -43,9 +42,9 @@ zbus-secret-service-keyring-store = { version = "1.0.1", features = ["crypto-rus
 
 [features]
 multiplatform-tests = []
+dht_integration_tests = []
 
 [dev-dependencies]
-libp2p-swarm-test = "0.7.0"
 tokio = { version = "1", features = ["full", "test-util"] }
 tempfile = "3.27.0"
 serial_test = "4.0.1"

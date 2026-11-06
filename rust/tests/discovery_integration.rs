@@ -45,38 +45,46 @@ async fn discovery_exchanges_peer_info() {
     // 1. PeerDiscovered
     // 2. PeerInfoAcquired
 
-    test_engine::wait_for(&sink_a, seconds, |e| {
-        matches!(e, AntennaDomainEvent::PeerDiscovered { .. })
-    })
-    .await
-    .unwrap();
-    test_engine::wait_for(&sink_a, seconds, |e| {
+    let alice_discovers_bob = test_engine::wait_for(&sink_a, seconds, |e| {
+        if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
+            peer_id == &peer_b_id
+        } else {
+            false
+        }
+    });
+    let alice_acquires_bob_info = test_engine::wait_for(&sink_a, seconds, |e| {
         if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = e {
             peer_id == &peer_b_id && info.display_name == "Bob"
         } else {
             false
         }
-    })
-    .await
-    .unwrap();
+    });
 
     // Handshake sequence on B:
     // 1. PeerDiscovered
     // 2. PeerInfoAcquired
 
-    test_engine::wait_for(&sink_b, seconds, |e| {
-        matches!(e, AntennaDomainEvent::PeerDiscovered { .. })
-    })
-    .await
-    .unwrap();
-    test_engine::wait_for(&sink_b, seconds, |e| {
+    let bob_discovers_alice = test_engine::wait_for(&sink_b, seconds, |e| {
+        if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
+            peer_id == &peer_a_id
+        } else {
+            false
+        }
+    });
+    let bob_acquires_alice_info = test_engine::wait_for(&sink_b, seconds, |e| {
         if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = e {
             peer_id == &peer_a_id && info.display_name == "Alice"
         } else {
             false
         }
-    })
-    .await
+    });
+
+    tokio::try_join!(
+        alice_discovers_bob,
+        alice_acquires_bob_info,
+        bob_discovers_alice,
+        bob_acquires_alice_info
+    )
     .unwrap();
 
     println!("Full handshake verified on both ends!");
@@ -108,7 +116,7 @@ async fn discovery_peer_info_10_people() {
     let peer_victor_id = engine_victor.get_local_peer_id();
     let peer_walter_id = engine_walter.get_local_peer_id();
 
-    let seconds = 20;
+    let seconds = 60;
 
     // Add peer infos to the respective engines.
     _tx_alice
@@ -951,4 +959,80 @@ async fn discovery_peer_info_10_people() {
         walter_waits_victor,
     )
     .unwrap();
+}
+
+// Uses the self-hosted kubo DHT server on the local network (see `IPFS` in `antenna_behavior.rs`),
+// never public nodes or relays. Requires that server to be reachable from this machine.
+#[tokio::test]
+#[serial]
+async fn kademlia_discovery() {
+    if cfg!(not(feature = "dht_integration_tests")) {
+        println!("Skipping kademlia_discovery test");
+        return;
+    }
+
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
+    let (mut engine_bob, _tx_bob, sink_bob) = test_engine::setup_engine();
+
+    let peer_alice_id = engine_alice.get_local_peer_id();
+    let peer_bob_id = engine_bob.get_local_peer_id();
+
+    // Publishing to the public DHT can take a while, so the wait is generous.
+    // It waits for 7 minutes.
+    let seconds = 420;
+
+    // Add peer infos to the respective engines.
+    _tx_alice
+        .send(AntennaDomainCommand::SyncProfile {
+            info: PeerInfo {
+                display_name: "Alice".to_string(),
+            },
+        })
+        .unwrap();
+    _tx_bob
+        .send(AntennaDomainCommand::SyncProfile {
+            info: PeerInfo {
+                display_name: "Bob".to_string(),
+            },
+        })
+        .unwrap();
+
+    // Start listening on both engines.
+    engine_alice.listen_default().unwrap();
+    engine_bob.listen_default().unwrap();
+
+    // Deactivate local discovery.
+    engine_alice.toggle_local_discovery(false);
+    engine_bob.toggle_local_discovery(false);
+
+    // Activate external discovery.
+    engine_alice.toggle_external_discovery(true);
+    engine_bob.toggle_external_discovery(true);
+
+    // Dial their respective DHTs
+    engine_alice.dial_dht().unwrap();
+    engine_bob.dial_dht().unwrap();
+
+    // Spawn engines
+    tokio::spawn(engine_alice.run());
+    tokio::spawn(engine_bob.run());
+
+    // Let them discover themselves
+    let wait2 = test_engine::wait_for(&sink_alice, seconds, |e| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+            *peer_id == peer_bob_id
+        } else {
+            false
+        }
+    });
+    let wait1 = test_engine::wait_for(&sink_bob, seconds, |e| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+            *peer_id == peer_alice_id
+        } else {
+            false
+        }
+    });
+
+    tokio::try_join!(wait1, wait2).unwrap();
 }

@@ -1,23 +1,64 @@
+use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
+use libp2p::kad::store::MemoryStore;
 use libp2p::request_response::{json, ProtocolSupport};
+use libp2p::swarm::behaviour::toggle::Toggle;
 use libp2p::swarm::NetworkBehaviour;
 use libp2p::{
-    dcutr, gossipsub, identify, mdns, ping, relay, request_response, PeerId, StreamProtocol,
+    autonat, dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response, Multiaddr,
+    PeerId, StreamProtocol,
 };
-use std::time::Duration;
+use std::num::NonZeroUsize;
+use std::time::{Duration, Instant};
 
-// TODO : à le déplacer
+// /// Cap established connections to help with cpu usage
+// const MAX_ESTABLISHED_CONNECTIONS: u32 = if cfg!(any(target_os = "android", target_os = "ios")) {
+//     24
+// } else {
+//     48
+// };
+
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
+pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
+    &[
+        "/dnsaddr/bootstrap.libp2p.io",
+        "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/sing-1.bootstrap.ipni.io/tcp/4001",
+        "/dns4/lith-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/lith-1.bootstrap.ipni.io/tcp/4001",
+        "/dns4/chic-1.bootstrap.ipni.io/udp/4001/quic-v1",
+        "/dns4/chic-1.bootstrap.ipni.io/tcp/4001",
+    ]
+} else {
+    &[
+        // Those addresses are for integration tests only, run within the same network as gitlab runners
+        "/dnsaddr/test-domain-for-antenna.org",
+        "/dnsaddr/node-antenna-s3-dht.home.ht",
+        "/dns4/test-domain-for-antenna.org/udp/4001/quic-v1",
+        "/dns4/test-domain-for-antenna.org/tcp/4001",
+        "/dns4/node-antenna-s3-dht.home.ht/udp/4001/quic-v1",
+        "/dns4/node-antenna-s3-dht.home.ht/tcp/4001",
+        "/ip4/192.168.0.166/udp/4001/quic-v1",
+        "/ip4/192.168.0.166/tcp/4001",
+    ]
+};
 
 #[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]
 pub struct AntennaBehaviour {
+    //pub connection_limits: connection_limits::Behaviour,
     pub ping: ping::Behaviour,
+
     pub identify: identify::Behaviour,
-    pub relay: relay::client::Behaviour,
     pub dcutr: dcutr::Behaviour,
-    pub mdns: mdns::tokio::Behaviour,
+    pub kademlia: Toggle<kad::Behaviour<MemoryStore>>,
+    pub mdns: Toggle<mdns::tokio::Behaviour>,
+    pub autonat_client: autonat::v2::client::Behaviour,
+    pub autonat_server: autonat::v2::server::Behaviour,
+    pub relay_client: relay::client::Behaviour,
+    pub relay_server: Toggle<relay::Behaviour>,
+
     pub signaling: json::Behaviour<AntennaSignalingRequest, AntennaSignalingResponse>,
     pub gossipsub: gossipsub::Behaviour,
 }
@@ -27,10 +68,12 @@ impl AntennaBehaviour {
         key_pair: &libp2p::identity::Keypair,
         local_peer_id: &PeerId,
         relay_client: relay::client::Behaviour,
+        peers: AntennaPeers,
     ) -> Self {
         let identify_config =
             identify::Config::new(ANTENNA_PROTOCOL.to_string(), key_pair.public());
-        let mdns = mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id).unwrap();
+        let mdns =
+            Some(mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id).unwrap());
 
         let gossipsub = gossipsub::Behaviour::new(
             gossipsub::MessageAuthenticity::Signed(key_pair.clone()),
@@ -39,16 +82,80 @@ impl AntennaBehaviour {
         .unwrap();
 
         AntennaBehaviour {
+            // connection_limits: connection_limits::Behaviour::new(
+            //     connection_limits::ConnectionLimits::default()
+            //         .with_max_established(Some(MAX_ESTABLISHED_CONNECTIONS))
+            //         .with_max_established_per_peer(Some(16))
+            //         .with_max_pending_outgoing(Some(16))
+            //         .with_max_pending_incoming(Some(16)),
+            // ),
             ping: ping::Behaviour::default(),
             identify: identify::Behaviour::new(identify_config),
-            relay: relay_client,
             dcutr: dcutr::Behaviour::new(*local_peer_id),
-            mdns,
+            kademlia: Some(AntennaBehaviour::make_kademlia(local_peer_id)).into(),
+            mdns: mdns.into(),
+            autonat_client: autonat::v2::client::Behaviour::new(
+                rand::make_rng(),
+                autonat::v2::client::Config::default(),
+            ),
+            autonat_server: autonat::v2::server::Behaviour::new(rand::make_rng()),
+            relay_client,
+            relay_server: AntennaBehaviour::make_relay_server(local_peer_id, peers).into(),
             signaling: json::Behaviour::<AntennaSignalingRequest, AntennaSignalingResponse>::new(
                 [(StreamProtocol::new(ANTENNA_PROTOCOL), ProtocolSupport::Full)],
                 request_response::Config::default().with_request_timeout(Duration::from_secs(5)),
             ),
             gossipsub,
+        }
+    }
+
+    pub fn make_kademlia(local_peer_id: &PeerId) -> kad::Behaviour<MemoryStore> {
+        let mut kad_config = kad::Config::new(if cfg!(not(feature = "dht_integration_tests")) {
+            kad::PROTOCOL_NAME
+        } else {
+            StreamProtocol::new("/ipfs/lan/kad/1.0.0")
+        });
+        // Fewer parallel dials per query, and no automatic bootstrap every 5 minutes.
+        // The engine bootstraps once by itself.
+        kad_config.set_parallelism(NonZeroUsize::new(2).unwrap());
+        kad_config.set_query_timeout(Duration::from_secs(30));
+        kad_config.set_periodic_bootstrap_interval(None);
+
+        let mut kademlia = kad::Behaviour::with_config(
+            *local_peer_id,
+            kad::store::MemoryStore::new(*local_peer_id),
+            kad_config,
+        );
+        kademlia.set_mode(Some(kad::Mode::Client));
+
+        kademlia
+    }
+
+    pub fn make_relay_server(
+        local_peer_id: &PeerId,
+        peers: AntennaPeers,
+    ) -> Option<relay::Behaviour> {
+        if cfg!(any(target_os = "android", target_os = "ios")) {
+            None
+        } else {
+            let mut relay_config = relay::Config {
+                max_reservations: 64,
+                max_circuits: 32,
+                ..Default::default()
+            };
+            // Only Antenna peers may reserve a slot or open a circuit.
+            let reservation_peers = peers.clone();
+            relay_config.reservation_rate_limiters.push(Box::new(
+                move |peer_id: PeerId, addr: &Multiaddr, now: Instant| {
+                    reservation_peers.relay_access_check(peer_id, addr, now)
+                },
+            ));
+            relay_config.circuit_src_rate_limiters.push(Box::new(
+                move |peer_id: PeerId, addr: &Multiaddr, now: Instant| {
+                    peers.relay_access_check(peer_id, addr, now)
+                },
+            ));
+            Some(relay::Behaviour::new(*local_peer_id, relay_config))
         }
     }
 }
