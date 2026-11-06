@@ -1909,10 +1909,11 @@ class $$GroupChatsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (groupMembersRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       GroupChatRow,
                       $GroupChatsTable,
-                      GroupMemberRow
+                      GroupMemberRow,
+                      $GroupMembersTable
                     >(
                       currentTable: table,
                       referencedTable: $$GroupChatsTableReferences
@@ -1923,8 +1924,8 @@ class $$GroupChatsTableTableManager
                             table,
                             p0,
                           ).groupMembersRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.chatId == item.chatId),
+                      currentColumn: 'chat_id',
+                      referencedColumn: 'chat_id',
                       typedResults: items,
                     ),
                 ];
