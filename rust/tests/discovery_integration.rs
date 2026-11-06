@@ -1,5 +1,6 @@
 pub mod shared;
 
+use crate::shared::test_engine::PeerCheckMode;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_connection_status::PeerConnectionStatus;
@@ -201,7 +202,7 @@ async fn discovery_peer_info_10_people() {
 
     // Define wait_for checks
     // Each peer waits for every other peer their PeerInfo.
-    let checks = test_engine::make_checks_for_each_peers_for_all_other_peers(
+    let checks = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
         seconds,
@@ -211,6 +212,7 @@ async fn discovery_peer_info_10_people() {
                 AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
             )
         },
+        PeerCheckMode::AllPeers,
     );
 
     // Start listening on engines.
@@ -259,7 +261,7 @@ async fn direct_connection_notification_10_people() {
                 display_name: name.to_string(),
             },
         })
-            .unwrap();
+        .unwrap();
 
         engines.push(engine);
         sinks.push(sink);
@@ -268,7 +270,7 @@ async fn direct_connection_notification_10_people() {
 
     // Define wait_for checks
     // Each peer waits for every other peer their PeerInfo.
-    let checks_peer_infos = test_engine::make_checks_for_each_peers_for_all_other_peers(
+    let checks_peer_infos = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
         seconds,
@@ -278,8 +280,9 @@ async fn direct_connection_notification_10_people() {
                 AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
             )
         },
+        PeerCheckMode::AllPeers,
     );
-    let checks_direct_connections = test_engine::make_checks_for_each_peers_for_all_other_peers(
+    let checks_direct_connections = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
         seconds,
@@ -290,6 +293,7 @@ async fn direct_connection_notification_10_people() {
                     *status == PeerConnectionStatus::Direct
             )
         },
+        PeerCheckMode::AllPeers,
     );
 
     // Start listening on engines.

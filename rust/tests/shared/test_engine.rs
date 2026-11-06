@@ -9,8 +9,13 @@ use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 
-pub struct TestCommands(mpsc::UnboundedSender<(AntennaDomainCommand, CommandReply)>);
+#[derive(Debug, Clone, Copy)]
+pub enum PeerCheckMode {
+    AtLeastOnePeer,
+    AllPeers,
+}
 
+pub struct TestCommands(mpsc::UnboundedSender<(AntennaDomainCommand, CommandReply)>);
 impl TestCommands {
     pub fn send(
         &self,
@@ -58,7 +63,7 @@ where
 }
 
 /// Waits until `sink` has received, for every peer in `peers`, an event for which `condition(event, peer)` is true.
-pub async fn wait_for_each_peer<P, F>(
+async fn wait_for_each<P, F>(
     sink: &Arc<MockEventSink>,
     seconds: u64,
     peers: &[P],
@@ -76,6 +81,7 @@ where
             missing.retain(|peer| !events.iter().any(|e| condition(e, peer)));
         }
         if missing.is_empty() {
+            // The condition is true for all peers
             return Ok(());
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -86,13 +92,45 @@ where
     ))
 }
 
+async fn wait_for_at_least<P, F>(
+    sink: &Arc<MockEventSink>,
+    seconds: u64,
+    peers: &[P],
+    condition: F,
+) -> Result<(), String>
+where
+    P: std::fmt::Debug,
+    F: Fn(&AntennaDomainEvent, &P) -> bool,
+{
+    let start = std::time::Instant::now();
+    while start.elapsed() < Duration::from_secs(seconds) {
+        {
+            let events = sink.events.lock().unwrap();
+            for (peer, event) in peers.iter().zip(events.iter()) {
+                if condition(event, peer) {
+                    // The event is true for at least one peer
+                    return Ok(());
+                }
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    Err(format!(
+        "Timeout waiting for event from one of the peers: {:?}",
+        peers
+    ))
+}
+
+/// Creates a vector of join handles for checking events for each peer against all other peers.
+///
 /// let n be the number of peers, it's the equivalent of `test_engine::wait_for` call for each peer
 /// for all other peers: n^2 calls of `test_engine::wait_for` function.
-pub fn make_checks_for_each_peers_for_all_other_peers<P, F>(
+pub fn make_checks_for_each_peers<P, F>(
     sinks: &[Arc<MockEventSink>],
     peers: &[P],
     seconds: u64,
     condition: F,
+    peer_check_mode: PeerCheckMode,
 ) -> Vec<JoinHandle<Result<(), String>>>
 where
     // P and F are both shared and can be sent between threads, which is why we use Send + Sync.
@@ -103,7 +141,9 @@ where
     sinks
         .iter()
         .enumerate()
-        .map(|(i, sink)| setup_checks_for_all_other_peers(peers, seconds, &condition, i, sink))
+        .map(|(i, sink)| {
+            setup_checks_for_all_other_peers(peers, seconds, &condition, i, sink, peer_check_mode)
+        })
         .collect()
 }
 
@@ -113,6 +153,7 @@ fn setup_checks_for_all_other_peers<P, F>(
     condition: &Arc<F>,
     i: usize,
     sink: &Arc<MockEventSink>,
+    peer_check_mode: PeerCheckMode,
 ) -> JoinHandle<Result<(), String>>
 where
     P: Clone + std::fmt::Debug + Send + Sync + 'static,
@@ -127,6 +168,13 @@ where
         .map(|(_, peer)| peer.clone())
         .collect();
     tokio::spawn(async move {
-        wait_for_each_peer(&sink, seconds, &expected, |e, peer| condition(e, peer)).await
+        match peer_check_mode {
+            PeerCheckMode::AllPeers => {
+                wait_for_each(&sink, seconds, &expected, |e, peer| condition(e, peer)).await
+            }
+            PeerCheckMode::AtLeastOnePeer => {
+                wait_for_at_least(&sink, seconds, &expected, |e, peer| condition(e, peer)).await
+            }
+        }
     })
 }
