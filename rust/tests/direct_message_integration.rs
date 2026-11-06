@@ -34,14 +34,6 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
         })
         .unwrap();
 
-    // Start listening on both engines.
-    engine_alice.listen_default().unwrap();
-    engine_bob.listen_default().unwrap();
-
-    // Spawn both engines to run plainly.
-    tokio::spawn(engine_alice.run());
-    tokio::spawn(engine_bob.run());
-
     println!("Alice = {peer_alice_id}");
     println!("Bob = {peer_bob_id}");
     println!("les 2 engines demarrés! En attente de discovery...\n");
@@ -62,6 +54,14 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
             false
         }
     });
+
+    // Start listening on both engines.
+    engine_alice.listen_default().unwrap();
+    engine_bob.listen_default().unwrap();
+
+    // Spawn both engines to run plainly.
+    tokio::spawn(engine_alice.run());
+    tokio::spawn(engine_bob.run());
 
     tokio::try_join!(alice_knows_bob, bob_knows_alice).unwrap();
     println!("Découverte terminée : Alice et Bob sont connectés.\n");
