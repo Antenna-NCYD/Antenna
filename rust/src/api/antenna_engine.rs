@@ -46,7 +46,7 @@ impl AntennaEngineHandle {
         engine.profile.update(profile);
         engine.listen_default().context("listening on network")?;
 
-        engine.toggle_local_discovery(false); // TODO : put back to true
+        engine.toggle_local_discovery(true);
         engine.toggle_external_discovery(true); // TODO : Temporary? Should be an option set by user --> default could be disabled
 
         let engine_task = tokio::spawn(engine.run());
