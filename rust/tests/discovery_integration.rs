@@ -90,7 +90,7 @@ async fn discovery_exchanges_peer_info() {
 }
 
 #[tokio::test]
-async fn direct_notification_for_each_peer() {
+async fn direct_connection_notification_for_each_peer() {
     let (mut engine_a, tx_a, sink_a) = test_engine::setup_engine();
     let (mut engine_b, tx_b, sink_b) = test_engine::setup_engine();
 
@@ -229,6 +229,91 @@ async fn discovery_peer_info_10_people() {
             .await
             .unwrap()
             .unwrap_or_else(|e| panic!("{name} did not discover everyone: {e}"));
+    }
+
+    drop(senders);
+}
+
+#[tokio::test]
+async fn direct_connection_notification_10_people() {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
+    let peer_names = [
+        "Alice", "Bob", "Charlie", "Eve", "Mallory", "Oscar", "Peggy", "Trent", "Victor", "Walter",
+    ];
+    let seconds = 60;
+
+    let mut engines = Vec::new();
+    let mut sinks = Vec::new();
+    let mut peer_ids: Vec<String> = Vec::new();
+    let mut senders = Vec::new();
+
+    // Setup engine for each peer.
+    for name in peer_names {
+        let (engine, tx, sink) = test_engine::setup_engine();
+        peer_ids.push(engine.get_local_peer_id().to_string());
+
+        // Add peer info to the engine.
+        tx.send(AntennaDomainCommand::SyncProfile {
+            info: PeerInfo {
+                display_name: name.to_string(),
+            },
+        })
+            .unwrap();
+
+        engines.push(engine);
+        sinks.push(sink);
+        senders.push(tx);
+    }
+
+    // Define wait_for checks
+    // Each peer waits for every other peer their PeerInfo.
+    let checks_peer_infos = test_engine::make_checks_for_each_peers_for_all_other_peers(
+        &sinks,
+        &peer_ids,
+        seconds,
+        |e, peer| {
+            matches!(
+                e,
+                AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
+            )
+        },
+    );
+    let checks_direct_connections = test_engine::make_checks_for_each_peers_for_all_other_peers(
+        &sinks,
+        &peer_ids,
+        seconds,
+        |e, peer| {
+            matches!(
+                e,
+                AntennaDomainEvent::PeerConnectionStatusChanged { peer_id, status } if peer_id == peer &&
+                    *status == PeerConnectionStatus::Direct
+            )
+        },
+    );
+
+    // Start listening on engines.
+    for engine in engines.iter_mut() {
+        engine.listen_default().unwrap();
+    }
+
+    // Spawn engines for each peer
+    for engine in engines {
+        tokio::spawn(engine.run());
+    }
+
+    // Wait for all checks to complete.
+    for (name, check_peer_info) in peer_names.iter().zip(checks_peer_infos) {
+        check_peer_info
+            .await
+            .unwrap()
+            .unwrap_or_else(|e| panic!("{name} did not discover everyone: {e}"));
+    }
+    for (name, check_direct_connection) in peer_names.iter().zip(checks_direct_connections) {
+        check_direct_connection
+            .await
+            .unwrap()
+            .unwrap_or_else(|e| panic!("{name} did not establish direct connections: {e}"));
     }
 
     drop(senders);
