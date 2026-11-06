@@ -1,217 +1,229 @@
+# You can override the included template(s) by including variable overrides
+# SAST customization: https://docs.gitlab.com/user/application_security/sast/#available-cicd-variables
+# Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure/
+# Dependency Scanning customization: https://docs.gitlab.com/user/application_security/dependency_scanning/dependency_scanning_sbom/#customizing-analyzer-behavior
+# Container Scanning customization: https://docs.gitlab.com/user/application_security/container_scanning/#customizing-analyzer-behavior
+# Note that environment variables can be set in several places
+# See https://docs.gitlab.com/ci/variables/#cicd-variable-precedence
 stages:
-  - quality
-  - test
-  - build
-
+- quality
+- test
+- build
 variables:
   PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
-
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-
-.flutter_base:
+  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  - if: $CI_PIPELINE_SOURCE == "web"
+".flutter_base":
   cache:
     key:
       files:
-        - pubspec.lock
+      - pubspec.lock
     paths:
-      - .pub-cache/
+    - ".pub-cache/"
   before_script:
-    - flutter --version
-    - flutter pub get
-
+  - flutter --version
+  - flutter pub get
 quality:dart-format:
-  extends: .flutter_base
+  extends: ".flutter_base"
   stage: quality
   tags:
-    - flutter
+  - flutter
   script:
-    - dart run rps check dart-format
-
+  - dart run rps check dart-format
 quality:dart-analyze:
-  extends: .flutter_base
+  extends: ".flutter_base"
   stage: quality
   tags:
-    - flutter
+  - flutter
   script:
-    - dart run rps check dart-analyze
-
+  - dart run rps check dart-analyze
 test:flutter:
-  extends: .flutter_base
+  extends: ".flutter_base"
   stage: test
   needs: []
   tags:
-    - flutter
+  - flutter
   script:
-    - flutter test --machine --coverage | dart run junitreport:tojunit -o flutter-report.xml
+  - flutter test --machine --coverage | dart run junitreport:tojunit -o flutter-report.xml
   artifacts:
     when: always
     paths:
-      - coverage/
-      - flutter-report.xml
+    - coverage/
+    - flutter-report.xml
     expire_in: 1 week
     reports:
       junit: flutter-report.xml
-
-.rust_base:
+".rust_base":
   cache:
     key:
       files:
-        - Cargo.lock
+      - Cargo.lock
     paths:
-      - .cargo/registry/index/
-      - .cargo/registry/cache/
-      - .cargo/git/db/
-      - target/
+    - ".cargo/registry/index/"
+    - ".cargo/registry/cache/"
+    - ".cargo/git/db/"
+    - target/
   before_script:
-    - cd rust
-    - rustc --version
-    - cargo --version
-
+  - cd rust
+  - rustc --version
+  - cargo --version
 quality:rust-format:
-  extends: .rust_base
+  extends: ".rust_base"
   stage: quality
   tags:
-    - rust
+  - rust
   script:
-    - cargo fmt --check
-
+  - cargo fmt --check
 quality:rust-clippy:
-  extends: .rust_base
+  extends: ".rust_base"
   stage: quality
   tags:
-    - rust
+  - rust
   script:
-    - cargo clippy -- -D warnings
-
-.rust_test:
-  extends: .rust_base
+  - cargo clippy -- -D warnings
+".rust_test":
+  extends: ".rust_base"
   stage: test
   needs: []
   variables:
-    RUSTC_BOOTSTRAP: "1"
+    RUSTC_BOOTSTRAP: '1'
   artifacts:
     when: always
     expire_in: 1 week
     reports:
       junit: rust/rust-report.xml
-
 test:rust-unit:
-  extends: .rust_test
+  extends: ".rust_test"
   tags:
-    - rust
+  - rust
   script:
-    - cargo test --lib -- -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
-
+  - cargo test --lib -- -Z unstable-options --format json --report-time | cargo2junit
+    > rust-report.xml
 test:rust-integration:
-  extends: .rust_test
+  extends: ".rust_test"
   tags:
-    - rust
+  - rust
   script:
-    - cargo test --features dht_integration_tests --test '*' -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
-
+  - cargo test --features dht_integration_tests --test '*' -- --test-threads=1 -Z
+    unstable-options --format json --report-time | cargo2junit > rust-report.xml
 test:rust-multiplatform:
-  extends: .rust_test
+  extends: ".rust_test"
   parallel:
     matrix:
-      - PLATFORM: [windows, linux, macos]
+    - PLATFORM:
+      - windows
+      - linux
+      - macos
   tags:
-    - $PLATFORM
+  - "$PLATFORM"
   script:
-    - cargo test --lib --features multiplatform-tests -- --test-threads=1 -Z unstable-options --format json --report-time | cargo2junit > rust-report.xml
-
+  - cargo test --lib --features multiplatform-tests -- --test-threads=1 -Z unstable-options
+    --format json --report-time | cargo2junit > rust-report.xml
 build:android:
   extends:
-    - .flutter_base
+  - ".flutter_base"
   stage: build
-  needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
+  needs:
+  - quality:dart-analyze
+  - test:flutter
+  - test:rust-unit
   tags:
-    - flutter
+  - flutter
   script:
-    - flutter build apk --release
+  - flutter build apk --release
   artifacts:
     paths:
-      - build/app/outputs/flutter-apk/app-release.apk
+    - build/app/outputs/flutter-apk/app-release.apk
     expire_in: 1 week
-
 build:linux:
   extends:
-    - .flutter_base
+  - ".flutter_base"
   stage: build
-  needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
+  needs:
+  - quality:dart-analyze
+  - test:flutter
+  - test:rust-unit
   tags:
-    - linux
+  - linux
   script:
-    - flutter build linux --release
+  - flutter build linux --release
   artifacts:
     paths:
-      - build/linux/x64/release/bundle
+    - build/linux/x64/release/bundle
     expire_in: 1 week
-
 build:windows:
   extends:
-    - .flutter_base
+  - ".flutter_base"
   stage: build
-  needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
+  needs:
+  - quality:dart-analyze
+  - test:flutter
+  - test:rust-unit
   tags:
-    - windows
+  - windows
   script:
-    - flutter build windows --release
+  - flutter build windows --release
   artifacts:
     paths:
-      - build/windows/x64/runner/Release
+    - build/windows/x64/runner/Release
     expire_in: 1 week
-
 build:macos:
- extends:
-   - .flutter_base
- stage: build
- needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
- tags:
-   - macos
- variables:
-   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
-   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
-   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/macos/target"
- cache:
-   key: "${CI_COMMIT_REF_SLUG}-macos"
-   paths:
-     - .pub-cache/
-     - .cargo/
-     - ios/target/
-     - ios/Pods/
- script:
-   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
-   - flutter build macos --release
- artifacts:
-   paths:
-     - build/macos/Build/Products/Release/*.app/
-   expire_in: 2 day
-
+  extends:
+  - ".flutter_base"
+  stage: build
+  needs:
+  - quality:dart-analyze
+  - test:flutter
+  - test:rust-unit
+  tags:
+  - macos
+  variables:
+    PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+    CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+    RUST_TARGET_DIR: "${CI_PROJECT_DIR}/macos/target"
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-macos"
+    paths:
+    - ".pub-cache/"
+    - ".cargo/"
+    - ios/target/
+    - ios/Pods/
+  script:
+  - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+  - flutter build macos --release
+  artifacts:
+    paths:
+    - build/macos/Build/Products/Release/*.app/
+    expire_in: 2 day
 build:ios:
- extends:
-   - .flutter_base
- stage: build
- needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
- tags:
-   - ios
- variables:
-   PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
-   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
-   RUST_TARGET_DIR: "${CI_PROJECT_DIR}/ios/target"
- cache:
-   key: "${CI_COMMIT_REF_SLUG}-ios"
-   paths:
-     - .pub-cache/
-     - .cargo/
-     - ios/target/
-     - ios/Pods/
- script:
-   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
-   - flutter build ios --release --no-codesign
- artifacts:
-   paths:
-     - build/ios/iphoneos
-   expire_in: 2 day
+  extends:
+  - ".flutter_base"
+  stage: build
+  needs:
+  - quality:dart-analyze
+  - test:flutter
+  - test:rust-unit
+  tags:
+  - ios
+  variables:
+    PUB_CACHE: "${CI_PROJECT_DIR}/.pub-cache"
+    CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+    RUST_TARGET_DIR: "${CI_PROJECT_DIR}/ios/target"
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-ios"
+    paths:
+    - ".pub-cache/"
+    - ".cargo/"
+    - ios/target/
+    - ios/Pods/
+  script:
+  - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+  - flutter build ios --release --no-codesign
+  artifacts:
+    paths:
+    - build/ios/iphoneos
+    expire_in: 2 day
+include:
+- template: Security/SAST-IaC.latest.gitlab-ci.yml
