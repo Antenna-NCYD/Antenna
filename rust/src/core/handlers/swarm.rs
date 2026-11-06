@@ -36,6 +36,7 @@ impl AntennaEngine {
             is_relayed(endpoint.get_remote_address()),
         );
         self.report_peer_status(peer_id);
+        self.keep_antenna_peer_alive(peer_id);
         if num_established.get() == 1 {
             tracing::debug!(
                 peer = %peer_id,
