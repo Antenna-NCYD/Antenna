@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/ui/nav_bar.dart';
 import '../view_models/create_profile_vm.dart';
 
 class CreateProfile extends StatefulWidget {
-  const CreateProfile({super.key, required this.createProfileViewModel});
+  const CreateProfile({
+    super.key,
+    required this.createProfileViewModel,
+    required this.onProfileCreated,
+  });
 
   final CreateProfileViewModel createProfileViewModel;
+  final VoidCallback onProfileCreated;
 
   @override
   State<CreateProfile> createState() => _CreateProfile();
@@ -26,11 +30,7 @@ class _CreateProfile extends State<CreateProfile> {
     final created = await widget.createProfileViewModel.createProfile(
       _displayNameController.text,
     );
-    if (!created || !mounted) return;
-
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (context) => const NavBar()));
+    if (created) widget.onProfileCreated();
   }
 
   @override

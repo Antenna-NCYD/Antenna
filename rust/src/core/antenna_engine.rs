@@ -4,6 +4,7 @@ use crate::core::antenna_behavior::{AntennaBehaviour, AntennaBehaviourEvent, IPF
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::components::profile::profile_component::ProfileComponent;
 use crate::data::call_event_sink::CallEventSink;
+use anyhow::Context;
 use futures::StreamExt;
 use libp2p::autonat::NatStatus;
 use libp2p::core::transport::ListenerId;
@@ -14,13 +15,16 @@ use libp2p::{mdns, Multiaddr, PeerId, Swarm};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, oneshot};
+
+#[flutter_rust_bridge::frb(ignore)]
+pub type CommandReply = oneshot::Sender<anyhow::Result<()>>;
 
 #[flutter_rust_bridge::frb(ignore)]
 pub struct AntennaEngine {
     pub(crate) swarm: Swarm<AntennaBehaviour>,
     pub(crate) peers: AntennaPeers,
-    domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
+    domain_cmd_rx: mpsc::UnboundedReceiver<(AntennaDomainCommand, CommandReply)>,
     pub(crate) event_sink: Arc<dyn CallEventSink>,
 
     listener_ids: Vec<ListenerId>,
@@ -42,7 +46,7 @@ impl AntennaEngine {
     pub fn new(
         swarm: Swarm<AntennaBehaviour>,
         peers: AntennaPeers,
-        domain_cmd_rx: mpsc::UnboundedReceiver<AntennaDomainCommand>,
+        domain_cmd_rx: mpsc::UnboundedReceiver<(AntennaDomainCommand, CommandReply)>,
         event_sink: Arc<dyn CallEventSink>,
     ) -> Self {
         Self {
@@ -73,10 +77,20 @@ impl AntennaEngine {
     pub fn listen_default(&mut self) -> anyhow::Result<()> {
         let quic_ipv4 = self
             .swarm
-            .listen_on("/ip4/0.0.0.0/udp/0/quic-v1".parse()?)?;
-        let quic_ipv6 = self.swarm.listen_on("/ip6/::/udp/0/quic-v1".parse()?)?;
-        let tcp_ipv4 = self.swarm.listen_on("/ip4/0.0.0.0/tcp/0".parse()?)?;
-        let tcp_ipv6 = self.swarm.listen_on("/ip6/::/tcp/0".parse()?)?;
+            .listen_on("/ip4/0.0.0.0/udp/0/quic-v1".parse()?)
+            .context("listening on QUIC (IPv4)")?;
+        let quic_ipv6 = self
+            .swarm
+            .listen_on("/ip6/::/udp/0/quic-v1".parse()?)
+            .context("listening on QUIC (IPv6)")?;
+        let tcp_ipv4 = self
+            .swarm
+            .listen_on("/ip4/0.0.0.0/tcp/0".parse()?)
+            .context("listening on TCP (IPv4)")?;
+        let tcp_ipv6 = self
+            .swarm
+            .listen_on("/ip6/::/tcp/0".parse()?)
+            .context("listening on TCP (IPv6)")?;
 
         self.listener_ids = vec![quic_ipv4, quic_ipv6, tcp_ipv4, tcp_ipv6];
         Ok(())
@@ -92,11 +106,11 @@ impl AntennaEngine {
 
     pub fn toggle_local_discovery(&mut self, trigger: bool) {
         if trigger && !self.is_local_discovery_enabled() {
-            let mdns = Some(
-                mdns::tokio::Behaviour::new(mdns::Config::default(), *self.swarm.local_peer_id())
-                    .unwrap(),
-            );
-            self.swarm.behaviour_mut().mdns = mdns.into();
+            match mdns::tokio::Behaviour::new(mdns::Config::default(), *self.swarm.local_peer_id())
+            {
+                Ok(mdns) => self.swarm.behaviour_mut().mdns = Some(mdns).into(),
+                Err(err) => tracing::warn!(%err, "could not enable local discovery"),
+            }
         } else if !trigger {
             self.swarm.behaviour_mut().mdns = None.into();
         }
@@ -112,7 +126,9 @@ impl AntennaEngine {
 
             // Reset bootstrap and dial DHT
             self.is_bootstrapped = false;
-            let _ = self.dial_dht();
+            if let Err(err) = self.dial_dht() {
+                tracing::warn!(%err, "DHT dial failed");
+            }
         } else if !trigger {
             self.swarm.behaviour_mut().kademlia = None.into();
         }
@@ -129,10 +145,15 @@ impl AntennaEngine {
             return Err(anyhow::anyhow!("external discovery is disabled"));
         }
         for node in IPFS {
-            if let Ok(addr) = node.parse::<Multiaddr>() {
-                let _bla = addr.to_string();
-                tracing::debug!("DHT dialing {}", addr);
-                dialed |= self.swarm.dial(addr).is_ok();
+            match node.parse::<Multiaddr>() {
+                Ok(addr) => {
+                    tracing::debug!("DHT dialing {}", addr);
+                    match self.swarm.dial(addr) {
+                        Ok(()) => dialed = true,
+                        Err(err) => tracing::debug!(node, %err, "DHT bootstrap dial failed"),
+                    }
+                }
+                Err(err) => tracing::warn!(node, %err, "invalid DHT bootstrap address"),
             }
         }
         if dialed {
@@ -171,7 +192,10 @@ impl AntennaEngine {
         reservation_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
             tokio::select! {
-                Some(cmd) = self.domain_cmd_rx.recv() => self.handle_command_event(cmd),
+                command = self.domain_cmd_rx.recv() => match command {
+                    Some((command, reply)) => self.handle_command(command, reply),
+                    None => break,
+                },
                 swarm_event = self.swarm.select_next_some() => self.handle_swarm_event(swarm_event),
                 _ = publish_tick.tick() => {
                     if self.providers_dirty && self.is_external_discovery_enabled() && self.is_bootstrapped {
@@ -183,8 +207,8 @@ impl AntennaEngine {
                     if !self.is_external_discovery_enabled() {continue;}
                     if self.is_bootstrapped {
                         self.discover_antenna_peers();
-                    } else {
-                        let _ = self.dial_dht();
+                    } else if let Err(err) = self.dial_dht() {
+                        tracing::warn!(%err, "DHT dial failed");
                     }
                 }
                 _ = reservation_tick.tick() => self.ensure_reservation(),
@@ -253,6 +277,13 @@ impl AntennaEngine {
                     peer_id: peer_id.to_string(),
                     status,
                 });
+        }
+    }
+
+    fn handle_command(&mut self, command: AntennaDomainCommand, reply: CommandReply) {
+        let result = self.handle_command_event(command);
+        if reply.send(result).is_err() {
+            tracing::debug!("command result not delivered, caller stopped waiting");
         }
     }
 

@@ -4,4 +4,3 @@ pub mod components;
 pub mod connection_keep_alive;
 mod handlers;
 pub mod peer_keypair;
-pub mod tokio_runtime;

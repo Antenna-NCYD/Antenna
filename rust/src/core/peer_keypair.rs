@@ -16,23 +16,29 @@ fn secret_name(peer_id: &PeerId) -> String {
     format!("{PEER_KEYPAIR_SECRET_PREFIX}{peer_id}")
 }
 
-pub fn load(storage: &dyn SecureStorage, peer_id: &str) -> Option<Keypair> {
-    let peer_id = peer_id.parse::<PeerId>().ok()?;
-    let bytes = match storage.get_secret(&secret_name(&peer_id)) {
-        Ok(bytes) => bytes?,
-        Err(error) => {
-            tracing::warn!(peer = %peer_id, %error, "peer keypair unreadable from secure storage");
-            return None;
-        }
+pub fn load(
+    storage: &dyn SecureStorage,
+    peer_id: &str,
+) -> Result<Option<Keypair>, PeerKeypairError> {
+    let Ok(peer_id) = peer_id.parse::<PeerId>() else {
+        tracing::warn!(peer_id, "stored peer id is not a valid peer id");
+        return Ok(None);
+    };
+    let Some(bytes) = storage.get_secret(&secret_name(&peer_id))? else {
+        return Ok(None);
     };
     let keypair = match Keypair::from_protobuf_encoding(&bytes) {
         Ok(keypair) => keypair,
         Err(error) => {
             tracing::warn!(peer = %peer_id, %error, "stored peer keypair is corrupted");
-            return None;
+            return Ok(None);
         }
     };
-    (PeerId::from(keypair.public()) == peer_id).then_some(keypair)
+    if PeerId::from(keypair.public()) != peer_id {
+        tracing::warn!(peer = %peer_id, "stored peer keypair belongs to another peer id");
+        return Ok(None);
+    }
+    Ok(Some(keypair))
 }
 
 pub fn create(storage: &dyn SecureStorage) -> Result<Keypair, PeerKeypairError> {
@@ -72,13 +78,50 @@ mod tests {
         let created = create(&storage).unwrap();
 
         // Act
-        let loaded = load(&storage, &peer_id_of(&created));
+        let loaded = load(&storage, &peer_id_of(&created)).unwrap();
 
         // Assert
         assert_eq!(
             loaded.map(|keypair| peer_id_of(&keypair)),
             Some(peer_id_of(&created))
         );
+    }
+
+    #[test]
+    fn missing_secret_returns_none() {
+        // Arrange
+        let (_dir, storage) = storage();
+        let peer_id = peer_id_of(&Keypair::generate_ed25519());
+
+        // Act
+        let loaded = load(&storage, &peer_id).unwrap();
+
+        // Assert
+        assert!(loaded.is_none());
+    }
+
+    #[test]
+    fn unavailable_storage_returns_error() {
+        // Arrange
+        struct UnavailableStorage;
+        impl SecureStorage for UnavailableStorage {
+            fn set_secret(&self, _: &str, _: &[u8]) -> Result<(), SecureStorageError> {
+                Err(SecureStorageError::Unavailable("locked".into()))
+            }
+            fn get_secret(&self, _: &str) -> Result<Option<Vec<u8>>, SecureStorageError> {
+                Err(SecureStorageError::Unavailable("locked".into()))
+            }
+            fn delete_secret(&self, _: &str) -> Result<(), SecureStorageError> {
+                Err(SecureStorageError::Unavailable("locked".into()))
+            }
+        }
+        let peer_id = peer_id_of(&Keypair::generate_ed25519());
+
+        // Act
+        let loaded = load(&UnavailableStorage, &peer_id);
+
+        // Assert
+        assert!(matches!(loaded, Err(PeerKeypairError::Storage(_))));
     }
 
     #[test]
@@ -90,7 +133,7 @@ mod tests {
         storage.set_secret(&name, b"not a keypair").unwrap();
 
         // Act
-        let loaded = load(&storage, &peer_id);
+        let loaded = load(&storage, &peer_id).unwrap();
 
         // Assert
         assert!(loaded.is_none());
@@ -108,7 +151,7 @@ mod tests {
             .unwrap();
 
         // Act
-        let loaded = load(&storage, &expected_peer_id);
+        let loaded = load(&storage, &expected_peer_id).unwrap();
 
         // Assert
         assert!(loaded.is_none());

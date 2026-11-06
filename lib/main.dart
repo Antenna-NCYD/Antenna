@@ -1,50 +1,59 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:provider/provider.dart';
-import 'config/dependencies.dart';
 import 'config/environment.dart';
 import 'config/logging.dart';
 import 'data/service/database/app_database.dart';
 import 'data/rust/api/antenna_config.dart';
-import 'data/rust/api/antenna_initiator.dart';
 import 'data/rust/frb_generated.dart';
 import 'ui/core/ui/app_start.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await RustLib.init();
+  try {
+    await RustLib.init();
+  } catch (error, stackTrace) {
+    debugPrint('Rust library failed to load: $error\n$stackTrace');
+    await debugPrintDone;
+    exit(1);
+  }
   setupLogging();
-  Logger('antenna.startup').info(
+  if (!kDebugMode) {
+    ErrorWidget.builder = (details) => const Center(
+      child: Text('Something went wrong', textDirection: TextDirection.ltr),
+    );
+  }
+  Logger('antenna.AppBootstrapper').info(
     'App starting (${kReleaseMode ? 'release' : 'debug'}, ${defaultTargetPlatform.name})',
   );
 
   final config = AppConfig.current();
   final database = AppDatabase.defaults(config);
-  await database.executor.ensureOpen(database);
 
   final appDataDir = await getApplicationSupportDirectory();
 
   final antennaConfig = AntennaConfig(appDataDir: appDataDir.path);
-  final initiator = await AntennaInitiator.newInstance(config: antennaConfig);
 
   runApp(
-    MultiProvider(
-      providers: providers(
-        config: config,
-        database: database,
-        initiator: initiator,
-        antennaConfig: antennaConfig,
-      ),
-      child: const MyApp(),
-    ),
+    MyApp(config: config, database: database, antennaConfig: antennaConfig),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({
+    super.key,
+    required this.config,
+    required this.database,
+    required this.antennaConfig,
+  });
+
+  final AppConfig config;
+  final AppDatabase database;
+  final AntennaConfig antennaConfig;
 
   // This widget is the root of your application.
   @override
@@ -69,7 +78,13 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const AppStart(),
+      builder: (context, navigator) => AppStart(
+        config: config,
+        database: database,
+        antennaConfig: antennaConfig,
+        navigator: navigator,
+      ),
+      home: const AppSession(),
     );
   }
 }

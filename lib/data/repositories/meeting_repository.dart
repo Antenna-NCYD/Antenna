@@ -15,13 +15,10 @@ class MeetingRepository {
   final WebRTCService _webRTCService;
 
   MeetingRepository(this._networkService, this._webRTCService) {
-    _networkService.on<ReceivedCallOfferEvent>(this, _handleReceivedCall);
-    _networkService.on<CallAcceptedEvent>(this, _handleAcceptedCall);
-    _networkService.on<ReceivedIceCandidateEvent>(
-      this,
-      _handleReceivedIceCandidate,
-    );
-    _networkService.on<CallEndedEvent>(this, _handleEndCall);
+    _networkService.on<ReceivedCallOfferEvent>(_handleReceivedCall);
+    _networkService.on<CallAcceptedEvent>(_handleAcceptedCall);
+    _networkService.on<ReceivedIceCandidateEvent>(_handleReceivedIceCandidate);
+    _networkService.on<CallEndedEvent>(_handleEndCall);
   }
 
   Stream<CallState> get callState => _webRTCService.callState;

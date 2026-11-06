@@ -80,14 +80,13 @@ impl AntennaEngine {
             %error,
             "incoming connection failed"
         );
-        if peer_id.is_none() {
+        let Some(peer_id) = peer_id else {
             return;
-        }
-        let peer_id = peer_id.unwrap();
+        };
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }
-        tracing::debug!("IncomingConnectionError: {}", error);
+        tracing::debug!(peer = %peer_id, %error, "incoming connection error");
     }
 
     pub(crate) fn handle_outgoing_connection_error(
@@ -102,17 +101,16 @@ impl AntennaEngine {
             %error,
             "outgoing connection failed"
         );
-        if peer_id.is_none() {
+        let Some(peer_id) = peer_id else {
             return;
-        }
-        let peer_id = peer_id.unwrap();
+        };
         // Remove DHT candidate so the next DHT lookup can retry this peer.
         self.peers.remove_discovery_candidate(&peer_id);
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }
         self.peers.reset_sent_ask_peer_info(&peer_id);
-        tracing::debug!("OutgoingConnectionError: {}", error);
+        tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
     }
 
     pub(crate) fn hande_listener_closed(

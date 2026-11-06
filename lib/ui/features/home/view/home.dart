@@ -181,7 +181,6 @@ class _Home extends State<Home> {
     );
   }
 
-  Future<void> publishMessage(BuildContext pageContext, String chatID) {
-    return widget.contactsViewModel.publishMessage(chatID);
-  }
+  Future<void> publishMessage(BuildContext pageContext, String chatID) =>
+      widget.contactsViewModel.publishMessage(chatID);
 }

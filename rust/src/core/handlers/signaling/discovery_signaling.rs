@@ -11,12 +11,19 @@ impl AntennaEngine {
         &mut self,
         channel: ResponseChannel<AntennaSignalingResponse>,
     ) {
-        if let Some(info) = self.profile.peer_info() {
-            let _ = self
-                .swarm
-                .behaviour_mut()
-                .signaling
-                .send_response(channel, AntennaSignalingResponse::PeerInfo { info });
+        // TODO : One day, should be able to tell if they already acquainted themselves before (are friends, friend of a friend, etc)
+        let response = match self.profile.peer_info() {
+            Some(info) => AntennaSignalingResponse::PeerInfo { info },
+            None => AntennaSignalingResponse::PeerInfoUnavailable,
+        };
+        if self
+            .swarm
+            .behaviour_mut()
+            .signaling
+            .send_response(channel, response)
+            .is_err()
+        {
+            tracing::debug!("peer info response not sent");
         }
     }
 
@@ -25,7 +32,7 @@ impl AntennaEngine {
         self.peers
             .update_exposed_peer_info(&peer_id, info.clone())
             .unwrap_or_else(|err| {
-                tracing::error!("Failed to update exposed peer info: {}", err);
+                tracing::warn!(peer = %peer_id, %err, "could not update exposed peer info");
             });
         // Send info to UI
         self.event_sink.emit(AntennaDomainEvent::PeerInfoAcquired {
@@ -52,7 +59,7 @@ impl AntennaEngine {
         self.peers
             .set_sent_ask_peer_info(peer)
             .unwrap_or_else(|err| {
-                tracing::error!("Failed to update exposed peer info: {}", err);
+                tracing::warn!(%peer, %err, "could not mark the peer info request as sent");
             });
     }
 }
