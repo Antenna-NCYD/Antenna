@@ -28,6 +28,12 @@ pub enum AntennaDomainCommand {
     SyncProfile {
         info: PeerInfo,
     },
+    ToggleLocalDiscovery {
+        toggle: bool,
+    },
+    ToggleExternalDiscovery {
+        toggle: bool,
+    },
 
     // Group Chat
     CreateGroupChat {

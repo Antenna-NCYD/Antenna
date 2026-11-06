@@ -164,8 +164,84 @@ async fn direct_connection_notification_for_each_peer() {
         bob_direct_connection_with_alice
     )
     .unwrap();
+}
 
-    println!("Full handshake verified on both ends!");
+#[tokio::test]
+async fn disable_enable_discovery() {
+    let (mut engine_a, tx_a, sink_a) = test_engine::setup_engine();
+    let (mut engine_b, tx_b, sink_b) = test_engine::setup_engine();
+
+    let peer_a_id = engine_a.get_local_peer_id();
+    let peer_b_id = engine_b.get_local_peer_id();
+
+    let seconds = 20;
+    let negative_test_seconds = 10;
+
+    // Add peer infos to the respective engines.
+    tx_a.send(AntennaDomainCommand::SyncProfile {
+        info: PeerInfo {
+            display_name: "Alice".to_string(),
+        },
+    })
+    .unwrap();
+    tx_b.send(AntennaDomainCommand::SyncProfile {
+        info: PeerInfo {
+            display_name: "Bob".to_string(),
+        },
+    })
+    .unwrap();
+
+    // Let discover themselves (should not work)
+    let alice_discovers_bob = test_engine::wait_for(&sink_a, negative_test_seconds, |e| {
+        if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
+            peer_id == &peer_b_id
+        } else {
+            false
+        }
+    });
+    let bob_discovers_alice = test_engine::wait_for(&sink_b, negative_test_seconds, |e| {
+        if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
+            peer_id == &peer_a_id
+        } else {
+            false
+        }
+    });
+
+    // Start listening on both engines.
+    engine_a.listen_default().unwrap();
+    engine_b.listen_default().unwrap();
+
+    // Alice's engine has mdns enabled, Bob's engine has mdns disabled
+    engine_a.toggle_local_discovery(true);
+    engine_b.toggle_local_discovery(false);
+
+    // Spawn both engines to run plainly.
+    tokio::spawn(engine_a.run());
+    tokio::spawn(engine_b.run());
+
+    assert!(tokio::try_join!(alice_discovers_bob, bob_discovers_alice,).is_err());
+
+    // Enable Bob's mdns
+    tx_b.send(AntennaDomainCommand::ToggleLocalDiscovery { toggle: true })
+        .unwrap();
+
+    // Let discover themselves (should work)
+    let alice_discovers_bob = test_engine::wait_for(&sink_a, seconds, |e| {
+        if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
+            peer_id == &peer_b_id
+        } else {
+            false
+        }
+    });
+    let bob_discovers_alice = test_engine::wait_for(&sink_b, seconds, |e| {
+        if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
+            peer_id == &peer_a_id
+        } else {
+            false
+        }
+    });
+
+    tokio::try_join!(alice_discovers_bob, bob_discovers_alice,).unwrap();
 }
 
 #[tokio::test]

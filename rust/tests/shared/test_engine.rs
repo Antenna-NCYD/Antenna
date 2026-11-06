@@ -9,6 +9,7 @@ use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 
+#[allow(unused)]
 #[derive(Debug, Clone, Copy)]
 pub enum PeerCheckMode {
     AtLeastOnePeer,

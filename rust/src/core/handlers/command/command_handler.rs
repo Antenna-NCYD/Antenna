@@ -36,6 +36,14 @@ impl AntennaEngine {
                 self.profile.update(info);
                 Ok(())
             }
+            AntennaDomainCommand::ToggleLocalDiscovery { toggle } => {
+                self.toggle_local_discovery(toggle);
+                Ok(())
+            }
+            AntennaDomainCommand::ToggleExternalDiscovery { toggle } => {
+                self.toggle_external_discovery(toggle);
+                Ok(())
+            }
 
             // Group Chat
             AntennaDomainCommand::CreateGroupChat {
