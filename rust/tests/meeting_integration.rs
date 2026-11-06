@@ -3,11 +3,9 @@ pub mod shared;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_info::PeerInfo;
-use serial_test::serial;
 use shared::test_engine;
 
 #[tokio::test]
-#[serial]
 async fn meeting_calling() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
@@ -143,7 +141,6 @@ async fn meeting_calling() {
 }
 
 #[tokio::test]
-#[serial]
 async fn meeting_refuse_call() {
     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
     let (mut engine_bob, _tx_bob, sink_bob) = test_engine::setup_engine();
@@ -253,7 +250,6 @@ async fn meeting_refuse_call() {
 }
 
 #[tokio::test]
-#[serial]
 async fn meeting_cancel_call() {
     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
     let (mut engine_bob, _tx_bob, sink_bob) = test_engine::setup_engine();

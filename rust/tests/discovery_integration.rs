@@ -3,11 +3,9 @@ pub mod shared;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_info::PeerInfo;
-use serial_test::serial;
 use shared::test_engine;
 
 #[tokio::test]
-#[serial]
 async fn discovery_exchanges_peer_info() {
     let (mut engine_a, tx_a, sink_a) = test_engine::setup_engine();
     let (mut engine_b, tx_b, sink_b) = test_engine::setup_engine();
@@ -1042,7 +1040,6 @@ async fn discovery_peer_info_10_people() {
 // Uses the self-hosted kubo DHT server on the local network (see `IPFS` in `antenna_behavior.rs`),
 // never public nodes or relays. Requires that server to be reachable from this machine.
 #[tokio::test]
-#[serial]
 async fn kademlia_discovery() {
     if cfg!(not(feature = "dht_integration_tests")) {
         println!("Skipping kademlia_discovery test");
