@@ -1,3 +1,4 @@
+import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:antenna/data/service/database/app_database.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
 import 'package:drift/drift.dart' show InsertMode;
@@ -9,17 +10,21 @@ import 'package:uuid/rng.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/antenna_commands.g.dart';
+import '../../domain/models/chat_message.dart';
 import '../mappers/group_chat_mapper.dart';
+import '../service/messages_service.dart';
 import '../service/network_service.dart';
 
 class GroupRepository extends ChangeNotifier {
-  GroupRepository(this._db, this._networkService) {
+  GroupRepository(this._db, this._networkService, this._messagesService, this._profileRepository) {
     _networkService.on<GroupChatJoinedEvent>(_handleAddedToGroup);
     _networkService.on<GroupChatMessageReceivedEvent>(_handleMessageReceived);
   }
 
   final Logger _logger = Logger('antenna.group.repository');
   final NetworkService _networkService;
+  final MessagesService _messagesService;
+  final ProfileRepository _profileRepository;
   late List<GroupChat> _groups = [];
   final AppDatabase _db;
 
@@ -31,9 +36,49 @@ class GroupRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _handleMessageReceived(GroupChatMessageReceivedEvent event) {
-    _logger.warning("Nico, voici ton message: ${event.content}");
-    notifyListeners();
+  Future<void> _handleMessageReceived(GroupChatMessageReceivedEvent event) async {
+    try {
+      final profile = await _profileRepository.getProfile();
+
+      if (profile == null || profile.peerId.isEmpty) {
+        _logger.warning(
+          'Cannot store incoming group message: local profile unavailable',
+        );
+        return;
+      }
+
+      final message = ChatMessage(
+        id: event.messageId,
+        conversationId: event.chatId,
+        senderId: event.peerId,
+        receiverId: "",
+        content: event.content,
+        sentAt: DateTime.now(), //reception time
+        isRead: false,
+      );
+
+      final added = _messagesService.addReceivedMessage(message);
+
+      if (!added) {
+        _logger.fine(
+          'Duplicate group message ignored: messageId=${event.messageId}',
+        );
+        return;
+      }
+
+      _logger.fine(
+        'Incoming group message stored in memory: '
+            'messageId=${event.messageId}, peerId=${event.peerId}',
+      );
+
+      notifyListeners();
+    } catch (error, stackTrace) {
+      _logger.warning(
+        'Failed to store incoming group message',
+        error,
+        stackTrace,
+      );
+    }
   }
 
   Future<void> createGroup(Set<String> peerIds, String groupName) async {
@@ -55,10 +100,15 @@ class GroupRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> publishMessage(String chatID, String messageContent) async {
-    return _networkService.send(
-      SendGroupChatMessageCommand(chatId: chatID, content: messageContent),
+  Future<void> publishMessage(String chatID, String content) async {
+    final profile = await _profileRepository.getProfile();
+
+
+    await _networkService.send(
+      SendGroupChatMessageCommand(chatId: chatID, content: content),
     );
+
+    _logger.fine('Group message command submitted');
   }
 
   Future<void> inviteToGroupChat(

@@ -1,8 +1,8 @@
+import 'package:antenna/data/service/group_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
 import 'package:antenna/data/repositories/profile_repository.dart';
-import 'package:antenna/data/rust/api/antenna_domain_command.dart';
 import 'package:antenna/data/service/messages_service.dart';
 import 'package:antenna/data/service/network_service.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
@@ -14,6 +14,7 @@ class MessagesRepository extends ChangeNotifier {
     this._messagesService,
     this._networkService,
     this._profileRepository,
+    this._messageDispatcher
   ) {
     _networkService.on<DirectMessageReceivedEvent>(
       _handleDirectMessageReceived,
@@ -22,6 +23,7 @@ class MessagesRepository extends ChangeNotifier {
   final MessagesService _messagesService;
   final NetworkService _networkService;
   final ProfileRepository _profileRepository;
+  final MessageDispatcher _messageDispatcher;
 
   final Logger _logger = Logger('antenna.messages.repository');
 
@@ -36,36 +38,27 @@ class MessagesRepository extends ChangeNotifier {
   }
 
   Future<ChatMessage> sendMessage({
-    required String conversationId,
+    required Conversation conversation,
     required String senderId,
-    required String receiverId,
     required String content,
   }) async {
-    final message = await _messagesService.sendMessage(
-      conversationId: conversationId,
+    final message = _messagesService.createMessage(
+      conversationId: conversation.id,
       senderId: senderId,
-      receiverId: receiverId,
       content: content,
-    );
-
-    await _networkService.send(
-      AntennaDomainCommand.sendDirectMessage(
-        peerId: message.receiverId,
-        messageId: message.id,
-        content: message.content,
-      ),
     );
 
     _logger.fine(
       ''
       'Direct message command submitted: '
-      'messageId=${message.id}, peerId=${message.receiverId}',
+      //'messageId=${message.id}, peerId=${message.receiverId}',
     );
 
     if (!_disposed) {
       notifyListeners();
     }
 
+    await _messageDispatcher.send(conversation, message);
     return message;
   }
 
@@ -85,15 +78,15 @@ class MessagesRepository extends ChangeNotifier {
       return;
     }
 
-    final message = ChatMessage(
-      id: event.messageId,
-      conversationId: directConversationId(profile.peerId, event.peerId),
-      senderId: event.peerId,
-      receiverId: profile.peerId,
-      content: event.content,
-      sentAt: DateTime.now(), //reception time
-      isRead: false,
-    );
+      final message = ChatMessage(
+        id: event.messageId,
+        conversationId: directConversationId(profile.peerId, event.peerId),
+        senderId: event.peerId,
+        receiverId: "",
+        content: event.content,
+        sentAt: DateTime.now(), //reception time
+        isRead: false,
+      );
 
     final added = _messagesService.addReceivedMessage(message);
 

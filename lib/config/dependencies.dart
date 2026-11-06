@@ -1,6 +1,7 @@
 import 'package:antenna/data/repositories/contacts_repository.dart';
 import 'package:antenna/data/repositories/group_repository.dart';
 import 'package:antenna/data/service/contacts_service.dart';
+import 'package:antenna/data/service/group_service.dart';
 import 'package:antenna/data/service/webrtc_service.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -31,7 +32,7 @@ List<SingleChildWidget> providers({
   ),
   Provider(create: (context) => ContactsService()),
   Provider(
-    create: (context) => ContactsRepository(context.read<ContactsService>()),
+    create: (context) => ContactsRepository(context.read()),
   ),
   Provider(create: (context) => ExampleRepository(context.read())),
   Provider(create: (context) => MessagesService()),
@@ -50,17 +51,30 @@ List<SingleChildWidget> providers({
     create: (context) => MeetingRepository(context.read(), context.read()),
     lazy: false,
   ),
+  Provider(
+    create: (context) =>
+        DirectMessageSender(context.read()),
+  ),
+  Provider(
+    create: (context) =>
+        GroupMessageSender(context.read(), context.read()),
+  ),
+  Provider(
+    create: (context) =>
+        MessageDispatcher(context.read(), context.read()),
+  ),
   Provider.value(value: profileRepository),
   ChangeNotifierProvider<MessagesRepository>(
     create: (context) => MessagesRepository(
       context.read<MessagesService>(),
       context.read<NetworkService>(),
       context.read<ProfileRepository>(),
+      context.read<MessageDispatcher>(),
     ),
     lazy: false,
   ),
   ListenableProvider(
-    create: (context) => GroupRepository(context.read(), context.read()),
+    create: (context) => GroupRepository(context.read(), context.read(), context.read(), context.read()),
     dispose: (context, repository) => repository.dispose(),
     lazy: false,
   ),

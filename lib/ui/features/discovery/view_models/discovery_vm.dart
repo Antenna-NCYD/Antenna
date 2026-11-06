@@ -1,3 +1,4 @@
+import 'package:antenna/data/repositories/contacts_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/data/repositories/discovery_repository.dart';
@@ -8,8 +9,9 @@ import '../../../../domain/models/group_chat.dart';
 class DiscoveryViewModel extends ChangeNotifier {
   final DiscoveryRepository _discoveryRepository;
   final GroupRepository _groupRepository;
+  final ContactsRepository _contactsRepository;
 
-  DiscoveryViewModel(this._discoveryRepository, this._groupRepository) {
+  DiscoveryViewModel(this._discoveryRepository, this._groupRepository, this._contactsRepository) {
     _discoveryRepository.addListener(notifyListeners);
     _groupRepository.addListener(notifyListeners);
   }
@@ -37,4 +39,7 @@ class DiscoveryViewModel extends ChangeNotifier {
 
   Future<void> createGroup({required String peerID, required String name}) =>
       _groupRepository.createGroup({peerID}, name);
+
+  Future<void> addContact({required String peerID, required String name}) =>
+      _contactsRepository.addToContacts(peerID, name);
 }

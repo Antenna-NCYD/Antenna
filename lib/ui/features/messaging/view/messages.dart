@@ -114,7 +114,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.viewModel.contactName)),
+      appBar: AppBar(title: Text(widget.viewModel.conversation.name)),
       body: Column(
         children: [
           Expanded(child: buildMessages()),
@@ -174,6 +174,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 controller: messageController,
                 maxLength: maxMessageLength,
 
+                minLines: 1,
                 maxLines: 5,
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.send,

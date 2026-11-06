@@ -3,6 +3,8 @@ import 'package:antenna/data/repositories/group_repository.dart';
 import 'package:antenna/domain/models/group_chat.dart';
 import 'package:flutter/cupertino.dart';
 
+import '../../../../domain/models/contact.dart';
+
 class ContactsViewModel extends ChangeNotifier {
   final ContactsRepository _contactsRepository;
   final GroupRepository _groupRepository;
@@ -17,9 +19,9 @@ class ContactsViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<List<String>> getContacts() async {
-    final result = await _contactsRepository.getContacts();
-    return result;
+  Future<List<Contact>> getContacts() async {
+    await _contactsRepository.fetchContacts();
+    return await _contactsRepository.getContacts();
   }
 
   Future<List<GroupChat>> getGroups() async {
@@ -30,9 +32,5 @@ class ContactsViewModel extends ChangeNotifier {
 
   Future<void> leaveGroup(String chatID) async {
     await _groupRepository.quitGroupChat(chatID);
-  }
-
-  Future<void> publishMessage(String chatID) async {
-    return _groupRepository.publishMessage(chatID, "Salut mon pote!");
   }
 }

@@ -1,3 +1,5 @@
+import 'package:antenna/data/repositories/group_repository.dart';
+import 'package:antenna/data/service/group_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
@@ -10,18 +12,14 @@ class MessagesViewModel extends ChangeNotifier {
 
   MessagesViewModel({
     required this.messagesRepository,
-    required this.conversationId,
+    required this.conversation,
     required this.currentUserId,
-    required this.receiverId,
-    required this.contactName,
   }) {
     messagesRepository.addListener(_onMessagesChanged);
   }
 
-  final String conversationId;
+  final Conversation conversation;
   final String currentUserId;
-  final String receiverId;
-  final String contactName;
 
   List<ChatMessage> _messages = const [];
 
@@ -38,7 +36,7 @@ class MessagesViewModel extends ChangeNotifier {
       return;
     }
 
-    _messages = messagesRepository.messagesFor(conversationId);
+    _messages = messagesRepository.messagesFor(conversation.id);
     notifyListeners();
   }
 
@@ -46,7 +44,7 @@ class MessagesViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _messages = messagesRepository.messagesFor(conversationId);
+    _messages = messagesRepository.messagesFor(conversation.id);
 
     _isLoading = false;
     notifyListeners();
@@ -61,12 +59,11 @@ class MessagesViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await messagesRepository.sendMessage(
-        conversationId: conversationId,
-        senderId: currentUserId,
-        receiverId: receiverId,
-        content: userMessage,
-      );
+        await messagesRepository.sendMessage(
+          conversation: conversation,
+          senderId: currentUserId,
+          content: userMessage,
+        );
 
       return true;
     } on Exception catch (error) {

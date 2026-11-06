@@ -5,15 +5,14 @@ class MessagesService {
   final List<ChatMessage> _messages = [];
 
   Future<List<ChatMessage>> getMessages(String conversationId) async {
-    return _messages.where((m) => m.conversationId == conversationId).toList();
+    return messagesFor(conversationId);
   }
 
-  Future<ChatMessage> sendMessage({
+  ChatMessage createMessage({
     required String conversationId,
     required String senderId,
-    required String receiverId,
     required String content,
-  }) async {
+  }) {
     final cleanedContent = content.trim();
 
     if (cleanedContent.isEmpty) {
@@ -24,7 +23,7 @@ class MessagesService {
       id: Ulid().toBase32(),
       conversationId: conversationId,
       senderId: senderId,
-      receiverId: receiverId,
+      receiverId: "",
       content: cleanedContent,
       sentAt: DateTime.now(),
       isRead: false,

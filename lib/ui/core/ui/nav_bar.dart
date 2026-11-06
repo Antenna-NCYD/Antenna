@@ -36,6 +36,7 @@ class _NavBar extends State<NavBar> {
     _discoveryRepository = DiscoveryViewModel(
       context.read<DiscoveryRepository>(),
       context.read<GroupRepository>(),
+      context.read<ContactsRepository>(),
     );
     _contactsViewModel = ContactsViewModel(
       context.read<ContactsRepository>(),

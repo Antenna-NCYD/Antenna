@@ -1,4 +1,5 @@
 import 'package:antenna/data/repositories/meeting_repository.dart';
+import 'package:antenna/data/service/group_service.dart';
 import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +10,6 @@ import 'package:antenna/ui/features/messaging/view/messages.dart';
 import 'package:similarity/similarity.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
 import 'package:antenna/data/repositories/profile_repository.dart';
-import 'package:antenna/domain/models/direct_conversation.dart';
 
 import '../../../../domain/models/group_chat.dart';
 import '../../meeting/view/meeting.dart';
@@ -178,7 +178,6 @@ class _Discovery extends State<Discovery> {
       appBar: AppBar(title: const Text('Discovery')),
       body: Column(
         children: [
-          // Search bar
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Align(
@@ -231,7 +230,12 @@ class _Discovery extends State<Discovery> {
                             tooltip: 'Call',
                           ),
                           IconButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              widget.discoveryViewModel.addContact(
+                                peerID: peer.peerId,
+                                name: peer.displayName!,
+                              );
+                            },
                             icon: const Icon(
                               Icons.add_ic_call_rounded,
                               size: 20,
@@ -301,16 +305,13 @@ class _Discovery extends State<Discovery> {
     }
 
     final localPeerId = profile.peerId;
-    final remotePeerId = peer.peerId;
 
-    final conversationId = directConversationId(localPeerId, remotePeerId);
+    final conversation = Conversation(id: "", destination: DirectDestination(peerId: peer.peerId), name: peer.label);
 
     final viewModel = MessagesViewModel(
       messagesRepository: messagesRepository,
-      conversationId: conversationId,
+      conversation: conversation,
       currentUserId: localPeerId,
-      receiverId: remotePeerId,
-      contactName: peer.label,
     );
 
     Navigator.push(

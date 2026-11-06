@@ -1,7 +1,11 @@
+import 'package:antenna/data/repositories/group_repository.dart';
+import 'package:antenna/domain/models/contact.dart';
 import 'package:antenna/domain/models/group_chat.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../data/repositories/profile_repository.dart';
+import '../../../../data/service/group_service.dart';
 import '../view_models/contacts_vm.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import 'package:antenna/ui/features/messaging/view/messages.dart';
@@ -16,7 +20,7 @@ class Home extends StatefulWidget {
 }
 
 class _Home extends State<Home> {
-  List<String> contacts = [];
+  List<Contact> contacts = [];
   List<GroupChat> groups = [];
 
   @override
@@ -94,17 +98,15 @@ class _Home extends State<Home> {
 
   void _openMessages(BuildContext pageContext, String username) {
     final messagesRepository = pageContext.read<MessagesRepository>();
-
+    final conversation = Conversation(id: "", destination: DirectDestination(peerId: ""), name: username);
     Navigator.push(
       pageContext,
       MaterialPageRoute(
         builder: (context) => MessagesScreen(
           viewModel: MessagesViewModel(
             messagesRepository: messagesRepository,
-            conversationId: 'current-user-$username',
             currentUserId: 'current-user',
-            receiverId: username,
-            contactName: username,
+            conversation: conversation,
           ),
         ),
       ),
@@ -126,7 +128,7 @@ class _Home extends State<Home> {
               padding: const EdgeInsets.all(8),
               itemCount: contacts.length,
               itemBuilder: (context, index) {
-                final username = contacts[index];
+                final username = contacts[index].displayName;
 
                 return ListTile(
                   title: Text(username),
@@ -169,7 +171,6 @@ class _Home extends State<Home> {
                   child: ListTile(
                     title: Text(group.name),
                     onTap: () {
-                      publishMessage(context, group.chatId);
                     },
                   ),
                 );
@@ -180,7 +181,4 @@ class _Home extends State<Home> {
       ),
     );
   }
-
-  Future<void> publishMessage(BuildContext pageContext, String chatID) =>
-      widget.contactsViewModel.publishMessage(chatID);
 }
