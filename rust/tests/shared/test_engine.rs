@@ -7,6 +7,7 @@ use rust_lib_antenna::core::antenna_engine::{AntennaEngine, CommandReply};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
+use tokio::task::JoinHandle;
 
 pub struct TestCommands(mpsc::UnboundedSender<(AntennaDomainCommand, CommandReply)>);
 
@@ -54,4 +55,78 @@ where
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     Err("Timeout waiting for event".to_string())
+}
+
+/// Waits until `sink` has received, for every peer in `peers`, an event for which `condition(event, peer)` is true.
+pub async fn wait_for_each_peer<P, F>(
+    sink: &Arc<MockEventSink>,
+    seconds: u64,
+    peers: &[P],
+    condition: F,
+) -> Result<(), String>
+where
+    P: std::fmt::Debug,
+    F: Fn(&AntennaDomainEvent, &P) -> bool,
+{
+    let start = std::time::Instant::now();
+    let mut missing: Vec<&P> = peers.iter().collect();
+    while start.elapsed() < Duration::from_secs(seconds) {
+        {
+            let events = sink.events.lock().unwrap();
+            missing.retain(|peer| !events.iter().any(|e| condition(e, peer)));
+        }
+        if missing.is_empty() {
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    Err(format!(
+        "Timeout waiting for event from peers: {:?}",
+        missing
+    ))
+}
+
+/// let n be the number of peers, it's the equivalent of `test_engine::wait_for` call for each peer
+/// for all other peers: n^2 calls of `test_engine::wait_for` function.
+pub fn make_checks_for_each_peers_for_all_other_peers<P, F>(
+    sinks: &[Arc<MockEventSink>],
+    peers: &[P],
+    seconds: u64,
+    condition: F,
+) -> Vec<JoinHandle<Result<(), String>>>
+where
+    // P and F are both shared and can be sent between threads, which is why we use Send + Sync.
+    P: Clone + std::fmt::Debug + Send + Sync + 'static,
+    F: Fn(&AntennaDomainEvent, &P) -> bool + Send + Sync + 'static,
+{
+    let condition = Arc::new(condition);
+    sinks
+        .iter()
+        .enumerate()
+        .map(|(i, sink)| setup_checks_for_all_other_peers(peers, seconds, &condition, i, sink))
+        .collect()
+}
+
+fn setup_checks_for_all_other_peers<P, F>(
+    peers: &[P],
+    seconds: u64,
+    condition: &Arc<F>,
+    i: usize,
+    sink: &Arc<MockEventSink>,
+) -> JoinHandle<Result<(), String>>
+where
+    P: Clone + std::fmt::Debug + Send + Sync + 'static,
+    F: Fn(&AntennaDomainEvent, &P) -> bool + Send + Sync + 'static,
+{
+    let sink = Arc::clone(sink);
+    let condition = Arc::clone(&condition);
+    let expected: Vec<P> = peers
+        .iter()
+        .enumerate()
+        .filter(|(j, _)| *j != i)
+        .map(|(_, peer)| peer.clone())
+        .collect();
+    tokio::spawn(async move {
+        wait_for_each_peer(&sink, seconds, &expected, |e, peer| condition(e, peer)).await
+    })
 }
