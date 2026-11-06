@@ -18,9 +18,9 @@ class DiscoveryRepository extends ChangeNotifier {
   DiscoveredPeer? find(PeerId peerId) => _discoveredPeers[peerId];
 
   DiscoveryRepository(this._networkService) {
-    _networkService.on<PeerDiscoveredEvent>(this, _handleDiscoveredPeer);
-    _networkService.on<PeerInfoAcquiredEvent>(this, _handlePeerInfoAcquired);
-    _networkService.on<PeerExpiredEvent>(this, _handleExpiredPeer);
+    _networkService.on<PeerDiscoveredEvent>(_handleDiscoveredPeer);
+    _networkService.on<PeerInfoAcquiredEvent>(_handlePeerInfoAcquired);
+    _networkService.on<PeerExpiredEvent>(_handleExpiredPeer);
   }
 
   /// Newly discovered peer. We only have its peerId for now
@@ -54,11 +54,5 @@ class DiscoveryRepository extends ChangeNotifier {
       return;
     }
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    return _networkService.off(this);
   }
 }

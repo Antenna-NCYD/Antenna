@@ -3,7 +3,7 @@ use crate::core::antenna_engine::AntennaEngine;
 
 impl AntennaEngine {
     /// Handles internal command event.
-    pub(crate) fn handle_command_event(&mut self, cmd: AntennaDomainCommand) {
+    pub(crate) fn handle_command_event(&mut self, cmd: AntennaDomainCommand) -> anyhow::Result<()> {
         match cmd {
             // Meeting
             AntennaDomainCommand::StartCall { peer_id, sdp } => {
@@ -26,10 +26,16 @@ impl AntennaEngine {
             ),
 
             // identity
-            AntennaDomainCommand::PublishIdentity => self.publish_identity(),
+            AntennaDomainCommand::PublishIdentity => {
+                self.publish_identity();
+                Ok(())
+            }
 
             // Discovery
-            AntennaDomainCommand::SyncProfile { info } => self.profile.update(info),
+            AntennaDomainCommand::SyncProfile { info } => {
+                self.profile.update(info);
+                Ok(())
+            }
 
             // Group Chat
             AntennaDomainCommand::CreateGroupChat {
@@ -52,7 +58,7 @@ impl AntennaEngine {
                 peer_id,
                 message_id,
                 content,
-            } => (self).handle_command_send_direct_message(peer_id, message_id, content),
+            } => (self).handle_command_send_direct_message(&peer_id, message_id, content),
             AntennaDomainCommand::QuitGroupChat { chat_id } => {
                 (self).handle_command_quit_group_chat(chat_id)
             }

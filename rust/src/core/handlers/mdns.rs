@@ -18,7 +18,9 @@ impl AntennaEngine {
                     self.peers.add_discovery_candidate(peer_id);
 
                     // Triggers Identity exchange
-                    let _ = self.swarm.dial(addr);
+                    if let Err(err) = self.swarm.dial(addr) {
+                        tracing::debug!(peer = %peer_id, %err, "dial failed");
+                    }
                 }
             }
 

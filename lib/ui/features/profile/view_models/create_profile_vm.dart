@@ -1,13 +1,11 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../data/repositories/profile_repository.dart';
-import '../../../../data/service/network_service.dart';
 
 class CreateProfileViewModel extends ChangeNotifier {
-  CreateProfileViewModel(this._profileRepository, this._networkService);
+  CreateProfileViewModel(this._profileRepository);
 
   final ProfileRepository _profileRepository;
-  final NetworkService _networkService;
 
   bool _isSaving = false;
 
@@ -19,10 +17,8 @@ class CreateProfileViewModel extends ChangeNotifier {
 
     _isSaving = true;
     notifyListeners();
-
     try {
-      final profile = await _profileRepository.createProfile(trimmed);
-      _networkService.start(profile.peerId);
+      await _profileRepository.createProfile(trimmed);
       return true;
     } finally {
       _isSaving = false;

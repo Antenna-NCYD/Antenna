@@ -9,6 +9,10 @@ pub enum AntennaSignalingResponse {
 
     // Discovery
     PeerInfo { info: PeerInfo },
+    PeerInfoUnavailable,
+
+    // Group chat
+    GroupChatInviteReceived,
 
     //Direct message
     DirectMessageAcknowledged { message_id: String },

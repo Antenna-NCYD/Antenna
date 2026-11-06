@@ -8,6 +8,8 @@ pub trait CallEventSink: Send + Sync + 'static {
 
 impl CallEventSink for StreamSink<AntennaDomainEvent> {
     fn emit(&self, event: AntennaDomainEvent) {
-        self.add(event).unwrap();
+        if let Err(error) = self.add(event) {
+            tracing::debug!(?error, "event not delivered, Flutter stream closed");
+        }
     }
 }

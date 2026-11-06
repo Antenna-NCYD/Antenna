@@ -7,7 +7,7 @@ impl AntennaEngine {
             Ok(_) => {
                 tracing::debug!("Direct connection upgraded!!");
             }
-            Err(e) => tracing::debug!("Hole punch failed: {}", e),
+            Err(error) => tracing::debug!(%error, "hole punch failed"),
         }
     }
 }

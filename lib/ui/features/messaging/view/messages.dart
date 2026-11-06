@@ -129,23 +129,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final error = widget.viewModel.errorMessage;
-
-    if (error != null && widget.viewModel.messages.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error),
-            TextButton(
-              onPressed: widget.viewModel.loadMessages,
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
-      );
-    }
-
     if (widget.viewModel.messages.isEmpty) {
       return const Center(child: Text('No message yet'));
     }

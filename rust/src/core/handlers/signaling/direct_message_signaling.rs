@@ -21,10 +21,16 @@ impl AntennaEngine {
                 content,
             });
 
-        let _ = self.swarm.behaviour_mut().signaling.send_response(
-            channel,
-            AntennaSignalingResponse::DirectMessageAcknowledged { message_id },
-        );
+        let response = AntennaSignalingResponse::DirectMessageAcknowledged { message_id };
+        if self
+            .swarm
+            .behaviour_mut()
+            .signaling
+            .send_response(channel, response)
+            .is_err()
+        {
+            tracing::debug!(peer = %from_peer_id, "direct message acknowledgement not sent");
+        }
     }
 
     //handles Bob's ACK received by Alice

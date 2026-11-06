@@ -58,10 +58,6 @@ pub enum AntennaDomainEvent {
         name: String,
     },
 
-    GroupChatMessageSent {
-        message_id: String,
-    },
-
     GroupChatMessageReceived {
         message_id: String,
         chat_id: String,

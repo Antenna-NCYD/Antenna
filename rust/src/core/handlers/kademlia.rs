@@ -66,7 +66,7 @@ impl AntennaEngine {
             .condition(PeerCondition::DisconnectedAndNotDialing)
             .build();
         if let Err(err) = self.swarm.dial(opts) {
-            tracing::debug!("Failed to dial DHT provider peer={}: {}", peer, err);
+            tracing::debug!(%peer, %err, "could not dial DHT provider");
             self.peers.remove_discovery_candidate(&peer);
         }
     }
@@ -94,7 +94,7 @@ impl AntennaEngine {
 
             for key in keys {
                 if let Err(err) = kad.start_providing(key) {
-                    tracing::error!("Failed to publish provider: {}", err);
+                    tracing::warn!(%err, "could not publish provider");
                 }
             }
         }
