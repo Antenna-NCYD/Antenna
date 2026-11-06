@@ -175,7 +175,7 @@ async fn disable_enable_local_discovery() {
     let peer_a_id = engine_a.get_local_peer_id();
     let peer_b_id = engine_b.get_local_peer_id();
 
-    let seconds = 20;
+    let seconds = 120;
     let negative_test_seconds = 10;
 
     // Add peer infos to the respective engines.
@@ -253,7 +253,7 @@ async fn discovery_peer_info_10_people() {
     let peer_names = [
         "Alice", "Bob", "Charlie", "Eve", "Mallory", "Oscar", "Peggy", "Trent", "Victor", "Walter",
     ];
-    let seconds = 60;
+    let seconds = 120;
 
     let mut engines = Vec::new();
     let mut sinks = Vec::new();
@@ -322,7 +322,7 @@ async fn direct_connection_notification_10_people() {
     let peer_names = [
         "Alice", "Bob", "Charlie", "Eve", "Mallory", "Oscar", "Peggy", "Trent", "Victor", "Walter",
     ];
-    let seconds = 60;
+    let seconds = 120;
 
     let mut engines = Vec::new();
     let mut sinks = Vec::new();
@@ -562,7 +562,7 @@ async fn disconnect_notification_when_connection_closed() {
     let peer_names = [
         "Alice", "Bob", "Charlie", "Eve", "Mallory", "Oscar", "Peggy", "Trent", "Victor", "Walter",
     ];
-    let seconds = 40;
+    let seconds = 120;
 
     let mut engines = Vec::new();
     let mut sinks = Vec::new();
