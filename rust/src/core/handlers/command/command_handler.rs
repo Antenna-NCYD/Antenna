@@ -70,6 +70,16 @@ impl AntennaEngine {
             AntennaDomainCommand::QuitGroupChat { chat_id } => {
                 (self).handle_command_quit_group_chat(chat_id)
             }
+
+            // General
+            AntennaDomainCommand::ToggleListenners { toggle } => {
+                if toggle {
+                    self.listen_default()
+                } else {
+                    self.stop_listening()
+                }
+            }
+            AntennaDomainCommand::CloseAllConnections => self.close_all_connections(),
         }
     }
 }

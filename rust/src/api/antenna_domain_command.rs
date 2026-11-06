@@ -63,4 +63,10 @@ pub enum AntennaDomainCommand {
         message_id: String,
         content: String,
     },
+
+    // General
+    ToggleListenners {
+        toggle: bool,
+    },
+    CloseAllConnections,
 }

@@ -107,11 +107,12 @@ where
     while start.elapsed() < Duration::from_secs(seconds) {
         {
             let events = sink.events.lock().unwrap();
-            for (peer, event) in peers.iter().zip(events.iter()) {
-                if condition(event, peer) {
-                    // The event is true for at least one peer
-                    return Ok(());
-                }
+            // The event is true for at least one peer
+            if events
+                .iter()
+                .any(|event| peers.iter().any(|peer| condition(event, peer)))
+            {
+                return Ok(());
             }
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -161,7 +162,7 @@ where
     F: Fn(&AntennaDomainEvent, &P) -> bool + Send + Sync + 'static,
 {
     let sink = Arc::clone(sink);
-    let condition = Arc::clone(&condition);
+    let condition = Arc::clone(condition);
     let expected: Vec<P> = peers
         .iter()
         .enumerate()
@@ -178,4 +179,38 @@ where
             }
         }
     })
+}
+
+/// Creates one check per sink
+pub fn make_checks_for_sinks_for_all_other_peers<P, F>(
+    sinks: &[Arc<MockEventSink>],
+    peers: &[P],
+    seconds: u64,
+    condition: F,
+    peer_check_mode: PeerCheckMode,
+) -> Vec<JoinHandle<Result<(), String>>>
+where
+    P: Clone + std::fmt::Debug + Send + Sync + 'static,
+    F: Fn(&AntennaDomainEvent, &P) -> bool + Send + Sync + 'static,
+{
+    let condition = Arc::new(condition);
+    sinks
+        .iter()
+        .map(|sink| {
+            let sink = Arc::clone(sink);
+            let condition = Arc::clone(&condition);
+            let peers = peers.to_vec();
+            tokio::spawn(async move {
+                match peer_check_mode {
+                    PeerCheckMode::AllPeers => {
+                        wait_for_each(&sink, seconds, &peers, |e, peer| condition(e, peer)).await
+                    }
+                    PeerCheckMode::AtLeastOnePeer => {
+                        wait_for_at_least(&sink, seconds, &peers, |e, peer| condition(e, peer))
+                            .await
+                    }
+                }
+            })
+        })
+        .collect()
 }
