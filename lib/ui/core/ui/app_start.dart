@@ -18,6 +18,7 @@ import '../../features/meeting/view_model/meeting_vm.dart';
 import '../../features/profile/view/create_profile.dart';
 import '../../features/profile/view_models/create_profile_vm.dart';
 import 'nav_bar.dart';
+import 'startup_loading.dart';
 
 class AppStart extends StatefulWidget {
   const AppStart({
@@ -71,10 +72,7 @@ class _AppStart extends State<AppStart> {
       future: _startup,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return _startupScreen(
-            'loading',
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
-          );
+          return _startupScreen('loading', const StartupLoading());
         }
         return switch (snapshot.requireData) {
           ProfileRequired() => _startupScreen(
