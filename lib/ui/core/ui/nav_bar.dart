@@ -24,6 +24,12 @@ class _NavBar extends State<NavBar> {
 
   int currentPage = 0;
 
+  final List<({IconData icon, String label})> destinations = const [
+    (icon: Icons.home_rounded, label: "Home"),
+    (icon: Icons.wifi_find, label: "Discovery"),
+    (icon: Icons.settings_rounded, label: "Settings"),
+  ];
+
   @override
   void dispose() {
     _discoveryRepository.dispose();
@@ -50,30 +56,67 @@ class _NavBar extends State<NavBar> {
     ];
   }
 
+  void _selectPage(int value) {
+    setState(() {
+      currentPage = value;
+    });
+  }
+
+  Widget _buildSideMenu() {
+    final colors = Theme.of(context).colorScheme;
+
+    return Material(
+      color: colors.surfaceContainerLow,
+      child: SizedBox(
+        width: 220,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              for (int i = 0; i < destinations.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: ListTile(
+                    leading: Icon(destinations[i].icon),
+                    title: Text(destinations[i].label),
+                    selected: currentPage == i,
+                    selectedTileColor: colors.secondaryContainer,
+                    selectedColor: colors.onSecondaryContainer,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    onTap: () => _selectPage(i),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+
+    if (isWide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            _buildSideMenu(),
+            Expanded(child: pages[currentPage]),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: pages[currentPage],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentPage,
-        onTap: (value) {
-          setState(() {
-            currentPage = value;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
-            label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.wifi_find),
-            label: "Discovery",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings_rounded),
-            label: "Settings",
-          ),
+        onTap: _selectPage,
+        items: [
+          for (final d in destinations)
+            BottomNavigationBarItem(icon: Icon(d.icon), label: d.label),
         ],
       ),
     );
