@@ -304,12 +304,7 @@ async fn discovery_peer_info_10_people() {
     }
 
     // Wait for all checks to complete.
-    for (name, check) in peer_names.iter().zip(checks) {
-        check
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not discover everyone: {e}"));
-    }
+    futures::future::try_join_all(checks).await.unwrap();
 
     drop(senders);
 }
@@ -386,18 +381,12 @@ async fn direct_connection_notification_10_people() {
     }
 
     // Wait for all checks to complete.
-    for (name, check_peer_info) in peer_names.iter().zip(checks_peer_infos) {
-        check_peer_info
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not discover everyone: {e}"));
-    }
-    for (name, check_direct_connection) in peer_names.iter().zip(checks_direct_connections) {
-        check_direct_connection
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not establish direct connections: {e}"));
-    }
+    futures::future::try_join_all(checks_peer_infos)
+        .await
+        .unwrap();
+    futures::future::try_join_all(checks_direct_connections)
+        .await
+        .unwrap();
 
     drop(senders);
 }
@@ -626,24 +615,17 @@ async fn disconnect_notification_when_connection_closed() {
     }
 
     // Wait for all checks to complete.
-    for (name, check_peer_info) in peer_names.iter().zip(checks_peer_infos) {
-        check_peer_info
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not discover everyone: {e}"));
-    }
-    for (name, check_direct_connection) in peer_names.iter().zip(checks_direct_connections) {
-        check_direct_connection
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not establish direct connections: {e}"));
-    }
+    futures::future::try_join_all(checks_peer_infos)
+        .await
+        .unwrap();
+    futures::future::try_join_all(checks_direct_connections)
+        .await
+        .unwrap();
 
     // -- Stop listening, disable mdns, and close connection for half of the peers --
-    let (first_half_sinks, second_half_sinks) = sinks.split_at(peer_ids.len() / 2);
-    let (first_half_peer_id, second_half_peer_id) = peer_ids.split_at(peer_ids.len() / 2);
-    let (first_half_senders, second_half_senders) = senders.split_at(peer_ids.len() / 2);
-    let (fist_half_peer_names, second_half_peer_names) = peer_names.split_at(peer_names.len() / 2);
+    let (_, second_half_sinks) = sinks.split_at(peer_ids.len() / 2);
+    let (first_half_peer_id, _) = peer_ids.split_at(peer_ids.len() / 2);
+    let (first_half_senders, _) = senders.split_at(peer_ids.len() / 2);
 
     // Only the second half of peers (still online) must notice the first half going away.
     let checks_disconnect_notification = test_engine::make_checks_for_sinks_for_all_other_peers(
@@ -668,15 +650,9 @@ async fn disconnect_notification_when_connection_closed() {
     }
 
     // Wait for checks to complete
-    for (name, checks_disconnect_notification) in second_half_peer_names
-        .iter()
-        .zip(checks_disconnect_notification)
-    {
-        checks_disconnect_notification
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not report a disconnect notification: {e}"));
-    }
+    futures::future::try_join_all(checks_disconnect_notification)
+        .await
+        .unwrap();
 
     drop(senders);
 }
