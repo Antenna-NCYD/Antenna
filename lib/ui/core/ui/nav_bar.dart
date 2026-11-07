@@ -1,4 +1,5 @@
 import 'package:antenna/data/repositories/group_repository.dart';
+import 'package:antenna/ui/features/settings/view/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/repositories/contacts_repository.dart';
@@ -45,6 +46,7 @@ class _NavBar extends State<NavBar> {
     pages = [
       Home(contactsViewModel: _contactsViewModel),
       Discovery(discoveryViewModel: _discoveryRepository),
+      const Settings(),
     ];
   }
 
@@ -67,6 +69,10 @@ class _NavBar extends State<NavBar> {
           BottomNavigationBarItem(
             icon: Icon(Icons.wifi_find),
             label: "Discovery",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings_rounded),
+            label: "Settings",
           ),
         ],
       ),
