@@ -1,4 +1,6 @@
-use crate::core::tokio_runtime::init_runtime;
+use std::sync::Once;
+
+static PANIC_LOGGING: Once = Once::new();
 
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
@@ -10,7 +12,15 @@ pub fn init_app() {
         tracing::debug!("Rustls crypto provider already installed; keeping it");
     }
 
-    init_runtime();
+    PANIC_LOGGING.call_once(log_panics);
+}
+
+fn log_panics() {
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        tracing::error!(%info, "panic");
+        default_hook(info);
+    }));
 }
 
 #[test]

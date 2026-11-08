@@ -1,5 +1,6 @@
 import 'package:antenna/data/service/database/app_database.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
+import 'package:drift/drift.dart' show InsertMode;
 import 'package:antenna/domain/models/group_chat.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:logging/logging.dart';
@@ -13,11 +14,8 @@ import '../service/network_service.dart';
 
 class GroupRepository extends ChangeNotifier {
   GroupRepository(this._db, this._networkService) {
-    _networkService.on<GroupChatJoinedEvent>(this, _handleAddedToGroup);
-    _networkService.on<GroupChatMessageReceivedEvent>(
-      this,
-      _handleMessageReceived,
-    );
+    _networkService.on<GroupChatJoinedEvent>(_handleAddedToGroup);
+    _networkService.on<GroupChatMessageReceivedEvent>(_handleMessageReceived);
   }
 
   final Logger _logger = Logger('antenna.group.repository');
@@ -28,6 +26,7 @@ class GroupRepository extends ChangeNotifier {
   Future<void> _handleAddedToGroup(GroupChatJoinedEvent event) async {
     await _db.managers.groupChats.create(
       (groupChat) => groupChat(chatId: event.chatId, name: event.name),
+      mode: InsertMode.insertOrReplace,
     );
     notifyListeners();
   }
@@ -42,17 +41,18 @@ class GroupRepository extends ChangeNotifier {
       config: V4Options(null, CryptoRNG()),
     ); // on utilise v4 parce que c'est un crypto random
 
-    await _db.managers.groupChats.create(
-      (groupChat) => groupChat(chatId: chatID, name: groupName),
-    );
-
-    return _networkService.send(
+    await _networkService.send(
       CreateGroupChatCommand(
         chatId: chatID,
         peerIds: peerIds,
         chatName: groupName,
       ),
     );
+
+    await _db.managers.groupChats.create(
+      (groupChat) => groupChat(chatId: chatID, name: groupName),
+    );
+    notifyListeners();
   }
 
   Future<void> publishMessage(String chatID, String messageContent) async {
@@ -97,11 +97,5 @@ class GroupRepository extends ChangeNotifier {
     final rows = await _db.managers.groupChats.get();
 
     _groups = rows.map((row) => row.toDomain()).toList();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    return _networkService.off(this);
   }
 }

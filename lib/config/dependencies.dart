@@ -14,14 +14,14 @@ import '../data/repositories/profile_repository.dart';
 import '../data/service/database/app_database.dart';
 import '../data/service/network_service.dart';
 import '../data/rust/api/antenna_config.dart';
-import '../data/rust/api/antenna_initiator.dart';
 import 'environment.dart';
 
 List<SingleChildWidget> providers({
   required AppConfig config,
   required AppDatabase database,
-  required AntennaInitiator initiator,
   required AntennaConfig antennaConfig,
+  required ProfileRepository profileRepository,
+  required NetworkService networkService,
 }) => [
   Provider.value(value: config),
   Provider.value(value: antennaConfig),
@@ -35,7 +35,11 @@ List<SingleChildWidget> providers({
   ),
   Provider(create: (context) => ExampleRepository(context.read())),
   Provider(create: (context) => MessagesService()),
-  Provider(create: (context) => NetworkService(initiator), lazy: false),
+  Provider(
+    create: (context) => networkService,
+    dispose: (context, service) => service.dispose(),
+    lazy: false,
+  ),
   Provider(create: (context) => WebRTCService(), lazy: false),
   ListenableProvider(
     create: (context) => DiscoveryRepository(context.read()),
@@ -46,10 +50,7 @@ List<SingleChildWidget> providers({
     create: (context) => MeetingRepository(context.read(), context.read()),
     lazy: false,
   ),
-  Provider(
-    create: (context) =>
-        ProfileRepository(context.read(), context.read(), context.read()),
-  ),
+  Provider.value(value: profileRepository),
   ChangeNotifierProvider<MessagesRepository>(
     create: (context) => MessagesRepository(
       context.read<MessagesService>(),

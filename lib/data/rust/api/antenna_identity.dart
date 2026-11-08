@@ -11,3 +11,11 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 Future<String> createIdentity({required AntennaConfig config}) =>
     RustLib.instance.api.crateApiAntennaIdentityCreateIdentity(config: config);
+
+Future<bool> hasIdentity({
+  required AntennaConfig config,
+  required String peerId,
+}) => RustLib.instance.api.crateApiAntennaIdentityHasIdentity(
+  config: config,
+  peerId: peerId,
+);

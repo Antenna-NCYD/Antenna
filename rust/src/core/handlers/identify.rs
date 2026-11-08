@@ -23,7 +23,9 @@ impl AntennaEngine {
 
                         for addr in info.listen_addrs.iter() {
                             if is_not_localhost(addr) {
-                                let _ = self.swarm.dial(addr.clone());
+                                if let Err(err) = self.swarm.dial(addr.clone()) {
+                                    tracing::debug!(peer = %peer_id, %addr, %err, "dial failed");
+                                }
                             }
                         }
                     }
@@ -64,7 +66,9 @@ impl AntennaEngine {
                             peer_id,
                             info.agent_version
                         );
-                        let _ = self.swarm.disconnect_peer_id(peer_id);
+                        if self.swarm.disconnect_peer_id(peer_id).is_err() {
+                            tracing::debug!(peer = %peer_id, "peer already disconnected");
+                        }
                         return;
                     }
                 }

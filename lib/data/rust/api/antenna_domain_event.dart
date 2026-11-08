@@ -60,9 +60,6 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
     required String chatId,
     required String name,
   }) = AntennaDomainEvent_GroupChatJoined;
-  const factory AntennaDomainEvent.groupChatMessageSent({
-    required String messageId,
-  }) = AntennaDomainEvent_GroupChatMessageSent;
   const factory AntennaDomainEvent.groupChatMessageReceived({
     required String messageId,
     required String chatId,

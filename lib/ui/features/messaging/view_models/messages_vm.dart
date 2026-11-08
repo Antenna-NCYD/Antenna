@@ -28,12 +28,10 @@ class MessagesViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _isSending = false;
   bool _disposed = false;
-  String? _errorMessage;
 
   List<ChatMessage> get messages => _messages;
   bool get isLoading => _isLoading;
   bool get isSending => _isSending;
-  String? get errorMessage => _errorMessage;
 
   void _onMessagesChanged() {
     if (_disposed) {
@@ -46,18 +44,12 @@ class MessagesViewModel extends ChangeNotifier {
 
   Future<void> loadMessages() async {
     _isLoading = true;
-    _errorMessage = null;
     notifyListeners();
 
-    try {
-      _messages = messagesRepository.messagesFor(conversationId);
-    } catch (error, stackTrace) {
-      _logger.warning('Failed to load messages', error, stackTrace);
-      _errorMessage = 'Unable to load messages!!';
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    _messages = messagesRepository.messagesFor(conversationId);
+
+    _isLoading = false;
+    notifyListeners();
   }
 
   Future<bool> sendMessage(String userMessage) async {
@@ -77,8 +69,8 @@ class MessagesViewModel extends ChangeNotifier {
       );
 
       return true;
-    } catch (error, stackTrace) {
-      _logger.warning('Failed to send message', error, stackTrace);
+    } on Exception catch (error) {
+      _logger.warning('Failed to send message', error);
       return false;
     } finally {
       _isSending = false;

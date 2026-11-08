@@ -1,119 +1,140 @@
 import 'dart:async';
 
-import 'package:antenna/data/repositories/group_repository.dart';
-import 'package:antenna/data/repositories/meeting_repository.dart';
-import 'package:antenna/domain/models/group_chat.dart';
-import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:flutter/material.dart';
-import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
 
+import '../../../config/app_bootstrapper.dart';
+import '../../../config/dependencies.dart';
+import '../../../config/environment.dart';
+import '../../../config/logging.dart';
+import '../../../data/repositories/group_repository.dart';
+import '../../../data/repositories/meeting_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
-import '../../../data/service/network_service.dart';
+import '../../../data/rust/api/antenna_config.dart';
+import '../../../data/service/database/app_database.dart';
 import '../../../data/service/webrtc_service.dart';
 import '../../features/meeting/view/meeting.dart';
+import '../../features/meeting/view_model/meeting_vm.dart';
 import '../../features/profile/view/create_profile.dart';
 import '../../features/profile/view_models/create_profile_vm.dart';
 import 'nav_bar.dart';
+import 'startup_loading.dart';
 
 class AppStart extends StatefulWidget {
-  const AppStart({super.key});
+  const AppStart({
+    super.key,
+    required this.config,
+    required this.database,
+    required this.antennaConfig,
+    required this.navigator,
+  });
+
+  final AppConfig config;
+  final AppDatabase database;
+  final AntennaConfig antennaConfig;
+  final Widget? navigator;
 
   @override
   State<AppStart> createState() => _AppStart();
 }
 
 class _AppStart extends State<AppStart> {
-  final Logger _logger = Logger('antenna.startup');
-  late final Future<bool> _hasProfile;
-
-  StreamSubscription? _callSubscription;
-
-  late final WebRTCService _webRTCService;
+  late final ProfileRepository _profileRepository;
+  late final AppBootstrapper _bootstrapper;
+  late Future<AppStartup> _startup;
 
   @override
   void initState() {
     super.initState();
-
-    _webRTCService = context.read<WebRTCService>();
-
-    _hasProfile = _startWithExistingProfile(
-      context.read<ProfileRepository>(),
-      context.read<NetworkService>(),
+    _profileRepository = ProfileRepository(
+      widget.database,
+      widget.antennaConfig,
     );
+    _bootstrapper = AppBootstrapper(_profileRepository, widget.antennaConfig);
+    _startup = _start();
+  }
 
-    _subToGroups(
-      context.read<GroupRepository>(),
-      context.read<ProfileRepository>(),
-      context.read<NetworkService>(),
-    );
+  Future<AppStartup> _start() async {
+    try {
+      return await _bootstrapper.start();
+    } catch (error, stackTrace) {
+      return exitOnFatalError('Startup failed', error, stackTrace);
+    }
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _listenForCalls();
-    });
+  void _restart() {
+    setState(() => _startup = _start());
   }
 
   @override
-  void dispose() {
-    _callSubscription?.cancel();
-    super.dispose();
+  Widget build(BuildContext context) {
+    return FutureBuilder<AppStartup>(
+      future: _startup,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return _startupScreen('loading', const StartupLoading());
+        }
+        return switch (snapshot.requireData) {
+          ProfileRequired() => _startupScreen(
+            'profile-creation',
+            CreateProfile(
+              createProfileViewModel: CreateProfileViewModel(
+                _profileRepository,
+              ),
+              onProfileCreated: _restart,
+            ),
+          ),
+          EngineReady(:final networkService) => MultiProvider(
+            providers: providers(
+              config: widget.config,
+              database: widget.database,
+              antennaConfig: widget.antennaConfig,
+              profileRepository: _profileRepository,
+              networkService: networkService,
+            ),
+            child: widget.navigator,
+          ),
+        };
+      },
+    );
   }
 
-  Future<bool> _startWithExistingProfile(
-    ProfileRepository profileRepository,
-    NetworkService networkService,
-  ) async {
-    final profile = await profileRepository.getProfile();
-    if (profile == null) {
-      _logger.fine('No profile found, showing profile creation');
-      return false;
-    }
-
-    _logger.fine('Profile found, checking identity');
-    if (!await networkService.checkStartup(profile.peerId)) {
-      _logger.warning(
-        'No identity found for profile ${profile.peerId}, deleting the profile',
-      );
-      await profileRepository.deleteProfile();
-      return false;
-    }
-
-    await profileRepository.syncWithNetwork(profile);
-    networkService.start(profile.peerId);
-    return true;
+  Widget _startupScreen(String name, Widget screen) {
+    return Navigator(
+      key: ValueKey(name),
+      onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => screen),
+    );
   }
+}
 
-  Future<void> _subToGroups(
-    GroupRepository groupRepository,
-    ProfileRepository profileRepository,
-    NetworkService networkService,
-  ) async {
-    await groupRepository.fetchGroups();
-    List<GroupChat> groups = await groupRepository.getGroups();
+class AppSession extends StatefulWidget {
+  const AppSession({super.key});
 
-    if (groups.isEmpty) {
-      return;
-    }
-    for (var group in groups) {
-      groupRepository.subToGroup(group.chatId);
-    }
-  }
+  @override
+  State<AppSession> createState() => _AppSessionState();
+}
 
-  void _listenForCalls() {
-    _callSubscription = _webRTCService.callState.listen((state) {
+class _AppSessionState extends State<AppSession> {
+  late final StreamSubscription<CallState> _callSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    final webRTCService = context.read<WebRTCService>();
+
+    _subToGroups(context.read<GroupRepository>());
+
+    _callSubscription = webRTCService.callState.listen((state) {
       if (state == CallState.ringing && mounted) {
-        final peerId = _webRTCService.remotePeerId;
-
-        MeetingViewModel meetingVM = MeetingViewModel(
-          context.read<MeetingRepository>(),
-        );
-
+        final peerId = webRTCService.remotePeerId;
         if (peerId != null) {
           Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => Meeting(
-                meetingViewModel: meetingVM,
+                meetingViewModel: MeetingViewModel(
+                  context.read<MeetingRepository>(),
+                ),
                 username: peerId, // FIXME: En attendant
                 peerId: peerId,
                 isIncoming: true,
@@ -125,26 +146,20 @@ class _AppStart extends State<AppStart> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<bool>(
-      future: _hasProfile,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        if (snapshot.data == true) return const NavBar();
-
-        return CreateProfile(
-          createProfileViewModel: CreateProfileViewModel(
-            context.read<ProfileRepository>(),
-            context.read<NetworkService>(),
-          ),
-        );
-      },
-    );
+  Future<void> _subToGroups(GroupRepository groupRepository) async {
+    await groupRepository.fetchGroups();
+    final groups = await groupRepository.getGroups();
+    for (final group in groups) {
+      await groupRepository.subToGroup(group.chatId);
+    }
   }
+
+  @override
+  void dispose() {
+    _callSubscription.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const NavBar();
 }

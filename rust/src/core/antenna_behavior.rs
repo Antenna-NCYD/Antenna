@@ -2,6 +2,7 @@ use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
 use crate::core::connection_keep_alive::KeepAliveBehaviour;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
+use anyhow::Context;
 use libp2p::kad::store::MemoryStore;
 use libp2p::request_response::{json, ProtocolSupport};
 use libp2p::swarm::behaviour::toggle::Toggle;
@@ -72,23 +73,29 @@ impl AntennaBehaviour {
         local_peer_id: &PeerId,
         relay_client: relay::client::Behaviour,
         peers: AntennaPeers,
-    ) -> Self {
+    ) -> anyhow::Result<Self> {
         let identify_config =
             identify::Config::new(ANTENNA_PROTOCOL.to_string(), key_pair.public());
-        let mdns =
-            Some(mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id).unwrap());
+        let mdns = Some(
+            mdns::tokio::Behaviour::new(mdns::Config::default(), *local_peer_id)
+                .context("creating mDNS behaviour")?,
+        );
 
+        let gossipsub_config = gossipsub::ConfigBuilder::default()
+            .build()
+            .context("building gossipsub config")?;
         let gossipsub = gossipsub::Behaviour::new(
             gossipsub::MessageAuthenticity::Signed(key_pair.clone()),
-            gossipsub::ConfigBuilder::default().build().unwrap(),
+            gossipsub_config,
         )
-        .unwrap();
+        .map_err(anyhow::Error::msg)
+        .context("creating gossipsub behaviour")?;
 
         let ping_config = ping::Config::new()
             .with_interval(Duration::from_secs(10))
             .with_timeout(Duration::from_secs(20));
 
-        AntennaBehaviour {
+        Ok(AntennaBehaviour {
             // connection_limits: connection_limits::Behaviour::new(
             //     connection_limits::ConnectionLimits::default()
             //         .with_max_established(Some(MAX_ESTABLISHED_CONNECTIONS))
@@ -114,7 +121,7 @@ impl AntennaBehaviour {
                 request_response::Config::default().with_request_timeout(Duration::from_secs(5)),
             ),
             gossipsub,
-        }
+        })
     }
 
     pub fn make_kademlia(local_peer_id: &PeerId) -> kad::Behaviour<MemoryStore> {
@@ -125,7 +132,9 @@ impl AntennaBehaviour {
         });
         // Fewer parallel dials per query, and no automatic bootstrap every 5 minutes.
         // The engine bootstraps once by itself.
-        kad_config.set_parallelism(NonZeroUsize::new(2).unwrap());
+        if let Some(parallelism) = NonZeroUsize::new(2) {
+            kad_config.set_parallelism(parallelism);
+        }
         kad_config.set_query_timeout(Duration::from_secs(30));
         kad_config.set_periodic_bootstrap_interval(None);
 
