@@ -47,7 +47,7 @@ impl AntennaEngine {
 
     fn handle_dht_provider(&mut self, peer: PeerId) {
         if self.peers.is_antenna_peer(&peer) {
-            self.request_peer_info_after_discovery(&peer);
+            self.request_peer_profile(&peer);
             return;
         }
 

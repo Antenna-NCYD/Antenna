@@ -657,6 +657,85 @@ async fn disconnect_notification_when_connection_closed() {
     drop(senders);
 }
 
+#[tokio::test]
+#[serial]
+async fn restarted_peer_keeps_its_name() {
+    let seconds = 20;
+
+    // Arrange
+    let bob_keypair = libp2p::identity::Keypair::generate_ed25519();
+    let (mut alice_engine, alice_commands, alice_events) = test_engine::setup_engine();
+    let (mut bob_engine, bob_commands, _bob_events) =
+        test_engine::setup_engine_with_keypair(bob_keypair.clone());
+    let bob_peer_id = bob_engine.get_local_peer_id();
+
+    alice_commands
+        .send(AntennaDomainCommand::SyncProfile {
+            info: PeerInfo {
+                display_name: "Alice".to_string(),
+            },
+        })
+        .unwrap();
+    bob_commands
+        .send(AntennaDomainCommand::SyncProfile {
+            info: PeerInfo {
+                display_name: "Bob".to_string(),
+            },
+        })
+        .unwrap();
+    alice_engine.listen_default().unwrap();
+    bob_engine.listen_default().unwrap();
+    tokio::spawn(alice_engine.run());
+    let bob_app = tokio::spawn(bob_engine.run());
+
+    test_engine::wait_for(&alice_events, seconds, |event| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = event {
+            peer_id == &bob_peer_id && info.display_name == "Bob"
+        } else {
+            false
+        }
+    })
+    .await
+    .unwrap();
+
+    // Act
+    bob_app.abort();
+    let _ = bob_app.await;
+    test_engine::wait_for(&alice_events, seconds, |event| {
+        if let AntennaDomainEvent::PeerConnectionStatusChanged { peer_id, status } = event {
+            peer_id == &bob_peer_id && *status == PeerConnectionStatus::Disconnected
+        } else {
+            false
+        }
+    })
+    .await
+    .unwrap();
+    alice_events.events.lock().unwrap().clear();
+
+    let (mut bob_engine, bob_commands, _bob_events) =
+        test_engine::setup_engine_with_keypair(bob_keypair);
+    bob_commands
+        .send(AntennaDomainCommand::SyncProfile {
+            info: PeerInfo {
+                display_name: "Bob".to_string(),
+            },
+        })
+        .unwrap();
+    bob_engine.listen_default().unwrap();
+    tokio::spawn(bob_engine.run());
+
+    // Assert
+    test_engine::wait_for(&alice_events, seconds, |event| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = event {
+            peer_id == &bob_peer_id && info.display_name == "Bob"
+        } else {
+            false
+        }
+    })
+    .await
+    .unwrap();
+}
+
 // Uses the self-hosted kubo DHT server on the local network (see `IPFS` in `antenna_behavior.rs`),
 // never public nodes or relays. Requires that server to be reachable from this machine.
 #[tokio::test]

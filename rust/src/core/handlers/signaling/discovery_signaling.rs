@@ -7,7 +7,7 @@ use libp2p::request_response::ResponseChannel;
 use libp2p::PeerId;
 
 impl AntennaEngine {
-    pub(super) fn handle_discovery_peer_info_request(
+    pub(super) fn handle_profile_request(
         &mut self,
         channel: ResponseChannel<AntennaSignalingResponse>,
     ) {
@@ -27,10 +27,10 @@ impl AntennaEngine {
         }
     }
 
-    pub(super) fn handle_discovery_peer_info_response(&mut self, peer_id: PeerId, info: PeerInfo) {
+    pub(super) fn handle_profile_response(&mut self, peer_id: PeerId, info: PeerInfo) {
         tracing::debug!(peer = %peer_id, "peer info received");
         self.peers
-            .update_exposed_peer_info(&peer_id, info.clone())
+            .update_peer_profile(&peer_id, info.clone())
             .unwrap_or_else(|err| {
                 tracing::warn!(peer = %peer_id, %err, "could not update exposed peer info");
             });
@@ -41,8 +41,8 @@ impl AntennaEngine {
         });
     }
 
-    pub(crate) fn request_peer_info_after_discovery(&mut self, peer: &PeerId) {
-        if self.peers.has_sent_ask_peer_info(peer) {
+    pub(crate) fn request_peer_profile(&mut self, peer: &PeerId) {
+        if self.peers.has_requested_profile(peer) {
             return;
         }
         tracing::debug!("Asking for peer info peer={}", peer);
@@ -57,7 +57,7 @@ impl AntennaEngine {
             .send_request(peer, AntennaSignalingRequest::AskPeerInfo);
 
         self.peers
-            .set_sent_ask_peer_info(peer)
+            .set_profile_requested(peer)
             .unwrap_or_else(|err| {
                 tracing::warn!(%peer, %err, "could not mark the peer info request as sent");
             });
