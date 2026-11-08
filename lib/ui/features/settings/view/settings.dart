@@ -15,6 +15,18 @@ class _Settings extends State<Settings> {
   bool localDiscovery = true;
   bool externalDiscovery = false;
 
+  static const List<String> _microphones = [
+    'Default microphone',
+    'Headset microphone',
+  ];
+
+  static const List<String> _speakers = ['Default speaker', 'Headphones'];
+  static const List<String> _languages = ['English', 'Français'];
+
+  String microphone = _microphones.first;
+  String speaker = _speakers.first;
+  String language = _languages.first;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,7 +43,7 @@ class _Settings extends State<Settings> {
                   ListTile(
                     leading: const CircleAvatar(child: Text('DA')),
                     title: const Text('Username'),
-                    subtitle: const Text('Daniel'),
+                    subtitle: const Text('Daniel007'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () {},
                   ),
@@ -75,10 +87,65 @@ class _Settings extends State<Settings> {
                   ),
                 ],
               ),
+              _SectionCard(
+                title: 'Input / Output',
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.mic_none),
+                    title: const Text('Microphone'),
+                    trailing: _dropdown(
+                      microphone,
+                      _microphones,
+                      (value) => setState(() => microphone = value),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.volume_up_outlined),
+                    title: const Text('Speaker'),
+                    trailing: _dropdown(
+                      speaker,
+                      _speakers,
+                      (value) => setState(() => speaker = value),
+                    ),
+                  ),
+                ],
+              ),
+              _SectionCard(
+                title: 'Language',
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.language),
+                    title: const Text('language'),
+                    trailing: _dropdown(
+                      language,
+                      _languages,
+                      (value) => setState(() => language = value),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _dropdown(
+    String val,
+    List<String> options,
+    void Function(String) onChanged,
+  ) {
+    return DropdownButton<String>(
+      value: val,
+      underline: const SizedBox.shrink(),
+      focusColor: Colors.transparent,
+      items: [
+        for (final option in options)
+          DropdownMenuItem(value: option, child: Text(option)),
+      ],
+      onChanged: (newValue) => onChanged(newValue!),
     );
   }
 }
