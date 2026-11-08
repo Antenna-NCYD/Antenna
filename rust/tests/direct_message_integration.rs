@@ -3,11 +3,9 @@ pub mod shared;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_info::PeerInfo;
-use serial_test::serial;
 use shared::test_engine;
 
 #[tokio::test]
-#[serial]
 async fn direct_message_is_received_by_bob_and_ack_to_alice() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
@@ -34,14 +32,6 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
         })
         .unwrap();
 
-    // Start listening on both engines.
-    engine_alice.listen_default().unwrap();
-    engine_bob.listen_default().unwrap();
-
-    // Spawn both engines to run plainly.
-    tokio::spawn(engine_alice.run());
-    tokio::spawn(engine_bob.run());
-
     println!("Alice = {peer_alice_id}");
     println!("Bob = {peer_bob_id}");
     println!("les 2 engines demarrés! En attente de discovery...\n");
@@ -62,6 +52,14 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
             false
         }
     });
+
+    // Start listening on both engines.
+    engine_alice.listen_default().unwrap();
+    engine_bob.listen_default().unwrap();
+
+    // Spawn both engines to run plainly.
+    tokio::spawn(engine_alice.run());
+    tokio::spawn(engine_bob.run());
 
     tokio::try_join!(alice_knows_bob, bob_knows_alice).unwrap();
     println!("Découverte terminée : Alice et Bob sont connectés.\n");

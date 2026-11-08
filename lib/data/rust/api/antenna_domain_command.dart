@@ -33,6 +33,12 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
       AntennaDomainCommand_PublishIdentity;
   const factory AntennaDomainCommand.syncProfile({required PeerInfo info}) =
       AntennaDomainCommand_SyncProfile;
+  const factory AntennaDomainCommand.toggleLocalDiscovery({
+    required bool toggle,
+  }) = AntennaDomainCommand_ToggleLocalDiscovery;
+  const factory AntennaDomainCommand.toggleExternalDiscovery({
+    required bool toggle,
+  }) = AntennaDomainCommand_ToggleExternalDiscovery;
   const factory AntennaDomainCommand.createGroupChat({
     required String chatId,
     required Set<String> peerIds,
@@ -56,4 +62,8 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
     required String messageId,
     required String content,
   }) = AntennaDomainCommand_SendDirectMessage;
+  const factory AntennaDomainCommand.toggleListenners({required bool toggle}) =
+      AntennaDomainCommand_ToggleListenners;
+  const factory AntennaDomainCommand.closeAllConnections() =
+      AntennaDomainCommand_CloseAllConnections;
 }

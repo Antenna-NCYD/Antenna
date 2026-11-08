@@ -3,11 +3,9 @@ pub mod shared;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_info::PeerInfo;
-use serial_test::serial;
 use shared::test_engine;
 
 #[tokio::test]
-#[serial]
 async fn meeting_calling() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
@@ -34,14 +32,6 @@ async fn meeting_calling() {
         })
         .unwrap();
 
-    // Start listening on both engines.
-    engine_alice.listen_default().unwrap();
-    engine_bob.listen_default().unwrap();
-
-    // Spawn both engines to run plainly.
-    tokio::spawn(engine_alice.run());
-    tokio::spawn(engine_bob.run());
-
     // Let them discover themselves
     let wait2 = test_engine::wait_for(&sink_alice, seconds, |e| {
         if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
@@ -57,6 +47,14 @@ async fn meeting_calling() {
             false
         }
     });
+
+    // Start listening on both engines.
+    engine_alice.listen_default().unwrap();
+    engine_bob.listen_default().unwrap();
+
+    // Spawn both engines to run plainly.
+    tokio::spawn(engine_alice.run());
+    tokio::spawn(engine_bob.run());
 
     tokio::try_join!(wait1, wait2).unwrap();
 
@@ -143,7 +141,6 @@ async fn meeting_calling() {
 }
 
 #[tokio::test]
-#[serial]
 async fn meeting_refuse_call() {
     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
     let (mut engine_bob, _tx_bob, sink_bob) = test_engine::setup_engine();
@@ -169,14 +166,6 @@ async fn meeting_refuse_call() {
         })
         .unwrap();
 
-    // Start listening on both engines.
-    engine_alice.listen_default().unwrap();
-    engine_bob.listen_default().unwrap();
-
-    // Spawn both engines to run plainly.
-    tokio::spawn(engine_alice.run());
-    tokio::spawn(engine_bob.run());
-
     // Let them discover themselves
     let wait1 = test_engine::wait_for(&sink_alice, seconds, |e| {
         if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
@@ -192,6 +181,14 @@ async fn meeting_refuse_call() {
             false
         }
     });
+
+    // Start listening on both engines.
+    engine_alice.listen_default().unwrap();
+    engine_bob.listen_default().unwrap();
+
+    // Spawn both engines to run plainly.
+    tokio::spawn(engine_alice.run());
+    tokio::spawn(engine_bob.run());
 
     tokio::try_join!(wait1, wait2).unwrap();
 
@@ -253,7 +250,6 @@ async fn meeting_refuse_call() {
 }
 
 #[tokio::test]
-#[serial]
 async fn meeting_cancel_call() {
     let (mut engine_alice, _tx_alice, sink_alice) = test_engine::setup_engine();
     let (mut engine_bob, _tx_bob, sink_bob) = test_engine::setup_engine();
@@ -279,6 +275,22 @@ async fn meeting_cancel_call() {
         })
         .unwrap();
 
+    // Let them discover themselves
+    let alice_discovers_bob = test_engine::wait_for(&sink_alice, seconds, |e| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+            *peer_id == peer_bob_id
+        } else {
+            false
+        }
+    });
+    let bob_discovers_alice = test_engine::wait_for(&sink_bob, seconds, |e| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+            *peer_id == peer_alice_id
+        } else {
+            false
+        }
+    });
+
     // Start listening on both engines.
     engine_alice.listen_default().unwrap();
     engine_bob.listen_default().unwrap();
@@ -287,23 +299,7 @@ async fn meeting_cancel_call() {
     tokio::spawn(engine_alice.run());
     tokio::spawn(engine_bob.run());
 
-    // Let them discover themselves
-    let _ = test_engine::wait_for(&sink_alice, seconds, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
-            *peer_id == peer_bob_id
-        } else {
-            false
-        }
-    })
-    .await;
-    let _ = test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
-            *peer_id == peer_alice_id
-        } else {
-            false
-        }
-    })
-    .await;
+    tokio::try_join!(alice_discovers_bob, bob_discovers_alice).unwrap();
 
     // Sequence :
     // 1. Alice is calling Bob

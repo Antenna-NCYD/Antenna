@@ -104,6 +104,17 @@ impl AntennaEngine {
         Ok(())
     }
 
+    pub fn close_all_connections(&mut self) -> anyhow::Result<()> {
+        let peers = self.swarm.connected_peers().cloned().collect::<Vec<_>>();
+
+        for peer in peers {
+            self.swarm.disconnect_peer_id(peer).unwrap_or_else(|_| {
+                tracing::warn!("could not disconnect peer");
+            });
+        }
+        Ok(())
+    }
+
     pub fn toggle_local_discovery(&mut self, trigger: bool) {
         if trigger && !self.is_local_discovery_enabled() {
             match mdns::tokio::Behaviour::new(mdns::Config::default(), *self.swarm.local_peer_id())

@@ -552,6 +552,14 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 };
             }
             6 => {
+                let mut var_toggle = <bool>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::ToggleLocalDiscovery{toggle: var_toggle};
+            }
+            7 => {
+                let mut var_toggle = <bool>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::ToggleExternalDiscovery{toggle: var_toggle};
+            }
+            8 => {
                 let mut var_chatId = <String>::sse_decode(deserializer);
                 let mut var_peerIds = <std::collections::HashSet<String>>::sse_decode(deserializer);
                 let mut var_chatName = <String>::sse_decode(deserializer);
@@ -561,34 +569,41 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
                     chat_name: var_chatName,
                 };
             }
-            7 => {
+            9 => {
                 let mut var_chatId = <String>::sse_decode(deserializer);
                 let mut var_peerIds = <std::collections::HashSet<String>>::sse_decode(deserializer);
                 let mut var_chatName = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::InviteToGroupChat{chat_id: var_chatId, peer_ids: var_peerIds, chat_name: var_chatName};
             }
-            8 => {
+            10 => {
                 let mut var_chatId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::SubToTopic {
                     chat_id: var_chatId,
                 };
             }
-            9 => {
+            11 => {
                 let mut var_chatId = <String>::sse_decode(deserializer);
                 let mut var_content = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::SendGroupChatMessage{chat_id: var_chatId, content: var_content};
             }
-            10 => {
+            12 => {
                 let mut var_chatId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::QuitGroupChat {
                     chat_id: var_chatId,
                 };
             }
-            11 => {
+            13 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
                 let mut var_messageId = <String>::sse_decode(deserializer);
                 let mut var_content = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::SendDirectMessage{peer_id: var_peerId, message_id: var_messageId, content: var_content};
+            }
+            14 => {
+                let mut var_toggle = <bool>::sse_decode(deserializer);
+                return crate::api::antenna_domain_command::AntennaDomainCommand::ToggleListenners{toggle: var_toggle};
+            }
+            15 => {
+                return crate::api::antenna_domain_command::AntennaDomainCommand::CloseAllConnections;
             }
             _ => {
                 unimplemented!("");
@@ -1028,12 +1043,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::Anten
             crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { info } => {
                 [5.into_dart(), info.into_into_dart().into_dart()].into_dart()
             }
+            crate::api::antenna_domain_command::AntennaDomainCommand::ToggleLocalDiscovery {
+                toggle,
+            } => [6.into_dart(), toggle.into_into_dart().into_dart()].into_dart(),
+            crate::api::antenna_domain_command::AntennaDomainCommand::ToggleExternalDiscovery {
+                toggle,
+            } => [7.into_dart(), toggle.into_into_dart().into_dart()].into_dart(),
             crate::api::antenna_domain_command::AntennaDomainCommand::CreateGroupChat {
                 chat_id,
                 peer_ids,
                 chat_name,
             } => [
-                6.into_dart(),
+                8.into_dart(),
                 chat_id.into_into_dart().into_dart(),
                 peer_ids.into_into_dart().into_dart(),
                 chat_name.into_into_dart().into_dart(),
@@ -1044,38 +1065,44 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::Anten
                 peer_ids,
                 chat_name,
             } => [
-                7.into_dart(),
+                9.into_dart(),
                 chat_id.into_into_dart().into_dart(),
                 peer_ids.into_into_dart().into_dart(),
                 chat_name.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::api::antenna_domain_command::AntennaDomainCommand::SubToTopic { chat_id } => {
-                [8.into_dart(), chat_id.into_into_dart().into_dart()].into_dart()
+                [10.into_dart(), chat_id.into_into_dart().into_dart()].into_dart()
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::SendGroupChatMessage {
                 chat_id,
                 content,
             } => [
-                9.into_dart(),
+                11.into_dart(),
                 chat_id.into_into_dart().into_dart(),
                 content.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::api::antenna_domain_command::AntennaDomainCommand::QuitGroupChat { chat_id } => {
-                [10.into_dart(), chat_id.into_into_dart().into_dart()].into_dart()
+                [12.into_dart(), chat_id.into_into_dart().into_dart()].into_dart()
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::SendDirectMessage {
                 peer_id,
                 message_id,
                 content,
             } => [
-                11.into_dart(),
+                13.into_dart(),
                 peer_id.into_into_dart().into_dart(),
                 message_id.into_into_dart().into_dart(),
                 content.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::api::antenna_domain_command::AntennaDomainCommand::ToggleListenners {
+                toggle,
+            } => [14.into_dart(), toggle.into_into_dart().into_dart()].into_dart(),
+            crate::api::antenna_domain_command::AntennaDomainCommand::CloseAllConnections => {
+                [15.into_dart()].into_dart()
+            }
             _ => {
                 unimplemented!("");
             }
@@ -1457,12 +1484,24 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 <i32>::sse_encode(5, serializer);
                 <crate::api::model::peer_info::PeerInfo>::sse_encode(info, serializer);
             }
+            crate::api::antenna_domain_command::AntennaDomainCommand::ToggleLocalDiscovery {
+                toggle,
+            } => {
+                <i32>::sse_encode(6, serializer);
+                <bool>::sse_encode(toggle, serializer);
+            }
+            crate::api::antenna_domain_command::AntennaDomainCommand::ToggleExternalDiscovery {
+                toggle,
+            } => {
+                <i32>::sse_encode(7, serializer);
+                <bool>::sse_encode(toggle, serializer);
+            }
             crate::api::antenna_domain_command::AntennaDomainCommand::CreateGroupChat {
                 chat_id,
                 peer_ids,
                 chat_name,
             } => {
-                <i32>::sse_encode(6, serializer);
+                <i32>::sse_encode(8, serializer);
                 <String>::sse_encode(chat_id, serializer);
                 <std::collections::HashSet<String>>::sse_encode(peer_ids, serializer);
                 <String>::sse_encode(chat_name, serializer);
@@ -1472,25 +1511,25 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 peer_ids,
                 chat_name,
             } => {
-                <i32>::sse_encode(7, serializer);
+                <i32>::sse_encode(9, serializer);
                 <String>::sse_encode(chat_id, serializer);
                 <std::collections::HashSet<String>>::sse_encode(peer_ids, serializer);
                 <String>::sse_encode(chat_name, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::SubToTopic { chat_id } => {
-                <i32>::sse_encode(8, serializer);
+                <i32>::sse_encode(10, serializer);
                 <String>::sse_encode(chat_id, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::SendGroupChatMessage {
                 chat_id,
                 content,
             } => {
-                <i32>::sse_encode(9, serializer);
+                <i32>::sse_encode(11, serializer);
                 <String>::sse_encode(chat_id, serializer);
                 <String>::sse_encode(content, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::QuitGroupChat { chat_id } => {
-                <i32>::sse_encode(10, serializer);
+                <i32>::sse_encode(12, serializer);
                 <String>::sse_encode(chat_id, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::SendDirectMessage {
@@ -1498,10 +1537,19 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 message_id,
                 content,
             } => {
-                <i32>::sse_encode(11, serializer);
+                <i32>::sse_encode(13, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(message_id, serializer);
                 <String>::sse_encode(content, serializer);
+            }
+            crate::api::antenna_domain_command::AntennaDomainCommand::ToggleListenners {
+                toggle,
+            } => {
+                <i32>::sse_encode(14, serializer);
+                <bool>::sse_encode(toggle, serializer);
+            }
+            crate::api::antenna_domain_command::AntennaDomainCommand::CloseAllConnections => {
+                <i32>::sse_encode(15, serializer);
             }
             _ => {
                 unimplemented!("");
