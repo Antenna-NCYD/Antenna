@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:antenna/data/repositories/profile_repository.dart';
+import 'package:antenna/domain/models/profile.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -9,8 +12,14 @@ class Settings extends StatefulWidget {
 }
 
 class _Settings extends State<Settings> {
-  // TODO: temporary values that will be replaced when the page is connected to the true profile.
-  static const String _peerId = '12D3KooWQ8fZ88888fQz';
+  // TODO: temporary values will be replaced when the page is connected.
+  Future<Profile?>? _profileFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _profileFuture = context.read<ProfileRepository>().getProfile();
+  }
 
   bool localDiscovery = true;
   bool externalDiscovery = false;
@@ -37,33 +46,78 @@ class _Settings extends State<Settings> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              _SectionCard(
-                title: 'Profile',
-                children: [
-                  ListTile(
-                    leading: const CircleAvatar(child: Text('DA')),
-                    title: const Text('Username'),
-                    subtitle: const Text('Daniel007'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {},
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.badge_outlined),
-                    title: const Text('Identifier (peer_id)'),
-                    subtitle: const Text(_peerId),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.copy),
-                      tooltip: 'Copy',
-                      onPressed: () {
-                        Clipboard.setData(const ClipboardData(text: _peerId));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Peer ID copied')),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+              FutureBuilder<Profile?>(
+                future: _profileFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const _SectionCard(
+                      title: 'Profile',
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                      ],
+                    );
+                  }
+
+                  final profile = snapshot.data;
+
+                  if (snapshot.hasError || profile == null) {
+                    return const _SectionCard(
+                      title: 'Profile',
+                      children: [
+                        ListTile(
+                          leading: Icon(Icons.error_outline),
+                          title: Text('Unable to load this profile'),
+                        ),
+                      ],
+                    );
+                  }
+                  final name = profile.displayName.trim();
+
+                  return _SectionCard(
+                    title: 'Profile',
+                    children: [
+                      ListTile(
+                        leading: CircleAvatar(
+                          child: Text(
+                            name.isEmpty
+                                ? '?'
+                                : name.characters.first.toUpperCase(),
+                          ),
+                        ),
+                        title: const Text('Username'),
+                        subtitle: Text(profile.displayName),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.badge_outlined),
+                        title: const Text('Identifier (peer_id)'),
+                        subtitle: Text(
+                          profile.peerId,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.copy),
+                          tooltip: 'Copy peer ID',
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: profile.peerId),
+                            );
+
+                            if (!context.mounted) return;
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Peer ID copied')),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
               _SectionCard(
                 title: 'Discovery',
