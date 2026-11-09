@@ -299,6 +299,10 @@ class $ConversationsTable extends Conversations
         DriftSqlType.string,
         data['${effectivePrefix}destination_id'],
       )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
       lastMessageAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_message_at'],
@@ -416,8 +420,7 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
   }
 }
 
-class $MessagesTable extends Messages
-    with TableInfo<$MessagesTable, ChatMessage> {
+class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -515,7 +518,7 @@ class $MessagesTable extends Messages
   static const String $name = 'messages';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ChatMessage> instance, {
+    Insertable<Message> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -572,9 +575,9 @@ class $MessagesTable extends Messages
   @override
   Set<GeneratedColumn> get $primaryKey => {id, senderId};
   @override
-  ChatMessage map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Message map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ChatMessage(
+    return Message(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -617,7 +620,7 @@ class $MessagesTable extends Messages
       const EnumNameConverter<MessageStatus>(MessageStatus.values);
 }
 
-class MessagesCompanion extends UpdateCompanion<ChatMessage> {
+class MessagesCompanion extends UpdateCompanion<Message> {
   final Value<String> id;
   final Value<String> conversationId;
   final Value<String> senderId;
@@ -651,7 +654,7 @@ class MessagesCompanion extends UpdateCompanion<ChatMessage> {
        content = Value(content),
        sentAt = Value(sentAt),
        status = Value(status);
-  static Insertable<ChatMessage> custom({
+  static Insertable<Message> custom({
     Expression<String>? id,
     Expression<String>? conversationId,
     Expression<String>? senderId,
@@ -1813,8 +1816,9 @@ final class $$ConversationsTableReferences
     super.$_typedResult,
   );
 
-  static MultiTypedResultKey<$MessagesTable, List<ChatMessage>>
-  _messagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+  static MultiTypedResultKey<$MessagesTable, List<Message>> _messagesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
     db.messages,
     aliasName: 'conversations__id__messages__conversation_id',
   );
@@ -2059,7 +2063,7 @@ class $$ConversationsTableTableManager
                     await $_getPrefetchedDataByColumns<
                       Conversation,
                       $ConversationsTable,
-                      ChatMessage,
+                      Message,
                       $MessagesTable
                     >(
                       currentTable: table,
@@ -2121,7 +2125,7 @@ typedef $$MessagesTableUpdateCompanionBuilder =
     });
 
 final class $$MessagesTableReferences
-    extends BaseReferences<_$AppDatabase, $MessagesTable, ChatMessage> {
+    extends BaseReferences<_$AppDatabase, $MessagesTable, Message> {
   $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $ConversationsTable _conversationIdTable(_$AppDatabase db) => db
@@ -2326,14 +2330,14 @@ class $$MessagesTableTableManager
         RootTableManager<
           _$AppDatabase,
           $MessagesTable,
-          ChatMessage,
+          Message,
           $$MessagesTableFilterComposer,
           $$MessagesTableOrderingComposer,
           $$MessagesTableAnnotationComposer,
           $$MessagesTableCreateCompanionBuilder,
           $$MessagesTableUpdateCompanionBuilder,
-          (ChatMessage, $$MessagesTableReferences),
-          ChatMessage,
+          (Message, $$MessagesTableReferences),
+          Message,
           PrefetchHooks Function({bool conversationId})
         > {
   $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
@@ -2390,7 +2394,7 @@ class $$MessagesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$MessagesTable, ChatMessage>(table),
+                  e.readTable<$MessagesTable, Message>(table),
                   $$MessagesTableReferences(db, table, e),
                 ),
               )
@@ -2444,14 +2448,14 @@ typedef $$MessagesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $MessagesTable,
-      ChatMessage,
+      Message,
       $$MessagesTableFilterComposer,
       $$MessagesTableOrderingComposer,
       $$MessagesTableAnnotationComposer,
       $$MessagesTableCreateCompanionBuilder,
       $$MessagesTableUpdateCompanionBuilder,
-      (ChatMessage, $$MessagesTableReferences),
-      ChatMessage,
+      (Message, $$MessagesTableReferences),
+      Message,
       PrefetchHooks Function({bool conversationId})
     >;
 typedef $$ProfilesTableCreateCompanionBuilder =

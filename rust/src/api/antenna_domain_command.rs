@@ -30,31 +30,34 @@ pub enum AntennaDomainCommand {
     },
 
     // Group Chat
-    CreateGroupChat {
-        chat_id: String,
+    CreateGroup {
+        conversation_id: String,
         peer_ids: HashSet<String>,
-        chat_name: String,
+        name: String,
     },
-    InviteToGroupChat {
-        chat_id: String,
+    InviteToGroup {
+        conversation_id: String,
         peer_ids: HashSet<String>,
-        chat_name: String,
+        name: String,
     },
     SubToTopic {
-        chat_id: String,
+        conversation_id: String,
     },
-    SendGroupChatMessage {
-        chat_id: String,
+    SendGroupMessage {
+        conversation_id: String,
         content: String,
+        sent_at: i64, // UTC
     },
-    QuitGroupChat {
-        chat_id: String,
+    QuitGroup {
+        conversation_id: String,
     },
 
     //Direct message
-    SendDirectMessage {
+    SendPrivateMessage {
         peer_id: String,
+        conversation_id: String,
         message_id: String,
         content: String,
+        sent_at: i64, // UTC
     },
 }

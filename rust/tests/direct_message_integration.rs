@@ -79,7 +79,7 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
     println!("Alice envoie le messsage à Bob: {:?}", content);
 
     _tx_alice
-        .send(AntennaDomainCommand::SendDirectMessage {
+        .send(AntennaDomainCommand::SendPrivateMessage {
             peer_id: peer_bob_id.to_string(),
             message_id: message_id.clone(),
             content: content.clone(),
@@ -88,7 +88,7 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
 
     //Bob is notified that Alice's message has arrived
     let bob_received_message = test_engine::wait_for(&sink_bob, seconds, |event| {
-        if let AntennaDomainEvent::DirectMessageReceived {
+        if let AntennaDomainEvent::PrivateMessageReceived {
             peer_id,
             message_id: received_message_id,
             content: received_content,
@@ -106,7 +106,7 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
 
     //Alice receive the confirmation that the message has reached Bob
     let alice_received_ack = test_engine::wait_for(&sink_alice, seconds, |event| {
-        if let AntennaDomainEvent::DirectMessageAcknowledged {
+        if let AntennaDomainEvent::PrivateMessageAcknowledged {
             peer_id,
             message_id: ack_message_id,
         } = event

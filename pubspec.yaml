@@ -50,6 +50,7 @@ dependencies:
   uuid: ^4.6.0
   flutter_webrtc: ^1.6.3
   similarity: ^0.2.1
+  crypto: ^3.0.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

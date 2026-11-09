@@ -1,4 +1,5 @@
 import 'package:antenna/data/repositories/contacts_repository.dart';
+import 'package:antenna/data/repositories/conversation_repository.dart';
 import 'package:antenna/data/repositories/group_repository.dart';
 import 'package:antenna/data/service/contacts_service.dart';
 import 'package:antenna/data/service/group_service.dart';
@@ -34,6 +35,15 @@ List<SingleChildWidget> providers({
   Provider(
     create: (context) => ContactsRepository(context.read()),
   ),
+  Provider(
+    create: (context) => ConversationRepository(context.read(), context.read()),
+  ),
+  Provider(
+    create: (context) => PrivateMessageSender(context.read()),
+  ),
+  Provider(
+    create: (context) => GroupMessageSender(context.read()),
+  ),
   Provider(create: (context) => ExampleRepository(context.read())),
   Provider(create: (context) => MessagesService()),
   Provider(
@@ -53,11 +63,11 @@ List<SingleChildWidget> providers({
   ),
   Provider(
     create: (context) =>
-        DirectMessageSender(context.read(), context.read()),
+        PrivateMessageSender(context.read()),
   ),
   Provider(
     create: (context) =>
-        GroupMessageSender(context.read(), context.read()),
+        GroupMessageSender(context.read()),
   ),
   Provider(
     create: (context) =>

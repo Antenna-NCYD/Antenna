@@ -10,44 +10,40 @@ import '../rust/api/antenna_domain_command.dart';
 enum ConversationType { private, group }
 enum MessageStatus { sending, sent, failed, received }
 
-class Message {
-  const Message({required this.id, required this.conversationId, required this.content});
-  final String id;
-  final String conversationId;
-  final String content;
-}
-
 abstract interface class MessageSender<T extends MessageDestination> {
   Future<void> send(T destination, Message message);
 }
 
-class DirectMessageSender implements MessageSender<PrivateDestination> {
-  DirectMessageSender(this._networkService, this._messagesService, this._profileRepository);
+class PrivateMessageSender implements MessageSender<PrivateDestination> {
+  PrivateMessageSender(this._networkService);
   final NetworkService _networkService;
-  final MessagesService _messagesService;
-  final ProfileRepository _profileRepository;
 
   @override
   Future<void> send(PrivateDestination destination, Message message) async {
     await _networkService.send(
-      AntennaDomainCommand.sendDirectMessage(
+      SendPrivateMessageCommand(
         peerId: destination.peerId,
+        conversationId: message.conversationId,
         messageId: message.id,
         content: message.content,
+        sentAt: message.sentAt.millisecondsSinceEpoch,
       ),
     );
   }
 }
 
 class GroupMessageSender implements MessageSender<GroupDestination> {
-  GroupMessageSender(this._networkService, this._messagesService);
+  GroupMessageSender(this._networkService);
   final NetworkService _networkService;
-  final MessagesService _messagesService;
 
   @override
   Future<void> send(GroupDestination destination, Message message) async {
     await _networkService.send(
-      SendGroupChatMessageCommand(chatId: destination.topicId, content: message.content),
+      SendGroupMessageCommand(
+        conversationId: message.conversationId,
+        content: message.content,
+        sentAt: message.sentAt.millisecondsSinceEpoch,
+      ),
     );
   }
 }
@@ -55,7 +51,7 @@ class GroupMessageSender implements MessageSender<GroupDestination> {
 class MessageDispatcher {
   MessageDispatcher(this._groupMessageSender, this._directMessageSender);
   final GroupMessageSender _groupMessageSender;
-  final DirectMessageSender _directMessageSender;
+  final PrivateMessageSender _directMessageSender;
 
   Future<void> send(Conversation conversation, Message message) async {
     return switch(conversation.destination) {

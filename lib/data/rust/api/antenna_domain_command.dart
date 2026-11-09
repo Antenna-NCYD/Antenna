@@ -33,27 +33,32 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
       AntennaDomainCommand_PublishIdentity;
   const factory AntennaDomainCommand.syncProfile({required PeerInfo info}) =
       AntennaDomainCommand_SyncProfile;
-  const factory AntennaDomainCommand.createGroupChat({
-    required String chatId,
+  const factory AntennaDomainCommand.createGroup({
+    required String conversationId,
     required Set<String> peerIds,
-    required String chatName,
-  }) = AntennaDomainCommand_CreateGroupChat;
-  const factory AntennaDomainCommand.inviteToGroupChat({
-    required String chatId,
+    required String name,
+  }) = AntennaDomainCommand_CreateGroup;
+  const factory AntennaDomainCommand.inviteToGroup({
+    required String conversationId,
     required Set<String> peerIds,
-    required String chatName,
-  }) = AntennaDomainCommand_InviteToGroupChat;
-  const factory AntennaDomainCommand.subToTopic({required String chatId}) =
-      AntennaDomainCommand_SubToTopic;
-  const factory AntennaDomainCommand.sendGroupChatMessage({
-    required String chatId,
+    required String name,
+  }) = AntennaDomainCommand_InviteToGroup;
+  const factory AntennaDomainCommand.subToTopic({
+    required String conversationId,
+  }) = AntennaDomainCommand_SubToTopic;
+  const factory AntennaDomainCommand.sendGroupMessage({
+    required String conversationId,
     required String content,
-  }) = AntennaDomainCommand_SendGroupChatMessage;
-  const factory AntennaDomainCommand.quitGroupChat({required String chatId}) =
-      AntennaDomainCommand_QuitGroupChat;
-  const factory AntennaDomainCommand.sendDirectMessage({
+    required PlatformInt64 sentAt,
+  }) = AntennaDomainCommand_SendGroupMessage;
+  const factory AntennaDomainCommand.quitGroup({
+    required String conversationId,
+  }) = AntennaDomainCommand_QuitGroup;
+  const factory AntennaDomainCommand.sendPrivateMessage({
     required String peerId,
+    required String conversationId,
     required String messageId,
     required String content,
-  }) = AntennaDomainCommand_SendDirectMessage;
+    required PlatformInt64 sentAt,
+  }) = AntennaDomainCommand_SendPrivateMessage;
 }

@@ -19,14 +19,14 @@ class Conversation {
     required this.id,
     required this.type,
     required this.destinationId,
-    this.title,
+    this.name,
     this.lastMessageAt,
   });
 
   final String id;
   final ConversationType type;
   final String destinationId;
-  final String? title;
+  final String? name;
   final DateTime? lastMessageAt;
 
   MessageDestination get destination => switch (type) {

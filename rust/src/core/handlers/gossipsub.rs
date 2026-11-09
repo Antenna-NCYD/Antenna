@@ -26,9 +26,9 @@ impl AntennaEngine {
                     "group chat message received"
                 );
                 self.event_sink
-                    .emit(AntennaDomainEvent::GroupChatMessageReceived {
+                    .emit(AntennaDomainEvent::GroupMessageReceived {
                         message_id: message_id.to_string(),
-                        chat_id,
+                        conversation_id: chat_id,
                         peer_id: peer_id.to_string(),
                         content,
                     });

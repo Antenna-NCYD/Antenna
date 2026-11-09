@@ -15,7 +15,7 @@ impl AntennaEngine {
     ) {
         tracing::debug!(peer = %from_peer_id, %message_id, "direct message received");
         self.event_sink
-            .emit(AntennaDomainEvent::DirectMessageReceived {
+            .emit(AntennaDomainEvent::PrivateMessageReceived {
                 peer_id: from_peer_id.to_string(),
                 message_id: message_id.clone(),
                 content,
@@ -41,7 +41,7 @@ impl AntennaEngine {
     ) {
         tracing::debug!(peer = %from_peer_id, %message_id, "direct message acknowledged");
         self.event_sink
-            .emit(AntennaDomainEvent::DirectMessageAcknowledged {
+            .emit(AntennaDomainEvent::PrivateMessageAcknowledged {
                 peer_id: from_peer_id.to_string(),
                 message_id,
             })

@@ -4,7 +4,7 @@ import '../../../../domain/models/chat_message.dart';
 import '../../group_service.dart';
 import 'conversations_table.dart';
 
-@UseRowClass(ChatMessage)
+@UseRowClass(Message)
 @TableIndex(name: 'idx_messages_conversation_sent', columns: {#conversationId, #sentAt})
 class Messages extends Table {
   TextColumn get id => text()();

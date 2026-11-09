@@ -1,3 +1,5 @@
+
+import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:logging/logging.dart';
 import 'package:uuid/data.dart';
@@ -12,35 +14,43 @@ import '../service/group_service.dart';
 import '../service/network_service.dart';
 
 class ConversationRepository {
-  ConversationRepository(this._db, this._networkService){
-    _networkService.on<GroupChatJoinedEvent>(_onGroupJoined);
+  ConversationRepository(this._db, this._networkService, this._profileRepository){
+    _networkService.on<GroupJoinedEvent>(_onGroupJoined);
   }
 
   final AppDatabase _db;
   final NetworkService _networkService;
   final Logger _logger = Logger('antenna.conversation.repository');
-
+  final ProfileRepository _profileRepository;
 
   Future<List<Conversation>> getAll() => _db.managers.conversations.orderBy((c) => c.lastMessageAt.desc()).get();
 
   Future<Conversation?> getById(String id) => _db.managers.conversations.filter((c) => c.id.equals(id)).getSingleOrNull();
 
-  Future<Conversation?> createPrivate(String peerId) => _getOrCreate(id: newUuidV4(),type:ConversationType.private,destinationId: peerId);
+  Future<Conversation> createPrivate(String peerId) async {
+    final profile = await _profileRepository.getProfile();
+
+    if (profile == null || profile.peerId.isEmpty) {
+      throw StateError('Cannot open a private conversation: local profile unavailable');
+    }
+
+    return _getOrCreate(id: newUuidV5FromPeerIds(peerId, profile.peerId),type:ConversationType.private,destinationId: peerId);
+  }
 
   Future<Conversation?> createGroup(String name, Set<String> peerIds) async {
     final topicId = newUuidV4();
     
-    await _networkService.send(CreateGroupChatCommand(chatId: topicId, peerIds: peerIds, chatName: name));
+    await _networkService.send(CreateGroupCommand(conversationId: topicId, peerIds: peerIds, name: name));
     
     return _getOrCreate(id: topicId, type: ConversationType.group, destinationId: topicId, name: name);
   }
 
   Future<void> delete(String id) => _db.managers.conversations.filter((c) => c.id.equals(id)).delete();
 
-  Future<void> _onGroupJoined(GroupChatJoinedEvent event) async {
+  Future<void> _onGroupJoined(GroupJoinedEvent event) async {
     try{
-      final conversation =  await _getOrCreate(id: event.chatId, type: ConversationType.group, destinationId: event.chatId, name: event.name);
-      if (conversation != null && conversation.title != event.name){
+      final conversation =  await _getOrCreate(id: event.conversationId, type: ConversationType.group, destinationId: event.conversationId, name: event.name);
+      if (conversation.name != event.name){
         await _db.managers.conversations.filter((c) => c.id.equals(conversation.id)).update((o) => o(name: Value(event.name)));
       }
     } catch (error, stackTrace) {
@@ -48,11 +58,16 @@ class ConversationRepository {
     }
   }
 
-  Future<Conversation?> _getOrCreate({required String id, required ConversationType type, required String destinationId, String? name }) async {
+  Future<Conversation> _getOrCreate({required String id, required ConversationType type, required String destinationId, String? name }) async {
     _db.managers.conversations.create((c) => c(id: id, type: type, destinationId: destinationId, name: Value(name)), mode: InsertMode.insertOrIgnore);
 
-    return _db.managers.conversations.filter((c) => c.type.equals(type) & c.destinationId.equals(destinationId)).getSingleOrNull();
+    return _db.managers.conversations.filter((c) => c.type.equals(type) & c.destinationId.equals(destinationId)).getSingle();
   }
 
   String newUuidV4() => Uuid().v4(config: V4Options(null, CryptoRNG()));
+
+  String newUuidV5FromPeerIds(String peerA, String peerB) {
+    final peers = [peerA, peerB]..sort();
+    return const Uuid().v5(Namespace.url.value, 'antenna:private:${peers[0]}:${peers[1]}');
+  }
 }

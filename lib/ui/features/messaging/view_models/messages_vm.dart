@@ -21,13 +21,13 @@ class MessagesViewModel extends ChangeNotifier {
   final Conversation conversation;
   final String currentUserId;
 
-  List<ChatMessage> _messages = const [];
+  List<Message> _messages = const [];
 
   bool _isLoading = false;
   bool _isSending = false;
   bool _disposed = false;
 
-  List<ChatMessage> get messages => _messages;
+  List<Message> get messages => _messages;
   bool get isLoading => _isLoading;
   bool get isSending => _isSending;
 

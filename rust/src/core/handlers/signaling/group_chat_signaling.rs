@@ -20,7 +20,7 @@ impl AntennaEngine {
             Ok(true) => {
                 tracing::debug!(%chat_id, "group chat joined");
                 self.event_sink
-                    .emit(AntennaDomainEvent::GroupChatJoined { chat_id, name })
+                    .emit(AntennaDomainEvent::GroupJoined { conversation_id: chat_id, name })
             }
             Ok(false) => {}
             Err(error) => {

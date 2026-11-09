@@ -38,28 +38,28 @@ impl AntennaEngine {
             }
 
             // Group Chat
-            AntennaDomainCommand::CreateGroupChat {
-                chat_id,
+            AntennaDomainCommand::CreateGroup {
+                conversation_id: chat_id,
                 peer_ids,
-                chat_name,
+                name: chat_name,
             } => (self).handle_command_create_group_chat(chat_id, peer_ids, chat_name),
-            AntennaDomainCommand::InviteToGroupChat {
-                chat_id,
+            AntennaDomainCommand::InviteToGroup {
+                conversation_id: chat_id,
                 peer_ids,
-                chat_name,
+                name: chat_name,
             } => (self).handle_command_group_chat_invite(chat_id, peer_ids, chat_name),
-            AntennaDomainCommand::SubToTopic { chat_id } => {
+            AntennaDomainCommand::SubToTopic { conversation_id: chat_id } => {
                 (self).handle_command_sub_to_topic(chat_id)
             }
-            AntennaDomainCommand::SendGroupChatMessage { chat_id, content } => {
+            AntennaDomainCommand::SendGroupMessage { conversation_id: chat_id, content } => {
                 (self).handle_send_group_chat_message(chat_id, content)
             }
-            AntennaDomainCommand::SendDirectMessage {
+            AntennaDomainCommand::SendPrivateMessage {
                 peer_id,
                 message_id,
                 content,
             } => (self).handle_command_send_direct_message(&peer_id, message_id, content),
-            AntennaDomainCommand::QuitGroupChat { chat_id } => {
+            AntennaDomainCommand::QuitGroup { conversation_id: chat_id } => {
                 (self).handle_command_quit_group_chat(chat_id)
             }
         }

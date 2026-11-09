@@ -1,8 +1,8 @@
 //Modèle de maessage qui est utilisé au niveau de la viewModel
 import '../../data/service/group_service.dart';
 
-class ChatMessage {
-  const ChatMessage({
+class Message {
+  const Message({
     required this.id,
     required this.conversationId,
     required this.senderId,

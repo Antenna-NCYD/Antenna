@@ -143,7 +143,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
-  Widget buildMessage(ChatMessage message) {
+  Widget buildMessage(Message message) {
     final isMine = message.senderId == widget.viewModel.currentUserId;
 
     return Align(
