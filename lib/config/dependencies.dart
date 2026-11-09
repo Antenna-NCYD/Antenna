@@ -1,13 +1,9 @@
 import 'package:antenna/data/repositories/contacts_repository.dart';
 import 'package:antenna/data/repositories/conversation_repository.dart';
-import 'package:antenna/data/repositories/group_repository.dart';
-import 'package:antenna/data/service/contacts_service.dart';
-import 'package:antenna/data/service/group_service.dart';
 import 'package:antenna/data/service/webrtc_service.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
-
-import '../data/service/messages_service.dart';
+import '../data/service/message_dispatcher.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import '../data/repositories/discovery_repository.dart';
 import '../data/repositories/example_repository.dart';
@@ -31,26 +27,15 @@ List<SingleChildWidget> providers({
     create: (context) => database,
     dispose: (context, database) => database.close(),
   ),
-  Provider(create: (context) => ContactsService()),
-  Provider(
-    create: (context) => ContactsRepository(context.read()),
-  ),
-  Provider(
-    create: (context) => ConversationRepository(context.read(), context.read()),
-  ),
-  Provider(
-    create: (context) => PrivateMessageSender(context.read()),
-  ),
-  Provider(
-    create: (context) => GroupMessageSender(context.read()),
-  ),
-  Provider(create: (context) => ExampleRepository(context.read())),
-  Provider(create: (context) => MessagesService()),
   Provider(
     create: (context) => networkService,
     dispose: (context, service) => service.dispose(),
     lazy: false,
   ),
+  Provider.value(value: profileRepository),
+
+  Provider(create: (context) => ContactsRepository(context.read())),
+  Provider(create: (context) => ExampleRepository(context.read())),
   Provider(create: (context) => WebRTCService(), lazy: false),
   ListenableProvider(
     create: (context) => DiscoveryRepository(context.read()),
@@ -61,31 +46,29 @@ List<SingleChildWidget> providers({
     create: (context) => MeetingRepository(context.read(), context.read()),
     lazy: false,
   ),
-  Provider(
-    create: (context) =>
-        PrivateMessageSender(context.read()),
-  ),
-  Provider(
-    create: (context) =>
-        GroupMessageSender(context.read()),
-  ),
-  Provider(
-    create: (context) =>
-        MessageDispatcher(context.read(), context.read()),
-  ),
-  Provider.value(value: profileRepository),
-  ChangeNotifierProvider<MessagesRepository>(
-    create: (context) => MessagesRepository(
-      context.read<MessagesService>(),
+  Provider<ConversationRepository>(
+    create: (context) => ConversationRepository(
+      context.read<AppDatabase>(),
       context.read<NetworkService>(),
       context.read<ProfileRepository>(),
-      context.read<MessageDispatcher>(),
     ),
     lazy: false,
   ),
-  ListenableProvider(
-    create: (context) => GroupRepository(context.read(), context.read(), context.read(), context.read()),
-    dispose: (context, repository) => repository.dispose(),
+  Provider(create: (context) => PrivateMessageSender(context.read<NetworkService>())),
+  Provider(create: (context) => GroupMessageSender(context.read<NetworkService>())),
+  Provider(
+    create: (context) => MessageDispatcher(
+      context.read<PrivateMessageSender>(),
+      context.read<GroupMessageSender>(),
+    ),
+  ),
+  Provider<MessagesRepository>(
+    create: (context) => MessagesRepository(
+      context.read<NetworkService>(),
+      context.read<ProfileRepository>(),
+      context.read<MessageDispatcher>(),
+      context.read<AppDatabase>(),
+    ),
     lazy: false,
   ),
 ];

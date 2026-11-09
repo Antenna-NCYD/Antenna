@@ -1,8 +1,8 @@
 import 'package:antenna/data/service/database/app_database.dart';
+import 'package:drift/drift.dart';
 
 import '../../domain/models/contact.dart';
 import '../mappers/contact_mapper.dart';
-import '../service/contacts_service.dart';
 
 class ContactsRepository {
   ContactsRepository(this._db);
@@ -23,7 +23,7 @@ class ContactsRepository {
   Future<void> addToContacts(String peerId, String name) async {
     await _db.managers.contacts.create(
           (contact) => contact(displayName: name, peerId: peerId),
+      mode: InsertMode.insertOrReplace,
     );
-
   }
 }

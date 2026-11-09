@@ -10,7 +10,7 @@
 // import 'package:uuid/uuid.dart';
 //
 // import '../../domain/models/antenna_commands.g.dart';
-// import '../../domain/models/chat_message.dart';
+// import '../../domain/models/message.dart';
 // import '../mappers/group_chat_mapper.dart';
 // import '../service/messages_service.dart';
 // import '../service/network_service.dart';

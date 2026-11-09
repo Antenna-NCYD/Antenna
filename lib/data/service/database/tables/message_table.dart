@@ -1,15 +1,18 @@
 import 'package:drift/drift.dart';
 
-import '../../../../domain/models/chat_message.dart';
-import '../../group_service.dart';
+import '../../../../domain/models/message.dart';
 import 'conversations_table.dart';
 
 @UseRowClass(Message)
-@TableIndex(name: 'idx_messages_conversation_sent', columns: {#conversationId, #sentAt})
+@TableIndex(
+  name: 'idx_messages_conversation_sent',
+  columns: {#conversationId, #sentAt},
+)
 class Messages extends Table {
   TextColumn get id => text()();
 
-  TextColumn get conversationId => text().references(Conversations, #id, onDelete: KeyAction.cascade)();
+  TextColumn get conversationId =>
+      text().references(Conversations, #id, onDelete: KeyAction.cascade)();
 
   TextColumn get senderId => text()();
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:antenna/data/repositories/conversation_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,7 +8,6 @@ import '../../../config/app_bootstrapper.dart';
 import '../../../config/dependencies.dart';
 import '../../../config/environment.dart';
 import '../../../config/logging.dart';
-import '../../../data/repositories/group_repository.dart';
 import '../../../data/repositories/meeting_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../data/rust/api/antenna_config.dart';
@@ -124,7 +124,7 @@ class _AppSessionState extends State<AppSession> {
     super.initState();
     final webRTCService = context.read<WebRTCService>();
 
-    _subToGroups(context.read<GroupRepository>());
+    _subToGroups(context.read<ConversationRepository>());
 
     _callSubscription = webRTCService.callState.listen((state) {
       if (state == CallState.ringing && mounted) {
@@ -148,12 +148,14 @@ class _AppSessionState extends State<AppSession> {
     });
   }
 
-  Future<void> _subToGroups(GroupRepository groupRepository) async {
-    await groupRepository.fetchGroups();
-    final groups = await groupRepository.getGroups();
+  Future<void> _subToGroups(
+    ConversationRepository conversationRepository,
+  ) async {
+    await conversationRepository.getAll();
+    /*final groups = await groupRepository.getGroups();
     for (final group in groups) {
       await groupRepository.subToGroup(group.chatId);
-    }
+    }*/
   }
 
   @override

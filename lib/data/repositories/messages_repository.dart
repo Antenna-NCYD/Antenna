@@ -1,24 +1,26 @@
 import 'package:antenna/data/service/database/app_database.dart';
-import 'package:antenna/data/service/group_service.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_rust_bridge/src/platform_types/_io.dart';
 import 'package:logging/logging.dart';
 import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:antenna/data/service/network_service.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
-import 'package:antenna/domain/models/chat_message.dart';
+import 'package:antenna/domain/models/message.dart';
 import 'package:uuid/data.dart';
 import 'package:uuid/rng.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/conversation.dart';
+import '../service/message_dispatcher.dart';
 
-class MessagesRepository extends ChangeNotifier {
+class MessagesRepository {
   MessagesRepository(
     this._networkService,
     this._profileRepository,
     this._messageDispatcher,
-    this._db, ) {
+    this._db,
+  ) {
     _networkService.on<PrivateMessageReceivedEvent>(_onPrivateMessageReceived);
     _networkService.on<GroupMessageReceivedEvent>(_onGroupMessageReceived);
   }
@@ -29,16 +31,15 @@ class MessagesRepository extends ChangeNotifier {
 
   final Logger _logger = Logger('antenna.messages.repository');
 
-
-  Stream<List<Message>> watchMessages(String conversationId) =>
-      _db.managers.messages
-          .filter((m) =>  m.conversationId.id.equals(conversationId))
-          .orderBy((m) => m.sentAt.asc())
-          .watch();
+  Stream<List<Message>> watchMessages(String conversationId) => _db
+      .managers
+      .messages
+      .filter((m) => m.conversationId.id.equals(conversationId))
+      .orderBy((m) => m.sentAt.asc())
+      .watch();
 
   Future<void> sendMessage({
     required Conversation conversation,
-    required String senderId,
     required String content,
   }) async {
     final text = content.trim();
@@ -60,22 +61,28 @@ class MessagesRepository extends ChangeNotifier {
       isRead: true,
     );
 
-    await _db.managers.messages.create((m) => m(
-      id: message.id,
-      conversationId: message.conversationId,
-      senderId: message.senderId,
-      content: message.content,
-      sentAt: message.sentAt,
-      status: message.status,
-      isRead: Value(true),
-    ));
+    await _db.managers.messages.create(
+      (m) => m(
+        id: message.id,
+        conversationId: message.conversationId,
+        senderId: message.senderId,
+        content: message.content,
+        sentAt: message.sentAt,
+        status: message.status,
+        isRead: Value(true),
+      ),
+    );
 
     _logger.fine('Direct message command submitted: $content');
 
     try {
       await _messageDispatcher.send(conversation, message);
     } catch (error, stackTrace) {
-      _logger.warning('Failed to send message ${message.id}', error, stackTrace);
+      _logger.warning(
+        'Failed to send message ${message.id}',
+        error,
+        stackTrace,
+      );
     }
   }
 
@@ -84,25 +91,36 @@ class MessagesRepository extends ChangeNotifier {
   ) async {
     try {
       await _saveReceivedMessage(
-          conversationId: event.conversationId,
-          messageId: event.messageId,
-          senderId: event.peerId,
-          content: event.content);
+        conversationId: event.conversationId,
+        messageId: event.messageId,
+        senderId: event.peerId,
+        content: event.content,
+        sentAt: event.sentAt,
+      );
     } catch (error, stackTrace) {
-      _logger.warning('Failed to handle private message ${event.messageId}', error, stackTrace);
+      _logger.warning(
+        'Failed to handle private message ${event.messageId}',
+        error,
+        stackTrace,
+      );
     }
   }
 
   Future<void> _onGroupMessageReceived(GroupMessageReceivedEvent event) async {
     try {
       await _saveReceivedMessage(
-      conversationId: event.conversationId,
-      messageId: event.messageId,
-      senderId: event.peerId,
-      content: event.content,
+        conversationId: event.conversationId,
+        messageId: event.messageId,
+        senderId: event.peerId,
+        content: event.content,
+        sentAt: event.sentAt,
       );
     } catch (error, stackTrace) {
-      _logger.warning('Failed to handle group message ${event.messageId}', error, stackTrace);
+      _logger.warning(
+        'Failed to handle group message ${event.messageId}',
+        error,
+        stackTrace,
+      );
     }
   }
 
@@ -110,31 +128,23 @@ class MessagesRepository extends ChangeNotifier {
     required String conversationId,
     required String messageId,
     required String senderId,
-    required String content,
+    required String content, required PlatformInt64 sentAt,
   }) async {
-
     await _db.managers.messages.create(
-          (message) => message(
+      (message) => message(
         id: messageId,
         conversationId: conversationId,
         senderId: senderId,
         content: content,
-        sentAt: DateTime.now(),
+        sentAt: DateTime.fromMillisecondsSinceEpoch(sentAt),
         status: MessageStatus.received,
       ),
-      mode: InsertMode.insertOrIgnore
+      mode: InsertMode.insertOrIgnore,
     );
 
     _logger.fine(
       'Incoming direct message stored in memory: '
-          'messageId=$messageId, peerId=$senderId',
+      'messageId=$messageId, peerId=$senderId',
     );
-
   }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
 }

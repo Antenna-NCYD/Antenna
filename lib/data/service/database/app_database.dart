@@ -16,7 +16,7 @@ import 'app_database.steps.dart';
 import 'tables/example_table.dart';
 import 'tables/message_table.dart';
 import 'tables/profile_table.dart';
-import 'package:antenna/domain/models/chat_message.dart';
+import 'package:antenna/domain/models/message.dart';
 import '../../../domain/models/profile.dart';
 
 part 'app_database.g.dart';
@@ -28,7 +28,15 @@ void configureConnection(CommonDatabase rawDb) {
 }
 
 @DriftDatabase(
-  tables: [ExampleEntries, Messages, Profiles, GroupChats, GroupMembers, Contacts, Conversations ],
+  tables: [
+    ExampleEntries,
+    Messages,
+    Profiles,
+    GroupChats,
+    GroupMembers,
+    Contacts,
+    Conversations,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.validateSchemaOnOpen = kDebugMode});

@@ -1,5 +1,6 @@
 //Modèle de maessage qui est utilisé au niveau de la viewModel
-import '../../data/service/group_service.dart';
+
+enum MessageStatus { sending, sent, failed, received }
 
 class Message {
   const Message({

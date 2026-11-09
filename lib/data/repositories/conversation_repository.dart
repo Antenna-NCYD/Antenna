@@ -1,4 +1,3 @@
-
 import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:logging/logging.dart';
@@ -10,11 +9,14 @@ import '../../domain/models/antenna_commands.g.dart';
 import '../../domain/models/antenna_events.g.dart';
 import '../../domain/models/conversation.dart';
 import '../service/database/app_database.dart';
-import '../service/group_service.dart';
 import '../service/network_service.dart';
 
 class ConversationRepository {
-  ConversationRepository(this._db, this._networkService, this._profileRepository){
+  ConversationRepository(
+    this._db,
+    this._networkService,
+    this._profileRepository,
+  ) {
     _networkService.on<GroupJoinedEvent>(_onGroupJoined);
   }
 
@@ -23,51 +25,162 @@ class ConversationRepository {
   final Logger _logger = Logger('antenna.conversation.repository');
   final ProfileRepository _profileRepository;
 
-  Future<List<Conversation>> getAll() => _db.managers.conversations.orderBy((c) => c.lastMessageAt.desc()).get();
+  Selectable<Conversation> _sortedByLastMessage() {
+    final lastSentAt = _db.messages.sentAt.max();
+    final query =
+        _db.select(_db.conversations).join([
+            leftOuterJoin(
+              _db.messages,
+              _db.messages.conversationId.equalsExp(_db.conversations.id),
+            ),
+          ])
+          ..addColumns([lastSentAt])
+          ..groupBy([_db.conversations.id])
+          ..orderBy([
+            OrderingTerm(
+              expression: lastSentAt,
+              mode: OrderingMode.desc,
+              nulls: NullsOrder.first,
+            ),
+          ]);
+    return query.map((row) => row.readTable(_db.conversations));
+  }
 
-  Future<Conversation?> getById(String id) => _db.managers.conversations.filter((c) => c.id.equals(id)).getSingleOrNull();
+  Future<List<Conversation>> getAll() =>
+      _db.managers.conversations.orderBy((c) => c.lastMessageAt.desc()).get();
+  Stream<List<Conversation>> watchAll() => _sortedByLastMessage().watch();
+
+  Future<Conversation?> getById(String id) => _db.managers.conversations
+      .filter((c) => c.id.equals(id))
+      .getSingleOrNull();
 
   Future<Conversation> createPrivate(String peerId) async {
-    final profile = await _profileRepository.getProfile();
-
-    if (profile == null || profile.peerId.isEmpty) {
+    final localProfile = await _profileRepository.getProfile();
+    if (localProfile == null || localProfile.peerId.isEmpty) {
       throw StateError('Cannot open a private conversation: local profile unavailable');
     }
 
-    return _getOrCreate(id: newUuidV5FromPeerIds(peerId, profile.peerId),type:ConversationType.private,destinationId: peerId);
+    final contact = await _db.managers.contacts
+        .filter((c) => c.peerId.equals(peerId))
+        .getSingleOrNull();
+
+    return _getOrCreate(
+      id: newUuidV5FromPeerIds(peerId, localProfile.peerId),
+      type: ConversationType.private,
+      destinationId: peerId,
+      name: contact?.displayName,
+    );
   }
 
   Future<Conversation?> createGroup(String name, Set<String> peerIds) async {
-    final topicId = newUuidV4();
-    
-    await _networkService.send(CreateGroupCommand(conversationId: topicId, peerIds: peerIds, name: name));
-    
-    return _getOrCreate(id: topicId, type: ConversationType.group, destinationId: topicId, name: name);
+    final conversationId = newUuidV4();
+
+    await _networkService.send(
+      CreateGroupCommand(
+        conversationId: conversationId,
+        peerIds: peerIds,
+        name: name,
+      ),
+    );
+
+    return _getOrCreate(
+      id: conversationId,
+      type: ConversationType.group,
+      destinationId: conversationId,
+      name: name,
+    );
   }
 
-  Future<void> delete(String id) => _db.managers.conversations.filter((c) => c.id.equals(id)).delete();
+  Future<void> delete(String id) =>
+      _db.managers.conversations.filter((c) => c.id.equals(id)).delete();
 
   Future<void> _onGroupJoined(GroupJoinedEvent event) async {
-    try{
-      final conversation =  await _getOrCreate(id: event.conversationId, type: ConversationType.group, destinationId: event.conversationId, name: event.name);
-      if (conversation.name != event.name){
-        await _db.managers.conversations.filter((c) => c.id.equals(conversation.id)).update((o) => o(name: Value(event.name)));
+    try {
+      final conversation = await _getOrCreate(
+        id: event.conversationId,
+        type: ConversationType.group,
+        destinationId: event.conversationId,
+        name: event.name,
+      );
+      if (conversation.name != event.name) {
+        await _db.managers.conversations
+            .filter((c) => c.id.equals(conversation.id))
+            .update((o) => o(name: Value(event.name)));
       }
     } catch (error, stackTrace) {
       _logger.warning('Failed to store joined group', error, stackTrace);
     }
   }
 
-  Future<Conversation> _getOrCreate({required String id, required ConversationType type, required String destinationId, String? name }) async {
-    _db.managers.conversations.create((c) => c(id: id, type: type, destinationId: destinationId, name: Value(name)), mode: InsertMode.insertOrIgnore);
+  Future<void> inviteToGroup(
+    Set<String> peerIds,
+    String conversationId,
+    String groupName,
+  ) async {
+    try {
+      return await _networkService.send(
+        InviteToGroupCommand(
+          peerIds: peerIds,
+          conversationId: conversationId,
+          name: groupName,
+        ),
+      );
+    } catch (error, stackTrace) {
+      _logger.warning('Failed to invite to group', error, stackTrace);
+    }
+  }
 
-    return _db.managers.conversations.filter((c) => c.type.equals(type) & c.destinationId.equals(destinationId)).getSingle();
+  Future<void> quitGroup(Conversation conversation) async {
+    if (conversation.type == ConversationType.group) {
+      return;
+    }
+
+    try {
+      await _networkService.send(QuitGroupCommand(conversationId: conversation.id),);
+      await _db.managers.conversations.filter((c) => c.id.equals(conversation.id)).delete();
+    } catch (error, stackTrace) {
+      _logger.warning('Failed to invite to group', error, stackTrace);
+    }
+  }
+
+  Future<void> subscribeToGroups() async {
+    final groups = await _db.managers.conversations
+        .filter((c) => c.type.equals(ConversationType.group))
+        .get();
+    for (final group in groups) {
+      await _networkService.send(SubToTopicCommand(conversationId: group.id));
+    }
+  }
+  Future<Conversation> _getOrCreate({
+    required String id,
+    required ConversationType type,
+    required String destinationId,
+    String? name,
+  }) async {
+    await _db.managers.conversations.create(
+      (c) => c(
+        id: id,
+        type: type,
+        destinationId: destinationId,
+        name: Value(name),
+      ),
+      mode: InsertMode.insertOrIgnore,
+    );
+
+    return _db.managers.conversations
+        .filter(
+          (c) => c.type.equals(type) & c.destinationId.equals(destinationId),
+        )
+        .getSingle();
   }
 
   String newUuidV4() => Uuid().v4(config: V4Options(null, CryptoRNG()));
 
   String newUuidV5FromPeerIds(String peerA, String peerB) {
     final peers = [peerA, peerB]..sort();
-    return const Uuid().v5(Namespace.url.value, 'antenna:private:${peers[0]}:${peers[1]}');
+    return const Uuid().v5(
+      Namespace.url.value,
+      'antenna:private:${peers[0]}:${peers[1]}',
+    );
   }
 }

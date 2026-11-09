@@ -1,4 +1,4 @@
-// import 'package:antenna/domain/models/chat_message.dart';
+// import 'package:antenna/domain/models/message.dart';
 // import 'package:ulid/ulid.dart';
 //
 // class MessagesService {

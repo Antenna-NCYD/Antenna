@@ -1,4 +1,4 @@
-import '../../data/service/group_service.dart';
+enum ConversationType { private, group }
 
 sealed class MessageDestination {
   const MessageDestination();

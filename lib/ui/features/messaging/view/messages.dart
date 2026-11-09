@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
-
-import 'package:antenna/domain/models/chat_message.dart';
+import 'package:antenna/domain/models/message.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
+import 'package:flutter/material.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key, required this.viewModel});
-
   final MessagesViewModel viewModel;
 
   @override
@@ -18,29 +16,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
   final TextEditingController messageController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-
-    widget.viewModel.addListener(updateScreen);
-    widget.viewModel.loadMessages();
-  }
-
-  @override
   void dispose() {
-    widget.viewModel.removeListener(updateScreen);
-    widget.viewModel.dispose();
-
     messageController.dispose();
-
     super.dispose();
-  }
-
-  void updateScreen() {
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {});
   }
 
   Future<void> showError(String message) async {
@@ -51,26 +29,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
           content: Text(message, textAlign: TextAlign.center),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-              },
+              onPressed: () => Navigator.of(dialogContext).pop(),
               style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.resolveWith<Color?>((
-                  states,
-                ) {
-                  if (states.contains(WidgetState.hovered)) {
-                    return const Color(0xFF008940);
-                  }
-
+                backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                  if (states.contains(WidgetState.hovered)) return const Color(0xFF008940);
                   return Colors.transparent;
                 }),
-                foregroundColor: WidgetStateProperty.resolveWith<Color?>((
-                  states,
-                ) {
-                  if (states.contains(WidgetState.hovered)) {
-                    return Colors.white;
-                  }
-
+                foregroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                  if (states.contains(WidgetState.hovered)) return Colors.white;
                   return Colors.blue;
                 }),
               ),
@@ -84,37 +50,25 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   Future<void> sendMessage() async {
     final text = messageController.text.trim();
-    final nonSendMessage = messageController.text;
 
     if (text.isEmpty) {
       await showError("Message can't be empty");
       return;
     }
-
     if (text.length > maxMessageLength) {
-      await showError("Message is too long");
+      await showError('Message is too long');
       return;
     }
 
-    final sent = await widget.viewModel.sendMessage(text);
-
-    if (!mounted) {
-      return;
-    }
-
-    if (sent) {
-      if (messageController.text == nonSendMessage) {
-        messageController.clear();
-      }
-    } else {
-      await showError('Unable to send message. Try again!');
-    }
+    messageController.clear();
+    await widget.viewModel.send(text);
   }
 
   @override
   Widget build(BuildContext context) {
+    final conversation = widget.viewModel.conversation;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.viewModel.conversation.name)),
+      appBar: AppBar(title: Text(conversation.name ?? conversation.destinationId)),
       body: Column(
         children: [
           Expanded(child: buildMessages()),
@@ -125,20 +79,20 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Widget buildMessages() {
-    if (widget.viewModel.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    return StreamBuilder<List<Message>>(
+      stream: widget.viewModel.messages,
+      builder: (context, snapshot) {
+        final messages = snapshot.data;
 
-    if (widget.viewModel.messages.isEmpty) {
-      return const Center(child: Text('No message yet'));
-    }
+        if (messages == null) return const Center(child: CircularProgressIndicator());
+        if (messages.isEmpty) return const Center(child: Text('No message yet'));
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: widget.viewModel.messages.length,
-      itemBuilder: (context, index) {
-        final message = widget.viewModel.messages[index];
-        return buildMessage(message);
+        return ListView.builder(
+          reverse: true,
+          padding: const EdgeInsets.all(16),
+          itemCount: messages.length,
+          itemBuilder: (context, index) => buildMessage(messages[index]),
+        );
       },
     );
   }
@@ -155,9 +109,20 @@ class _MessagesScreenState extends State<MessagesScreen> {
           color: isMine ? Colors.blue : Colors.grey.shade300,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: SelectableText(
-          message.content,
-          style: TextStyle(color: isMine ? Colors.white : Colors.black),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: SelectableText(
+                message.content,
+                style: TextStyle(color: isMine ? Colors.white : Colors.black),
+              ),
+            ),
+            if (message.status == MessageStatus.failed) ...[
+              const SizedBox(width: 8),
+              const Icon(Icons.error_outline, size: 16, color: Colors.white),
+            ],
+          ],
         ),
       ),
     );
@@ -173,31 +138,18 @@ class _MessagesScreenState extends State<MessagesScreen> {
               child: TextField(
                 controller: messageController,
                 maxLength: maxMessageLength,
-
                 minLines: 1,
                 maxLines: 5,
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.send,
-
-                onEditingComplete: () {},
-                onSubmitted: (_) async {
-                  if (widget.viewModel.isSending) {
-                    return;
-                  }
-
-                  await sendMessage();
-                },
+                onSubmitted: (_) => sendMessage(),
                 decoration: const InputDecoration(
                   hintText: 'Write your message...',
                   border: OutlineInputBorder(),
                 ),
               ),
             ),
-            IconButton(
-              onPressed: widget.viewModel.isSending ? null : sendMessage,
-              icon: const Icon(Icons.send),
-              tooltip: 'Envoyer',
-            ),
+            IconButton(onPressed: sendMessage, icon: const Icon(Icons.send), tooltip: 'Envoyer'),
           ],
         ),
       ),
