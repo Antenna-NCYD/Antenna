@@ -8,6 +8,9 @@ class MessagesViewModel {
   final Conversation conversation;
   final String currentUserId;
 
-  late final Stream<List<Message>> messages = _repository.watchMessages(conversation.id);
-  Future<void> send(String text) => _repository.sendMessage(conversation: conversation, content: text);
+  late final Stream<List<Message>> messages = _repository.watchMessages(
+    conversation.id,
+  );
+  Future<void> send(String text) =>
+      _repository.sendMessage(conversation: conversation, content: text);
 }

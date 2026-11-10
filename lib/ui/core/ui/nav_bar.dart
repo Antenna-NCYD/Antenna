@@ -41,7 +41,10 @@ class _NavBar extends State<NavBar> {
       conversationRepository,
       contactsRepository,
     );
-    _conversationsViewModel = ConversationsViewModel(conversationRepository, contactsRepository);
+    _conversationsViewModel = ConversationsViewModel(
+      conversationRepository,
+      contactsRepository,
+    );
 
     pages = [
       Home(conversationsViewModel: _conversationsViewModel),
@@ -57,8 +60,14 @@ class _NavBar extends State<NavBar> {
         currentIndex: currentPage,
         onTap: (value) => setState(() => currentPage = value),
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: "Home"),
-          BottomNavigationBarItem(icon: Icon(Icons.wifi_find), label: "Discovery"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_rounded),
+            label: "Home",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.wifi_find),
+            label: "Discovery",
+          ),
         ],
       ),
     );

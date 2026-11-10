@@ -147,7 +147,6 @@ class _AppSessionState extends State<AppSession> {
     });
   }
 
-
   @override
   void dispose() {
     _callSubscription.cancel();

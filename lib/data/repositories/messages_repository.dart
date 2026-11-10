@@ -1,7 +1,6 @@
 import 'package:antenna/data/service/database/app_database.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_rust_bridge/src/platform_types/_io.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:logging/logging.dart';
 import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:antenna/data/service/network_service.dart';
@@ -128,7 +127,8 @@ class MessagesRepository {
     required String conversationId,
     required String messageId,
     required String senderId,
-    required String content, required PlatformInt64 sentAt,
+    required String content,
+    required PlatformInt64 sentAt,
   }) async {
     await _db.managers.messages.create(
       (message) => message(

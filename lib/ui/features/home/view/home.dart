@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widget_previews.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/messages_repository.dart';
@@ -14,8 +13,10 @@ class Home extends StatelessWidget {
   const Home({super.key, required this.conversationsViewModel});
   final ConversationsViewModel conversationsViewModel;
 
-
-  Future<void> _openConversation(BuildContext context, Conversation conversation) async {
+  Future<void> _openConversation(
+    BuildContext context,
+    Conversation conversation,
+  ) async {
     final messagesRepository = context.read<MessagesRepository>();
     final profile = await context.read<ProfileRepository>().getProfile();
     if (!context.mounted || profile == null) return;
@@ -24,7 +25,11 @@ class Home extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (_) => MessagesScreen(
-          viewModel: MessagesViewModel(messagesRepository, conversation, profile.peerId),
+          viewModel: MessagesViewModel(
+            messagesRepository,
+            conversation,
+            profile.peerId,
+          ),
         ),
       ),
     );
@@ -80,16 +85,20 @@ class Home extends StatelessWidget {
                     final conversation = conversations[index];
                     return Dismissible(
                       key: Key(conversation.id),
-                      onDismissed: (_) => conversationsViewModel.leave(conversation),
+                      onDismissed: (_) =>
+                          conversationsViewModel.leave(conversation),
                       background: Container(color: Colors.red),
                       child: ListTile(
-                        title: Text(conversation.name ?? conversation.destinationId),
+                        title: Text(
+                          conversation.name ?? conversation.destinationId,
+                        ),
                         trailing: conversation.type == ConversationType.group
                             ? IconButton(
-                          icon: const Icon(Icons.person_add),
-                          tooltip: 'Add people',
-                          onPressed: () => _addToGroup(context, conversation),
-                        )
+                                icon: const Icon(Icons.person_add),
+                                tooltip: 'Add people',
+                                onPressed: () =>
+                                    _addToGroup(context, conversation),
+                              )
                             : null,
                         onTap: () => _openConversation(context, conversation),
                       ),
@@ -131,7 +140,8 @@ class _GroupDialogState extends State<_GroupDialog> {
   }
 
   bool get _canSubmit =>
-      _selected.isNotEmpty && (!widget.askName || _nameController.text.trim().isNotEmpty);
+      _selected.isNotEmpty &&
+      (!widget.askName || _nameController.text.trim().isNotEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +156,10 @@ class _GroupDialogState extends State<_GroupDialog> {
               TextField(
                 controller: _nameController,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Group name'),
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Group name',
+                ),
               ),
             if (widget.contacts.isEmpty)
               const Padding(
@@ -176,10 +189,16 @@ class _GroupDialogState extends State<_GroupDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         TextButton(
           onPressed: _canSubmit
-              ? () => Navigator.pop(context, _GroupSelection(_nameController.text.trim(), _selected))
+              ? () => Navigator.pop(
+                  context,
+                  _GroupSelection(_nameController.text.trim(), _selected),
+                )
               : null,
           child: Text(widget.askName ? 'Create' : 'Add'),
         ),

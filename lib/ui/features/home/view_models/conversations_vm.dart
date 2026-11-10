@@ -4,11 +4,15 @@ import '../../../../domain/models/contact.dart';
 import '../../../../domain/models/conversation.dart';
 
 class ConversationsViewModel {
-  ConversationsViewModel(this._conversationRepository, this._contactsRepository);
+  ConversationsViewModel(
+    this._conversationRepository,
+    this._contactsRepository,
+  );
   final ConversationRepository _conversationRepository;
   final ContactsRepository _contactsRepository;
 
-  late final Stream<List<Conversation>> _conversations = _conversationRepository.watchAll();
+  late final Stream<List<Conversation>> _conversations = _conversationRepository
+      .watchAll();
   Stream<List<Conversation>> watchConversations() => _conversations;
 
   Future<List<Contact>> getContacts() async {
@@ -20,7 +24,12 @@ class ConversationsViewModel {
       _conversationRepository.createGroup(name, peerIds);
 
   Future<void> inviteToGroup(Conversation group, Set<String> peerIds) =>
-      _conversationRepository.inviteToGroup(peerIds, group.id, group.name ?? '');
+      _conversationRepository.inviteToGroup(
+        peerIds,
+        group.id,
+        group.name ?? '',
+      );
 
-  Future<void> leave(Conversation conversation) => _conversationRepository.quitGroup(conversation);
+  Future<void> leave(Conversation conversation) =>
+      _conversationRepository.quitGroup(conversation);
 }

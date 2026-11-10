@@ -6,7 +6,6 @@ import 'package:provider/single_child_widget.dart';
 import '../data/service/message_dispatcher.dart';
 import 'package:antenna/data/repositories/messages_repository.dart';
 import '../data/repositories/discovery_repository.dart';
-import '../data/repositories/example_repository.dart';
 import '../data/repositories/meeting_repository.dart';
 import '../data/repositories/profile_repository.dart';
 import '../data/service/database/app_database.dart';
@@ -35,7 +34,6 @@ List<SingleChildWidget> providers({
   Provider.value(value: profileRepository),
 
   Provider(create: (context) => ContactsRepository(context.read())),
-  Provider(create: (context) => ExampleRepository(context.read())),
   Provider(create: (context) => WebRTCService(), lazy: false),
   ListenableProvider(
     create: (context) => DiscoveryRepository(context.read()),
@@ -54,8 +52,12 @@ List<SingleChildWidget> providers({
     ),
     lazy: false,
   ),
-  Provider(create: (context) => PrivateMessageSender(context.read<NetworkService>())),
-  Provider(create: (context) => GroupMessageSender(context.read<NetworkService>())),
+  Provider(
+    create: (context) => PrivateMessageSender(context.read<NetworkService>()),
+  ),
+  Provider(
+    create: (context) => GroupMessageSender(context.read<NetworkService>()),
+  ),
   Provider(
     create: (context) => MessageDispatcher(
       context.read<PrivateMessageSender>(),

@@ -22,7 +22,7 @@ class ContactsRepository {
 
   Future<void> addToContacts(String peerId, String name) async {
     await _db.managers.contacts.create(
-          (contact) => contact(displayName: name, peerId: peerId),
+      (contact) => contact(displayName: name, peerId: peerId),
       mode: InsertMode.insertOrReplace,
     );
   }

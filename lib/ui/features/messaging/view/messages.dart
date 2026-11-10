@@ -31,11 +31,16 @@ class _MessagesScreenState extends State<MessagesScreen> {
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-                  if (states.contains(WidgetState.hovered)) return const Color(0xFF008940);
+                backgroundColor: WidgetStateProperty.resolveWith<Color?>((
+                  states,
+                ) {
+                  if (states.contains(WidgetState.hovered))
+                    return const Color(0xFF008940);
                   return Colors.transparent;
                 }),
-                foregroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                foregroundColor: WidgetStateProperty.resolveWith<Color?>((
+                  states,
+                ) {
                   if (states.contains(WidgetState.hovered)) return Colors.white;
                   return Colors.blue;
                 }),
@@ -68,7 +73,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Widget build(BuildContext context) {
     final conversation = widget.viewModel.conversation;
     return Scaffold(
-      appBar: AppBar(title: Text(conversation.name ?? conversation.destinationId)),
+      appBar: AppBar(
+        title: Text(conversation.name ?? conversation.destinationId),
+      ),
       body: Column(
         children: [
           Expanded(child: buildMessages()),
@@ -84,8 +91,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
       builder: (context, snapshot) {
         final messages = snapshot.data;
 
-        if (messages == null) return const Center(child: CircularProgressIndicator());
-        if (messages.isEmpty) return const Center(child: Text('No message yet'));
+        if (messages == null)
+          return const Center(child: CircularProgressIndicator());
+        if (messages.isEmpty)
+          return const Center(child: Text('No message yet'));
 
         return ListView.builder(
           reverse: true,
@@ -149,7 +158,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 ),
               ),
             ),
-            IconButton(onPressed: sendMessage, icon: const Icon(Icons.send), tooltip: 'Envoyer'),
+            IconButton(
+              onPressed: sendMessage,
+              icon: const Icon(Icons.send),
+              tooltip: 'Envoyer',
+            ),
           ],
         ),
       ),

@@ -93,7 +93,8 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
         if let AntennaDomainEvent::PrivateMessageReceived {
             peer_id,
             message_id: received_message_id,
-            content: received_content, ..
+            content: received_content,
+            ..
         } = event
         {
             println!("Événement observé côté Bob : {event:?}");

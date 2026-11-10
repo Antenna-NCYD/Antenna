@@ -110,7 +110,10 @@ impl AntennaEngine {
             }
 
             // Group chat
-            AntennaSignalingRequest::GroupInvite { conversation_id, name } => {
+            AntennaSignalingRequest::GroupInvite {
+                conversation_id,
+                name,
+            } => {
                 (self).handle_group_chat_invited(conversation_id, name, channel);
             }
 
@@ -120,7 +123,14 @@ impl AntennaEngine {
                 message_id,
                 content,
                 sent_at,
-            } => self.handle_private_message_request(from_peer_id, conversation_id, message_id, content, sent_at, channel),
+            } => self.handle_private_message_request(
+                from_peer_id,
+                conversation_id,
+                message_id,
+                content,
+                sent_at,
+                channel,
+            ),
             _ => {}
         }
     }

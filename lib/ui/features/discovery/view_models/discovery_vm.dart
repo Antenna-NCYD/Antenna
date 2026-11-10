@@ -6,7 +6,11 @@ import '../../../../data/repositories/conversation_repository.dart';
 import '../../../../data/repositories/discovery_repository.dart';
 
 class DiscoveryViewModel extends ChangeNotifier {
-  DiscoveryViewModel(this._discoveryRepository, this._conversationRepository, this._contactsRepository) {
+  DiscoveryViewModel(
+    this._discoveryRepository,
+    this._conversationRepository,
+    this._contactsRepository,
+  ) {
     _discoveryRepository.addListener(notifyListeners);
   }
 
@@ -16,7 +20,10 @@ class DiscoveryViewModel extends ChangeNotifier {
 
   List<DiscoveredPeer> get peers => _discoveryRepository.discoveredPeers;
 
-  Future<void> addContact({required String peerId, required String name}) async {
+  Future<void> addContact({
+    required String peerId,
+    required String name,
+  }) async {
     await _contactsRepository.addToContacts(peerId, name);
     await _conversationRepository.createPrivate(peerId);
   }

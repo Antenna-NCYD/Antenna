@@ -57,7 +57,9 @@ class ConversationRepository {
   Future<Conversation> createPrivate(String peerId) async {
     final localProfile = await _profileRepository.getProfile();
     if (localProfile == null || localProfile.peerId.isEmpty) {
-      throw StateError('Cannot open a private conversation: local profile unavailable');
+      throw StateError(
+        'Cannot open a private conversation: local profile unavailable',
+      );
     }
 
     final contact = await _db.managers.contacts
@@ -133,12 +135,16 @@ class ConversationRepository {
   Future<void> quitGroup(Conversation conversation) async {
     try {
       if (conversation.type == ConversationType.group) {
-        await _networkService.send(QuitGroupCommand(conversationId: conversation.id));
+        await _networkService.send(
+          QuitGroupCommand(conversationId: conversation.id),
+        );
       }
     } catch (error, stackTrace) {
       _logger.warning('Failed to quit group', error, stackTrace);
     } finally {
-      await _db.managers.conversations.filter((c) => c.id.equals(conversation.id)).delete();
+      await _db.managers.conversations
+          .filter((c) => c.id.equals(conversation.id))
+          .delete();
     }
   }
 
@@ -150,6 +156,7 @@ class ConversationRepository {
       await _networkService.send(SubToTopicCommand(conversationId: group.id));
     }
   }
+
   Future<Conversation> _getOrCreate({
     required String id,
     required ConversationType type,

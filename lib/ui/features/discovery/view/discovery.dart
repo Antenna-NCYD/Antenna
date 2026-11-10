@@ -34,7 +34,10 @@ class _Discovery extends State<Discovery> {
   }
 
   Future<void> _addContact(DiscoveredPeer peer) async {
-    await widget.discoveryViewModel.addContact(peerId: peer.peerId, name: peer.label);
+    await widget.discoveryViewModel.addContact(
+      peerId: peer.peerId,
+      name: peer.label,
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${peer.label} added to your contacts')),

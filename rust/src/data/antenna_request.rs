@@ -28,7 +28,6 @@ pub enum AntennaSignalingRequest {
 
     QuitGroup {
         conversation_id: String,
-
     },
 
     //Direct message from 1 peer to another
