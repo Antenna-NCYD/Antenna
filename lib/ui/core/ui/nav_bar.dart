@@ -1,3 +1,4 @@
+import 'package:antenna/ui/features/discovery/view/discovery.dart';
 import 'package:antenna/ui/features/settings/view/settings.dart';
 import 'package:antenna/data/repositories/contacts_repository.dart';
 import 'package:antenna/data/repositories/conversation_repository.dart';
@@ -51,8 +52,11 @@ class _NavBar extends State<NavBar> {
       contactsRepository,
     );
 
+
+
     pages = [
       Home(conversationsViewModel: _conversationsViewModel),
+      Discovery(discoveryViewModel: _discoveryViewModel),
       const Settings(),
     ];
   }
