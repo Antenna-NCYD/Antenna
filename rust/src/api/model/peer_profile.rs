@@ -3,6 +3,6 @@ use serde::{Deserialize, Serialize};
 
 #[frb]
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PeerInfo {
+pub struct PeerProfile {
     pub display_name: String,
 }

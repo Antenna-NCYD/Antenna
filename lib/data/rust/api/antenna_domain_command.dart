@@ -4,7 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
-import 'model/peer_info.dart';
+import 'model/peer_profile.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'antenna_domain_command.freezed.dart';
@@ -31,8 +31,9 @@ sealed class AntennaDomainCommand with _$AntennaDomainCommand {
   }) = AntennaDomainCommand_SendIceCandidate;
   const factory AntennaDomainCommand.publishIdentity() =
       AntennaDomainCommand_PublishIdentity;
-  const factory AntennaDomainCommand.syncProfile({required PeerInfo info}) =
-      AntennaDomainCommand_SyncProfile;
+  const factory AntennaDomainCommand.syncProfile({
+    required PeerProfile profile,
+  }) = AntennaDomainCommand_SyncProfile;
   const factory AntennaDomainCommand.toggleLocalDiscovery({
     required bool toggle,
   }) = AntennaDomainCommand_ToggleLocalDiscovery;

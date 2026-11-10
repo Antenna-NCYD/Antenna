@@ -545,10 +545,10 @@ impl SseDecode for crate::api::antenna_domain_command::AntennaDomainCommand {
                 return crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity;
             }
             5 => {
-                let mut var_info =
-                    <crate::api::model::peer_info::PeerInfo>::sse_decode(deserializer);
+                let mut var_profile =
+                    <crate::api::model::peer_profile::PeerProfile>::sse_decode(deserializer);
                 return crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile {
-                    info: var_info,
+                    profile: var_profile,
                 };
             }
             6 => {
@@ -678,11 +678,11 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
             }
             9 => {
                 let mut var_peerId = <String>::sse_decode(deserializer);
-                let mut var_info =
-                    <crate::api::model::peer_info::PeerInfo>::sse_decode(deserializer);
-                return crate::api::antenna_domain_event::AntennaDomainEvent::PeerInfoAcquired {
+                let mut var_profile =
+                    <crate::api::model::peer_profile::PeerProfile>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::ProfileAcquired {
                     peer_id: var_peerId,
-                    info: var_info,
+                    profile: var_profile,
                 };
             }
             10 => {
@@ -737,7 +737,8 @@ impl SseDecode for crate::api::antenna_engine::AntennaEngineSetup {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_config = <crate::api::antenna_config::AntennaConfig>::sse_decode(deserializer);
         let mut var_peerId = <String>::sse_decode(deserializer);
-        let mut var_profile = <crate::api::model::peer_info::PeerInfo>::sse_decode(deserializer);
+        let mut var_profile =
+            <crate::api::model::peer_profile::PeerProfile>::sse_decode(deserializer);
         let mut var_events = <StreamSink<
             crate::api::antenna_domain_event::AntennaDomainEvent,
             flutter_rust_bridge::for_generated::SseCodec,
@@ -844,11 +845,11 @@ impl SseDecode for crate::api::model::peer_connection_status::PeerConnectionStat
     }
 }
 
-impl SseDecode for crate::api::model::peer_info::PeerInfo {
+impl SseDecode for crate::api::model::peer_profile::PeerProfile {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_displayName = <String>::sse_decode(deserializer);
-        return crate::api::model::peer_info::PeerInfo {
+        return crate::api::model::peer_profile::PeerProfile {
             display_name: var_displayName,
         };
     }
@@ -1040,8 +1041,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_command::Anten
             crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity => {
                 [4.into_dart()].into_dart()
             }
-            crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { info } => {
-                [5.into_dart(), info.into_into_dart().into_dart()].into_dart()
+            crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { profile } => {
+                [5.into_dart(), profile.into_into_dart().into_dart()].into_dart()
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::ToggleLocalDiscovery {
                 toggle,
@@ -1178,13 +1179,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerDiscovered { peer_id } => {
                 [8.into_dart(), peer_id.into_into_dart().into_dart()].into_dart()
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::PeerInfoAcquired {
+            crate::api::antenna_domain_event::AntennaDomainEvent::ProfileAcquired {
                 peer_id,
-                info,
+                profile,
             } => [
                 9.into_dart(),
                 peer_id.into_into_dart().into_dart(),
-                info.into_into_dart().into_dart(),
+                profile.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
@@ -1333,19 +1334,19 @@ impl
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::model::peer_info::PeerInfo {
+impl flutter_rust_bridge::IntoDart for crate::api::model::peer_profile::PeerProfile {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [self.display_name.into_into_dart().into_dart()].into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::model::peer_info::PeerInfo
+    for crate::api::model::peer_profile::PeerProfile
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::model::peer_info::PeerInfo>
-    for crate::api::model::peer_info::PeerInfo
+impl flutter_rust_bridge::IntoIntoDart<crate::api::model::peer_profile::PeerProfile>
+    for crate::api::model::peer_profile::PeerProfile
 {
-    fn into_into_dart(self) -> crate::api::model::peer_info::PeerInfo {
+    fn into_into_dart(self) -> crate::api::model::peer_profile::PeerProfile {
         self
     }
 }
@@ -1480,9 +1481,9 @@ impl SseEncode for crate::api::antenna_domain_command::AntennaDomainCommand {
             crate::api::antenna_domain_command::AntennaDomainCommand::PublishIdentity => {
                 <i32>::sse_encode(4, serializer);
             }
-            crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { info } => {
+            crate::api::antenna_domain_command::AntennaDomainCommand::SyncProfile { profile } => {
                 <i32>::sse_encode(5, serializer);
-                <crate::api::model::peer_info::PeerInfo>::sse_encode(info, serializer);
+                <crate::api::model::peer_profile::PeerProfile>::sse_encode(profile, serializer);
             }
             crate::api::antenna_domain_command::AntennaDomainCommand::ToggleLocalDiscovery {
                 toggle,
@@ -1615,13 +1616,13 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 <i32>::sse_encode(8, serializer);
                 <String>::sse_encode(peer_id, serializer);
             }
-            crate::api::antenna_domain_event::AntennaDomainEvent::PeerInfoAcquired {
+            crate::api::antenna_domain_event::AntennaDomainEvent::ProfileAcquired {
                 peer_id,
-                info,
+                profile,
             } => {
                 <i32>::sse_encode(9, serializer);
                 <String>::sse_encode(peer_id, serializer);
-                <crate::api::model::peer_info::PeerInfo>::sse_encode(info, serializer);
+                <crate::api::model::peer_profile::PeerProfile>::sse_encode(profile, serializer);
             }
             crate::api::antenna_domain_event::AntennaDomainEvent::PeerExpired { peer_id } => {
                 <i32>::sse_encode(10, serializer);
@@ -1687,7 +1688,7 @@ impl SseEncode for crate::api::antenna_engine::AntennaEngineSetup {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <crate::api::antenna_config::AntennaConfig>::sse_encode(self.config, serializer);
         <String>::sse_encode(self.peer_id, serializer);
-        <crate::api::model::peer_info::PeerInfo>::sse_encode(self.profile, serializer);
+        <crate::api::model::peer_profile::PeerProfile>::sse_encode(self.profile, serializer);
         <StreamSink<
             crate::api::antenna_domain_event::AntennaDomainEvent,
             flutter_rust_bridge::for_generated::SseCodec,
@@ -1778,7 +1779,7 @@ impl SseEncode for crate::api::model::peer_connection_status::PeerConnectionStat
     }
 }
 
-impl SseEncode for crate::api::model::peer_info::PeerInfo {
+impl SseEncode for crate::api::model::peer_profile::PeerProfile {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.display_name, serializer);
