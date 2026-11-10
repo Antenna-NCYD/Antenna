@@ -1,6 +1,12 @@
 import 'package:antenna/domain/models/message.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../data/repositories/meeting_repository.dart';
+import '../../../../domain/models/conversation.dart';
+import '../../meeting/view/meeting.dart';
+import '../../meeting/view_model/meeting_vm.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key, required this.viewModel});
@@ -21,6 +27,21 @@ class _MessagesScreenState extends State<MessagesScreen> {
     super.dispose();
   }
 
+  MaterialPageRoute<dynamic> _createMeeting(String name, String peerId) {
+    return MaterialPageRoute(
+      builder: (context) {
+        MeetingViewModel meetingVM = MeetingViewModel(
+          context.read<MeetingRepository>(),
+        );
+        return Meeting(
+          meetingViewModel: meetingVM,
+          username: name,
+          peerId: peerId,
+        );
+      },
+    );
+  }
+
   Future<void> showError(String message) async {
     await showDialog<void>(
       context: context,
@@ -34,8 +55,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 backgroundColor: WidgetStateProperty.resolveWith<Color?>((
                   states,
                 ) {
-                  if (states.contains(WidgetState.hovered))
+                  if (states.contains(WidgetState.hovered)) {
                     return const Color(0xFF008940);
+                  }
                   return Colors.transparent;
                 }),
                 foregroundColor: WidgetStateProperty.resolveWith<Color?>((
@@ -74,7 +96,27 @@ class _MessagesScreenState extends State<MessagesScreen> {
     final conversation = widget.viewModel.conversation;
     return Scaffold(
       appBar: AppBar(
+        actionsPadding: const EdgeInsets.all(8),
         title: Text(conversation.name ?? conversation.destinationId),
+        actions: [
+          ?conversation.type == ConversationType.private
+              ? IconButton(
+                  onPressed: () {
+                    if (conversation.type == ConversationType.private) {
+                      Navigator.push(
+                        context,
+                        _createMeeting(
+                          conversation.name!,
+                          conversation.destinationId,
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.call, size: 28),
+                  tooltip: 'Call',
+                )
+              : null,
+        ],
       ),
       body: Column(
         children: [
@@ -91,10 +133,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
       builder: (context, snapshot) {
         final messages = snapshot.data;
 
-        if (messages == null)
+        if (messages == null) {
           return const Center(child: CircularProgressIndicator());
-        if (messages.isEmpty)
+        }
+        if (messages.isEmpty) {
           return const Center(child: Text('No message yet'));
+        }
 
         return ListView.builder(
           reverse: true,

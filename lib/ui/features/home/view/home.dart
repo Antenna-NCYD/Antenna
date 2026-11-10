@@ -67,11 +67,11 @@ class Home extends StatelessWidget {
         tooltip: 'New group',
         child: const Icon(Icons.group_add),
       ),
+      appBar: AppBar(title: const Text('Conversation')),
       body: Column(
         children: [
           const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text('Conversations', style: TextStyle(fontSize: 18)),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
           Expanded(
             child: StreamBuilder<List<Conversation>>(
@@ -79,7 +79,7 @@ class Home extends StatelessWidget {
               builder: (context, snapshot) {
                 final conversations = snapshot.data ?? const <Conversation>[];
                 return ListView.builder(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.only(right: 12),
                   itemCount: conversations.length,
                   itemBuilder: (context, index) {
                     final conversation = conversations[index];

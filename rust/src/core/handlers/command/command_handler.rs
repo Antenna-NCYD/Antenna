@@ -54,8 +54,8 @@ impl AntennaEngine {
             AntennaDomainCommand::SendGroupMessage {
                 conversation_id,
                 content,
-                sent_at: _,
-            } => (self).handle_send_group_chat_message(conversation_id, content),
+                sent_at,
+            } => (self).handle_send_group_message(conversation_id, content, sent_at),
             AntennaDomainCommand::SendPrivateMessage {
                 peer_id,
                 conversation_id,

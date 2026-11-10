@@ -65,16 +65,20 @@ impl AntennaEngine {
         Ok(())
     }
 
-    pub(super) fn handle_send_group_chat_message(
+    pub(super) fn handle_send_group_message(
         &mut self,
         chat_id: String,
         content: String,
+        sent_at: i64,
     ) -> anyhow::Result<()> {
+        let mut payload = Vec::with_capacity(content.len() + 8);
+        payload.extend_from_slice(&sent_at.to_be_bytes());
+        payload.extend_from_slice(content.as_bytes());
         let topic = gossipsub::IdentTopic::new(&chat_id);
         self.swarm
             .behaviour_mut()
             .gossipsub
-            .publish(topic, content.as_bytes())
+            .publish(topic, payload)
             .context("publishing group chat message")?;
 
         tracing::debug!(%chat_id, bytes = content.len(), "group chat message sent");
