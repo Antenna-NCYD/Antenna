@@ -110,15 +110,17 @@ impl AntennaEngine {
             }
 
             // Group chat
-            AntennaSignalingRequest::GroupChatInvite { chat_id, chat_name } => {
-                (self).handle_group_chat_invited(chat_id, chat_name, channel);
+            AntennaSignalingRequest::GroupInvite { conversation_id, name } => {
+                (self).handle_group_chat_invited(conversation_id, name, channel);
             }
 
             // Direct message
-            AntennaSignalingRequest::DirectMessage {
+            AntennaSignalingRequest::PrivateMessage {
+                conversation_id,
                 message_id,
                 content,
-            } => self.handle_direct_message_request(from_peer_id, message_id, content, channel),
+                sent_at,
+            } => self.handle_private_message_request(from_peer_id, conversation_id, message_id, content, sent_at, channel),
             _ => {}
         }
     }
@@ -133,7 +135,7 @@ impl AntennaEngine {
             self.pending_direct_messages.remove(&_response_id)
         {
             match response {
-                AntennaSignalingResponse::DirectMessageAcknowledged { message_id }
+                AntennaSignalingResponse::PrivateMessageAcknowledged { message_id }
                     if from_peer_id == expected_peer && message_id == expected_message_id =>
                 {
                     tracing::debug!(
@@ -175,11 +177,11 @@ impl AntennaEngine {
                 tracing::debug!(peer = %from_peer_id, "peer has no profile yet");
             }
 
-            AntennaSignalingResponse::GroupChatInviteReceived => {
+            AntennaSignalingResponse::GroupInviteReceived => {
                 tracing::debug!(peer = %from_peer_id, "group chat invite received by peer");
             }
 
-            AntennaSignalingResponse::DirectMessageAcknowledged { message_id } => {
+            AntennaSignalingResponse::PrivateMessageAcknowledged { message_id } => {
                 tracing::warn!(
                     peer = %from_peer_id,
                     %message_id,

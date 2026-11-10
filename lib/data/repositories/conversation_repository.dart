@@ -131,15 +131,14 @@ class ConversationRepository {
   }
 
   Future<void> quitGroup(Conversation conversation) async {
-    if (conversation.type == ConversationType.group) {
-      return;
-    }
-
     try {
-      await _networkService.send(QuitGroupCommand(conversationId: conversation.id),);
-      await _db.managers.conversations.filter((c) => c.id.equals(conversation.id)).delete();
+      if (conversation.type == ConversationType.group) {
+        await _networkService.send(QuitGroupCommand(conversationId: conversation.id));
+      }
     } catch (error, stackTrace) {
-      _logger.warning('Failed to invite to group', error, stackTrace);
+      _logger.warning('Failed to quit group', error, stackTrace);
+    } finally {
+      await _db.managers.conversations.filter((c) => c.id.equals(conversation.id)).delete();
     }
   }
 

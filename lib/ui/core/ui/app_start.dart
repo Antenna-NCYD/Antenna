@@ -123,8 +123,7 @@ class _AppSessionState extends State<AppSession> {
   void initState() {
     super.initState();
     final webRTCService = context.read<WebRTCService>();
-
-    _subToGroups(context.read<ConversationRepository>());
+    context.read<ConversationRepository>().subscribeToGroups();
 
     _callSubscription = webRTCService.callState.listen((state) {
       if (state == CallState.ringing && mounted) {
@@ -148,15 +147,6 @@ class _AppSessionState extends State<AppSession> {
     });
   }
 
-  Future<void> _subToGroups(
-    ConversationRepository conversationRepository,
-  ) async {
-    await conversationRepository.getAll();
-    /*final groups = await groupRepository.getGroups();
-    for (final group in groups) {
-      await groupRepository.subToGroup(group.chatId);
-    }*/
-  }
 
   @override
   void dispose() {

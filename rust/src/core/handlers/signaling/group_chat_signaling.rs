@@ -32,7 +32,7 @@ impl AntennaEngine {
             .swarm
             .behaviour_mut()
             .signaling
-            .send_response(channel, AntennaSignalingResponse::GroupChatInviteReceived)
+            .send_response(channel, AntennaSignalingResponse::GroupInviteReceived)
             .is_err()
         {
             tracing::debug!("group chat invite acknowledgement not sent");

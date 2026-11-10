@@ -1,4 +1,4 @@
-import 'package:antenna/data/service/database/tables/group_chats_table.dart';
+/*import 'package:antenna/data/service/database/tables/group_chats_table.dart';
 import 'package:drift/drift.dart';
 
 @DataClassName('GroupMemberRow')
@@ -10,4 +10,4 @@ class GroupMembers extends Table {
 
   @override
   Set<Column> get primaryKey => {chatId, peerId};
-}
+}*/

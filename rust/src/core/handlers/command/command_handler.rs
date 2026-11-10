@@ -39,28 +39,30 @@ impl AntennaEngine {
 
             // Group Chat
             AntennaDomainCommand::CreateGroup {
-                conversation_id: chat_id,
+                conversation_id,
                 peer_ids,
-                name: chat_name,
-            } => (self).handle_command_create_group_chat(chat_id, peer_ids, chat_name),
+                name,
+            } => (self).handle_command_create_group_chat(conversation_id, peer_ids, name),
             AntennaDomainCommand::InviteToGroup {
-                conversation_id: chat_id,
+                conversation_id,
                 peer_ids,
-                name: chat_name,
-            } => (self).handle_command_group_chat_invite(chat_id, peer_ids, chat_name),
-            AntennaDomainCommand::SubToTopic { conversation_id: chat_id } => {
-                (self).handle_command_sub_to_topic(chat_id)
+                name,
+            } => (self).handle_command_group_chat_invite(conversation_id, peer_ids, name),
+            AntennaDomainCommand::SubToTopic { conversation_id } => {
+                (self).handle_command_sub_to_topic(conversation_id)
             }
-            AntennaDomainCommand::SendGroupMessage { conversation_id: chat_id, content } => {
-                (self).handle_send_group_chat_message(chat_id, content)
+            AntennaDomainCommand::SendGroupMessage { conversation_id, content, sent_at } => {
+                (self).handle_send_group_chat_message(conversation_id, content)
             }
             AntennaDomainCommand::SendPrivateMessage {
                 peer_id,
+                conversation_id,
                 message_id,
                 content,
-            } => (self).handle_command_send_direct_message(&peer_id, message_id, content),
-            AntennaDomainCommand::QuitGroup { conversation_id: chat_id } => {
-                (self).handle_command_quit_group_chat(chat_id)
+                sent_at,
+            } => (self).handle_command_send_private_message(&peer_id, message_id, content, conversation_id, sent_at),
+            AntennaDomainCommand::QuitGroup { conversation_id } => {
+                (self).handle_command_quit_group_chat(conversation_id)
             }
         }
     }

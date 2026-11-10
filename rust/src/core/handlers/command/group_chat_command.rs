@@ -24,17 +24,17 @@ impl AntennaEngine {
 
     pub(super) fn handle_command_group_chat_invite(
         &mut self,
-        chat_id: String,
+        conversation_id: String,
         peer_ids: HashSet<String>,
-        chat_name: String,
+        name: String,
     ) -> anyhow::Result<()> {
         for string_peer_id in peer_ids {
             let peer_id: PeerId = string_peer_id.parse().context("invalid peer id")?;
             let _ = self.swarm.behaviour_mut().signaling.send_request(
                 &peer_id,
-                AntennaSignalingRequest::GroupChatInvite {
-                    chat_id: chat_id.clone(),
-                    chat_name: chat_name.clone(),
+                AntennaSignalingRequest::GroupInvite {
+                    conversation_id: conversation_id.clone(),
+                    name: name.clone(),
                 },
             );
         }

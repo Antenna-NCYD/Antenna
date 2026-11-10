@@ -31,6 +31,7 @@ impl AntennaEngine {
                         conversation_id: chat_id,
                         peer_id: peer_id.to_string(),
                         content,
+                        sent_at: 0,
                     });
             }
             Event::Subscribed { .. } => {}

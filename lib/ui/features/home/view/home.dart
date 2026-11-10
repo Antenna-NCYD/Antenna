@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/messages_repository.dart';
@@ -12,6 +13,7 @@ import '../view_models/conversations_vm.dart';
 class Home extends StatelessWidget {
   const Home({super.key, required this.conversationsViewModel});
   final ConversationsViewModel conversationsViewModel;
+
 
   Future<void> _openConversation(BuildContext context, Conversation conversation) async {
     final messagesRepository = context.read<MessagesRepository>();

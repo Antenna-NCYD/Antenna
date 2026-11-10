@@ -35,7 +35,7 @@ class MessagesRepository {
       .managers
       .messages
       .filter((m) => m.conversationId.id.equals(conversationId))
-      .orderBy((m) => m.sentAt.asc())
+      .orderBy((m) => m.sentAt.desc())
       .watch();
 
   Future<void> sendMessage({
