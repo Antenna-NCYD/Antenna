@@ -52,8 +52,6 @@ class _NavBar extends State<NavBar> {
       contactsRepository,
     );
 
-
-
     pages = [
       Home(conversationsViewModel: _conversationsViewModel),
       Discovery(discoveryViewModel: _discoveryViewModel),
