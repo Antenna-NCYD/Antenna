@@ -36,6 +36,14 @@ impl AntennaEngine {
                 self.profile.update(info);
                 Ok(())
             }
+            AntennaDomainCommand::ToggleLocalDiscovery { toggle } => {
+                self.toggle_local_discovery(toggle);
+                Ok(())
+            }
+            AntennaDomainCommand::ToggleExternalDiscovery { toggle } => {
+                self.toggle_external_discovery(toggle);
+                Ok(())
+            }
 
             // Group Chat
             AntennaDomainCommand::CreateGroup {
@@ -72,6 +80,16 @@ impl AntennaEngine {
             AntennaDomainCommand::QuitGroup { conversation_id } => {
                 (self).handle_command_quit_group_chat(conversation_id)
             }
+
+            // General
+            AntennaDomainCommand::ToggleListenners { toggle } => {
+                if toggle {
+                    self.listen_default()
+                } else {
+                    self.stop_listening()
+                }
+            }
+            AntennaDomainCommand::CloseAllConnections => self.close_all_connections(),
         }
     }
 }

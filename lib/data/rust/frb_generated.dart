@@ -562,32 +562,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           info: dco_decode_box_autoadd_peer_info(raw[1]),
         );
       case 6:
+        return AntennaDomainCommand_ToggleLocalDiscovery(
+          toggle: dco_decode_bool(raw[1]),
+        );
+      case 7:
+        return AntennaDomainCommand_ToggleExternalDiscovery(
+          toggle: dco_decode_bool(raw[1]),
+        );
+      case 8:
         return AntennaDomainCommand_CreateGroup(
           conversationId: dco_decode_String(raw[1]),
           peerIds: dco_decode_Set_String_None(raw[2]),
           name: dco_decode_String(raw[3]),
         );
-      case 7:
+      case 9:
         return AntennaDomainCommand_InviteToGroup(
           conversationId: dco_decode_String(raw[1]),
           peerIds: dco_decode_Set_String_None(raw[2]),
           name: dco_decode_String(raw[3]),
         );
-      case 8:
+      case 10:
         return AntennaDomainCommand_SubToTopic(
           conversationId: dco_decode_String(raw[1]),
         );
-      case 9:
+      case 11:
         return AntennaDomainCommand_SendGroupMessage(
           conversationId: dco_decode_String(raw[1]),
           content: dco_decode_String(raw[2]),
           sentAt: dco_decode_i_64(raw[3]),
         );
-      case 10:
+      case 12:
         return AntennaDomainCommand_QuitGroup(
           conversationId: dco_decode_String(raw[1]),
         );
-      case 11:
+      case 13:
         return AntennaDomainCommand_SendPrivateMessage(
           peerId: dco_decode_String(raw[1]),
           conversationId: dco_decode_String(raw[2]),
@@ -595,6 +603,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           content: dco_decode_String(raw[4]),
           sentAt: dco_decode_i_64(raw[5]),
         );
+      case 14:
+        return AntennaDomainCommand_ToggleListenners(
+          toggle: dco_decode_bool(raw[1]),
+        );
+      case 15:
+        return AntennaDomainCommand_CloseAllConnections();
       default:
         throw Exception("unreachable");
     }
@@ -954,6 +968,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_info = sse_decode_box_autoadd_peer_info(deserializer);
         return AntennaDomainCommand_SyncProfile(info: var_info);
       case 6:
+        var var_toggle = sse_decode_bool(deserializer);
+        return AntennaDomainCommand_ToggleLocalDiscovery(toggle: var_toggle);
+      case 7:
+        var var_toggle = sse_decode_bool(deserializer);
+        return AntennaDomainCommand_ToggleExternalDiscovery(toggle: var_toggle);
+      case 8:
         var var_conversationId = sse_decode_String(deserializer);
         var var_peerIds = sse_decode_Set_String_None(deserializer);
         var var_name = sse_decode_String(deserializer);
@@ -962,7 +982,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           peerIds: var_peerIds,
           name: var_name,
         );
-      case 7:
+      case 9:
         var var_conversationId = sse_decode_String(deserializer);
         var var_peerIds = sse_decode_Set_String_None(deserializer);
         var var_name = sse_decode_String(deserializer);
@@ -971,12 +991,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           peerIds: var_peerIds,
           name: var_name,
         );
-      case 8:
+      case 10:
         var var_conversationId = sse_decode_String(deserializer);
         return AntennaDomainCommand_SubToTopic(
           conversationId: var_conversationId,
         );
-      case 9:
+      case 11:
         var var_conversationId = sse_decode_String(deserializer);
         var var_content = sse_decode_String(deserializer);
         var var_sentAt = sse_decode_i_64(deserializer);
@@ -985,12 +1005,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           content: var_content,
           sentAt: var_sentAt,
         );
-      case 10:
+      case 12:
         var var_conversationId = sse_decode_String(deserializer);
         return AntennaDomainCommand_QuitGroup(
           conversationId: var_conversationId,
         );
-      case 11:
+      case 13:
         var var_peerId = sse_decode_String(deserializer);
         var var_conversationId = sse_decode_String(deserializer);
         var var_messageId = sse_decode_String(deserializer);
@@ -1003,6 +1023,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           content: var_content,
           sentAt: var_sentAt,
         );
+      case 14:
+        var var_toggle = sse_decode_bool(deserializer);
+        return AntennaDomainCommand_ToggleListenners(toggle: var_toggle);
+      case 15:
+        return AntennaDomainCommand_CloseAllConnections();
       default:
         throw UnimplementedError('');
     }
@@ -1441,12 +1466,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case AntennaDomainCommand_SyncProfile(info: final info):
         sse_encode_i_32(5, serializer);
         sse_encode_box_autoadd_peer_info(info, serializer);
+      case AntennaDomainCommand_ToggleLocalDiscovery(toggle: final toggle):
+        sse_encode_i_32(6, serializer);
+        sse_encode_bool(toggle, serializer);
+      case AntennaDomainCommand_ToggleExternalDiscovery(toggle: final toggle):
+        sse_encode_i_32(7, serializer);
+        sse_encode_bool(toggle, serializer);
       case AntennaDomainCommand_CreateGroup(
         conversationId: final conversationId,
         peerIds: final peerIds,
         name: final name,
       ):
-        sse_encode_i_32(6, serializer);
+        sse_encode_i_32(8, serializer);
         sse_encode_String(conversationId, serializer);
         sse_encode_Set_String_None(peerIds, serializer);
         sse_encode_String(name, serializer);
@@ -1455,26 +1486,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         peerIds: final peerIds,
         name: final name,
       ):
-        sse_encode_i_32(7, serializer);
+        sse_encode_i_32(9, serializer);
         sse_encode_String(conversationId, serializer);
         sse_encode_Set_String_None(peerIds, serializer);
         sse_encode_String(name, serializer);
       case AntennaDomainCommand_SubToTopic(
         conversationId: final conversationId,
       ):
-        sse_encode_i_32(8, serializer);
+        sse_encode_i_32(10, serializer);
         sse_encode_String(conversationId, serializer);
       case AntennaDomainCommand_SendGroupMessage(
         conversationId: final conversationId,
         content: final content,
         sentAt: final sentAt,
       ):
-        sse_encode_i_32(9, serializer);
+        sse_encode_i_32(11, serializer);
         sse_encode_String(conversationId, serializer);
         sse_encode_String(content, serializer);
         sse_encode_i_64(sentAt, serializer);
       case AntennaDomainCommand_QuitGroup(conversationId: final conversationId):
-        sse_encode_i_32(10, serializer);
+        sse_encode_i_32(12, serializer);
         sse_encode_String(conversationId, serializer);
       case AntennaDomainCommand_SendPrivateMessage(
         peerId: final peerId,
@@ -1483,12 +1514,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         content: final content,
         sentAt: final sentAt,
       ):
-        sse_encode_i_32(11, serializer);
+        sse_encode_i_32(13, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(conversationId, serializer);
         sse_encode_String(messageId, serializer);
         sse_encode_String(content, serializer);
         sse_encode_i_64(sentAt, serializer);
+      case AntennaDomainCommand_ToggleListenners(toggle: final toggle):
+        sse_encode_i_32(14, serializer);
+        sse_encode_bool(toggle, serializer);
+      case AntennaDomainCommand_CloseAllConnections():
+        sse_encode_i_32(15, serializer);
     }
   }
 

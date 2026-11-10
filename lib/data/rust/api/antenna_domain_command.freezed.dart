@@ -56,7 +56,7 @@ extension AntennaDomainCommandPatterns on AntennaDomainCommand {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_SendIceCandidate value)?  sendIceCandidate,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult Function( AntennaDomainCommand_CreateGroup value)?  createGroup,TResult Function( AntennaDomainCommand_InviteToGroup value)?  inviteToGroup,TResult Function( AntennaDomainCommand_SubToTopic value)?  subToTopic,TResult Function( AntennaDomainCommand_SendGroupMessage value)?  sendGroupMessage,TResult Function( AntennaDomainCommand_QuitGroup value)?  quitGroup,TResult Function( AntennaDomainCommand_SendPrivateMessage value)?  sendPrivateMessage,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AntennaDomainCommand_StartCall value)?  startCall,TResult Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult Function( AntennaDomainCommand_EndCall value)?  endCall,TResult Function( AntennaDomainCommand_SendIceCandidate value)?  sendIceCandidate,TResult Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult Function( AntennaDomainCommand_ToggleLocalDiscovery value)?  toggleLocalDiscovery,TResult Function( AntennaDomainCommand_ToggleExternalDiscovery value)?  toggleExternalDiscovery,TResult Function( AntennaDomainCommand_CreateGroup value)?  createGroup,TResult Function( AntennaDomainCommand_InviteToGroup value)?  inviteToGroup,TResult Function( AntennaDomainCommand_SubToTopic value)?  subToTopic,TResult Function( AntennaDomainCommand_SendGroupMessage value)?  sendGroupMessage,TResult Function( AntennaDomainCommand_QuitGroup value)?  quitGroup,TResult Function( AntennaDomainCommand_SendPrivateMessage value)?  sendPrivateMessage,TResult Function( AntennaDomainCommand_ToggleListenners value)?  toggleListenners,TResult Function( AntennaDomainCommand_CloseAllConnections value)?  closeAllConnections,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
@@ -65,13 +65,17 @@ return acceptCall(_that);case AntennaDomainCommand_EndCall() when endCall != nul
 return endCall(_that);case AntennaDomainCommand_SendIceCandidate() when sendIceCandidate != null:
 return sendIceCandidate(_that);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity(_that);case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that);case AntennaDomainCommand_CreateGroup() when createGroup != null:
+return syncProfile(_that);case AntennaDomainCommand_ToggleLocalDiscovery() when toggleLocalDiscovery != null:
+return toggleLocalDiscovery(_that);case AntennaDomainCommand_ToggleExternalDiscovery() when toggleExternalDiscovery != null:
+return toggleExternalDiscovery(_that);case AntennaDomainCommand_CreateGroup() when createGroup != null:
 return createGroup(_that);case AntennaDomainCommand_InviteToGroup() when inviteToGroup != null:
 return inviteToGroup(_that);case AntennaDomainCommand_SubToTopic() when subToTopic != null:
 return subToTopic(_that);case AntennaDomainCommand_SendGroupMessage() when sendGroupMessage != null:
 return sendGroupMessage(_that);case AntennaDomainCommand_QuitGroup() when quitGroup != null:
 return quitGroup(_that);case AntennaDomainCommand_SendPrivateMessage() when sendPrivateMessage != null:
-return sendPrivateMessage(_that);case _:
+return sendPrivateMessage(_that);case AntennaDomainCommand_ToggleListenners() when toggleListenners != null:
+return toggleListenners(_that);case AntennaDomainCommand_CloseAllConnections() when closeAllConnections != null:
+return closeAllConnections(_that);case _:
   return orElse();
 
 }
@@ -89,7 +93,7 @@ return sendPrivateMessage(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_AcceptCall value)  acceptCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_SendIceCandidate value)  sendIceCandidate,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_SyncProfile value)  syncProfile,required TResult Function( AntennaDomainCommand_CreateGroup value)  createGroup,required TResult Function( AntennaDomainCommand_InviteToGroup value)  inviteToGroup,required TResult Function( AntennaDomainCommand_SubToTopic value)  subToTopic,required TResult Function( AntennaDomainCommand_SendGroupMessage value)  sendGroupMessage,required TResult Function( AntennaDomainCommand_QuitGroup value)  quitGroup,required TResult Function( AntennaDomainCommand_SendPrivateMessage value)  sendPrivateMessage,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AntennaDomainCommand_StartCall value)  startCall,required TResult Function( AntennaDomainCommand_AcceptCall value)  acceptCall,required TResult Function( AntennaDomainCommand_EndCall value)  endCall,required TResult Function( AntennaDomainCommand_SendIceCandidate value)  sendIceCandidate,required TResult Function( AntennaDomainCommand_PublishIdentity value)  publishIdentity,required TResult Function( AntennaDomainCommand_SyncProfile value)  syncProfile,required TResult Function( AntennaDomainCommand_ToggleLocalDiscovery value)  toggleLocalDiscovery,required TResult Function( AntennaDomainCommand_ToggleExternalDiscovery value)  toggleExternalDiscovery,required TResult Function( AntennaDomainCommand_CreateGroup value)  createGroup,required TResult Function( AntennaDomainCommand_InviteToGroup value)  inviteToGroup,required TResult Function( AntennaDomainCommand_SubToTopic value)  subToTopic,required TResult Function( AntennaDomainCommand_SendGroupMessage value)  sendGroupMessage,required TResult Function( AntennaDomainCommand_QuitGroup value)  quitGroup,required TResult Function( AntennaDomainCommand_SendPrivateMessage value)  sendPrivateMessage,required TResult Function( AntennaDomainCommand_ToggleListenners value)  toggleListenners,required TResult Function( AntennaDomainCommand_CloseAllConnections value)  closeAllConnections,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
@@ -98,13 +102,17 @@ return acceptCall(_that);case AntennaDomainCommand_EndCall():
 return endCall(_that);case AntennaDomainCommand_SendIceCandidate():
 return sendIceCandidate(_that);case AntennaDomainCommand_PublishIdentity():
 return publishIdentity(_that);case AntennaDomainCommand_SyncProfile():
-return syncProfile(_that);case AntennaDomainCommand_CreateGroup():
+return syncProfile(_that);case AntennaDomainCommand_ToggleLocalDiscovery():
+return toggleLocalDiscovery(_that);case AntennaDomainCommand_ToggleExternalDiscovery():
+return toggleExternalDiscovery(_that);case AntennaDomainCommand_CreateGroup():
 return createGroup(_that);case AntennaDomainCommand_InviteToGroup():
 return inviteToGroup(_that);case AntennaDomainCommand_SubToTopic():
 return subToTopic(_that);case AntennaDomainCommand_SendGroupMessage():
 return sendGroupMessage(_that);case AntennaDomainCommand_QuitGroup():
 return quitGroup(_that);case AntennaDomainCommand_SendPrivateMessage():
-return sendPrivateMessage(_that);}
+return sendPrivateMessage(_that);case AntennaDomainCommand_ToggleListenners():
+return toggleListenners(_that);case AntennaDomainCommand_CloseAllConnections():
+return closeAllConnections(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -118,7 +126,7 @@ return sendPrivateMessage(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_SendIceCandidate value)?  sendIceCandidate,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult? Function( AntennaDomainCommand_CreateGroup value)?  createGroup,TResult? Function( AntennaDomainCommand_InviteToGroup value)?  inviteToGroup,TResult? Function( AntennaDomainCommand_SubToTopic value)?  subToTopic,TResult? Function( AntennaDomainCommand_SendGroupMessage value)?  sendGroupMessage,TResult? Function( AntennaDomainCommand_QuitGroup value)?  quitGroup,TResult? Function( AntennaDomainCommand_SendPrivateMessage value)?  sendPrivateMessage,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AntennaDomainCommand_StartCall value)?  startCall,TResult? Function( AntennaDomainCommand_AcceptCall value)?  acceptCall,TResult? Function( AntennaDomainCommand_EndCall value)?  endCall,TResult? Function( AntennaDomainCommand_SendIceCandidate value)?  sendIceCandidate,TResult? Function( AntennaDomainCommand_PublishIdentity value)?  publishIdentity,TResult? Function( AntennaDomainCommand_SyncProfile value)?  syncProfile,TResult? Function( AntennaDomainCommand_ToggleLocalDiscovery value)?  toggleLocalDiscovery,TResult? Function( AntennaDomainCommand_ToggleExternalDiscovery value)?  toggleExternalDiscovery,TResult? Function( AntennaDomainCommand_CreateGroup value)?  createGroup,TResult? Function( AntennaDomainCommand_InviteToGroup value)?  inviteToGroup,TResult? Function( AntennaDomainCommand_SubToTopic value)?  subToTopic,TResult? Function( AntennaDomainCommand_SendGroupMessage value)?  sendGroupMessage,TResult? Function( AntennaDomainCommand_QuitGroup value)?  quitGroup,TResult? Function( AntennaDomainCommand_SendPrivateMessage value)?  sendPrivateMessage,TResult? Function( AntennaDomainCommand_ToggleListenners value)?  toggleListenners,TResult? Function( AntennaDomainCommand_CloseAllConnections value)?  closeAllConnections,}){
 final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
@@ -127,13 +135,17 @@ return acceptCall(_that);case AntennaDomainCommand_EndCall() when endCall != nul
 return endCall(_that);case AntennaDomainCommand_SendIceCandidate() when sendIceCandidate != null:
 return sendIceCandidate(_that);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity(_that);case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that);case AntennaDomainCommand_CreateGroup() when createGroup != null:
+return syncProfile(_that);case AntennaDomainCommand_ToggleLocalDiscovery() when toggleLocalDiscovery != null:
+return toggleLocalDiscovery(_that);case AntennaDomainCommand_ToggleExternalDiscovery() when toggleExternalDiscovery != null:
+return toggleExternalDiscovery(_that);case AntennaDomainCommand_CreateGroup() when createGroup != null:
 return createGroup(_that);case AntennaDomainCommand_InviteToGroup() when inviteToGroup != null:
 return inviteToGroup(_that);case AntennaDomainCommand_SubToTopic() when subToTopic != null:
 return subToTopic(_that);case AntennaDomainCommand_SendGroupMessage() when sendGroupMessage != null:
 return sendGroupMessage(_that);case AntennaDomainCommand_QuitGroup() when quitGroup != null:
 return quitGroup(_that);case AntennaDomainCommand_SendPrivateMessage() when sendPrivateMessage != null:
-return sendPrivateMessage(_that);case _:
+return sendPrivateMessage(_that);case AntennaDomainCommand_ToggleListenners() when toggleListenners != null:
+return toggleListenners(_that);case AntennaDomainCommand_CloseAllConnections() when closeAllConnections != null:
+return closeAllConnections(_that);case _:
   return null;
 
 }
@@ -150,7 +162,7 @@ return sendPrivateMessage(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String sdp)?  startCall,TResult Function( String peerId,  String sdp)?  acceptCall,TResult Function( String peerId)?  endCall,TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult Function()?  publishIdentity,TResult Function( PeerInfo info)?  syncProfile,TResult Function( String conversationId,  Set<String> peerIds,  String name)?  createGroup,TResult Function( String conversationId,  Set<String> peerIds,  String name)?  inviteToGroup,TResult Function( String conversationId)?  subToTopic,TResult Function( String conversationId,  String content,  PlatformInt64 sentAt)?  sendGroupMessage,TResult Function( String conversationId)?  quitGroup,TResult Function( String peerId,  String conversationId,  String messageId,  String content,  PlatformInt64 sentAt)?  sendPrivateMessage,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String sdp)?  startCall,TResult Function( String peerId,  String sdp)?  acceptCall,TResult Function( String peerId)?  endCall,TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult Function()?  publishIdentity,TResult Function( PeerInfo info)?  syncProfile,TResult Function( bool toggle)?  toggleLocalDiscovery,TResult Function( bool toggle)?  toggleExternalDiscovery,TResult Function( String conversationId,  Set<String> peerIds,  String name)?  createGroup,TResult Function( String conversationId,  Set<String> peerIds,  String name)?  inviteToGroup,TResult Function( String conversationId)?  subToTopic,TResult Function( String conversationId,  String content,  PlatformInt64 sentAt)?  sendGroupMessage,TResult Function( String conversationId)?  quitGroup,TResult Function( String peerId,  String conversationId,  String messageId,  String content,  PlatformInt64 sentAt)?  sendPrivateMessage,TResult Function( bool toggle)?  toggleListenners,TResult Function()?  closeAllConnections,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
@@ -158,13 +170,17 @@ return acceptCall(_that.peerId,_that.sdp);case AntennaDomainCommand_EndCall() wh
 return endCall(_that.peerId);case AntennaDomainCommand_SendIceCandidate() when sendIceCandidate != null:
 return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.sdpMId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity();case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that.info);case AntennaDomainCommand_CreateGroup() when createGroup != null:
+return syncProfile(_that.info);case AntennaDomainCommand_ToggleLocalDiscovery() when toggleLocalDiscovery != null:
+return toggleLocalDiscovery(_that.toggle);case AntennaDomainCommand_ToggleExternalDiscovery() when toggleExternalDiscovery != null:
+return toggleExternalDiscovery(_that.toggle);case AntennaDomainCommand_CreateGroup() when createGroup != null:
 return createGroup(_that.conversationId,_that.peerIds,_that.name);case AntennaDomainCommand_InviteToGroup() when inviteToGroup != null:
 return inviteToGroup(_that.conversationId,_that.peerIds,_that.name);case AntennaDomainCommand_SubToTopic() when subToTopic != null:
 return subToTopic(_that.conversationId);case AntennaDomainCommand_SendGroupMessage() when sendGroupMessage != null:
 return sendGroupMessage(_that.conversationId,_that.content,_that.sentAt);case AntennaDomainCommand_QuitGroup() when quitGroup != null:
 return quitGroup(_that.conversationId);case AntennaDomainCommand_SendPrivateMessage() when sendPrivateMessage != null:
-return sendPrivateMessage(_that.peerId,_that.conversationId,_that.messageId,_that.content,_that.sentAt);case _:
+return sendPrivateMessage(_that.peerId,_that.conversationId,_that.messageId,_that.content,_that.sentAt);case AntennaDomainCommand_ToggleListenners() when toggleListenners != null:
+return toggleListenners(_that.toggle);case AntennaDomainCommand_CloseAllConnections() when closeAllConnections != null:
+return closeAllConnections();case _:
   return orElse();
 
 }
@@ -182,7 +198,7 @@ return sendPrivateMessage(_that.peerId,_that.conversationId,_that.messageId,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String sdp)  startCall,required TResult Function( String peerId,  String sdp)  acceptCall,required TResult Function( String peerId)  endCall,required TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)  sendIceCandidate,required TResult Function()  publishIdentity,required TResult Function( PeerInfo info)  syncProfile,required TResult Function( String conversationId,  Set<String> peerIds,  String name)  createGroup,required TResult Function( String conversationId,  Set<String> peerIds,  String name)  inviteToGroup,required TResult Function( String conversationId)  subToTopic,required TResult Function( String conversationId,  String content,  PlatformInt64 sentAt)  sendGroupMessage,required TResult Function( String conversationId)  quitGroup,required TResult Function( String peerId,  String conversationId,  String messageId,  String content,  PlatformInt64 sentAt)  sendPrivateMessage,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String sdp)  startCall,required TResult Function( String peerId,  String sdp)  acceptCall,required TResult Function( String peerId)  endCall,required TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)  sendIceCandidate,required TResult Function()  publishIdentity,required TResult Function( PeerInfo info)  syncProfile,required TResult Function( bool toggle)  toggleLocalDiscovery,required TResult Function( bool toggle)  toggleExternalDiscovery,required TResult Function( String conversationId,  Set<String> peerIds,  String name)  createGroup,required TResult Function( String conversationId,  Set<String> peerIds,  String name)  inviteToGroup,required TResult Function( String conversationId)  subToTopic,required TResult Function( String conversationId,  String content,  PlatformInt64 sentAt)  sendGroupMessage,required TResult Function( String conversationId)  quitGroup,required TResult Function( String peerId,  String conversationId,  String messageId,  String content,  PlatformInt64 sentAt)  sendPrivateMessage,required TResult Function( bool toggle)  toggleListenners,required TResult Function()  closeAllConnections,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall():
@@ -190,13 +206,17 @@ return acceptCall(_that.peerId,_that.sdp);case AntennaDomainCommand_EndCall():
 return endCall(_that.peerId);case AntennaDomainCommand_SendIceCandidate():
 return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.sdpMId);case AntennaDomainCommand_PublishIdentity():
 return publishIdentity();case AntennaDomainCommand_SyncProfile():
-return syncProfile(_that.info);case AntennaDomainCommand_CreateGroup():
+return syncProfile(_that.info);case AntennaDomainCommand_ToggleLocalDiscovery():
+return toggleLocalDiscovery(_that.toggle);case AntennaDomainCommand_ToggleExternalDiscovery():
+return toggleExternalDiscovery(_that.toggle);case AntennaDomainCommand_CreateGroup():
 return createGroup(_that.conversationId,_that.peerIds,_that.name);case AntennaDomainCommand_InviteToGroup():
 return inviteToGroup(_that.conversationId,_that.peerIds,_that.name);case AntennaDomainCommand_SubToTopic():
 return subToTopic(_that.conversationId);case AntennaDomainCommand_SendGroupMessage():
 return sendGroupMessage(_that.conversationId,_that.content,_that.sentAt);case AntennaDomainCommand_QuitGroup():
 return quitGroup(_that.conversationId);case AntennaDomainCommand_SendPrivateMessage():
-return sendPrivateMessage(_that.peerId,_that.conversationId,_that.messageId,_that.content,_that.sentAt);}
+return sendPrivateMessage(_that.peerId,_that.conversationId,_that.messageId,_that.content,_that.sentAt);case AntennaDomainCommand_ToggleListenners():
+return toggleListenners(_that.toggle);case AntennaDomainCommand_CloseAllConnections():
+return closeAllConnections();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -210,7 +230,7 @@ return sendPrivateMessage(_that.peerId,_that.conversationId,_that.messageId,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String sdp)?  startCall,TResult? Function( String peerId,  String sdp)?  acceptCall,TResult? Function( String peerId)?  endCall,TResult? Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult? Function()?  publishIdentity,TResult? Function( PeerInfo info)?  syncProfile,TResult? Function( String conversationId,  Set<String> peerIds,  String name)?  createGroup,TResult? Function( String conversationId,  Set<String> peerIds,  String name)?  inviteToGroup,TResult? Function( String conversationId)?  subToTopic,TResult? Function( String conversationId,  String content,  PlatformInt64 sentAt)?  sendGroupMessage,TResult? Function( String conversationId)?  quitGroup,TResult? Function( String peerId,  String conversationId,  String messageId,  String content,  PlatformInt64 sentAt)?  sendPrivateMessage,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String sdp)?  startCall,TResult? Function( String peerId,  String sdp)?  acceptCall,TResult? Function( String peerId)?  endCall,TResult? Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult? Function()?  publishIdentity,TResult? Function( PeerInfo info)?  syncProfile,TResult? Function( bool toggle)?  toggleLocalDiscovery,TResult? Function( bool toggle)?  toggleExternalDiscovery,TResult? Function( String conversationId,  Set<String> peerIds,  String name)?  createGroup,TResult? Function( String conversationId,  Set<String> peerIds,  String name)?  inviteToGroup,TResult? Function( String conversationId)?  subToTopic,TResult? Function( String conversationId,  String content,  PlatformInt64 sentAt)?  sendGroupMessage,TResult? Function( String conversationId)?  quitGroup,TResult? Function( String peerId,  String conversationId,  String messageId,  String content,  PlatformInt64 sentAt)?  sendPrivateMessage,TResult? Function( bool toggle)?  toggleListenners,TResult? Function()?  closeAllConnections,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
@@ -218,13 +238,17 @@ return acceptCall(_that.peerId,_that.sdp);case AntennaDomainCommand_EndCall() wh
 return endCall(_that.peerId);case AntennaDomainCommand_SendIceCandidate() when sendIceCandidate != null:
 return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.sdpMId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity();case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that.info);case AntennaDomainCommand_CreateGroup() when createGroup != null:
+return syncProfile(_that.info);case AntennaDomainCommand_ToggleLocalDiscovery() when toggleLocalDiscovery != null:
+return toggleLocalDiscovery(_that.toggle);case AntennaDomainCommand_ToggleExternalDiscovery() when toggleExternalDiscovery != null:
+return toggleExternalDiscovery(_that.toggle);case AntennaDomainCommand_CreateGroup() when createGroup != null:
 return createGroup(_that.conversationId,_that.peerIds,_that.name);case AntennaDomainCommand_InviteToGroup() when inviteToGroup != null:
 return inviteToGroup(_that.conversationId,_that.peerIds,_that.name);case AntennaDomainCommand_SubToTopic() when subToTopic != null:
 return subToTopic(_that.conversationId);case AntennaDomainCommand_SendGroupMessage() when sendGroupMessage != null:
 return sendGroupMessage(_that.conversationId,_that.content,_that.sentAt);case AntennaDomainCommand_QuitGroup() when quitGroup != null:
 return quitGroup(_that.conversationId);case AntennaDomainCommand_SendPrivateMessage() when sendPrivateMessage != null:
-return sendPrivateMessage(_that.peerId,_that.conversationId,_that.messageId,_that.content,_that.sentAt);case _:
+return sendPrivateMessage(_that.peerId,_that.conversationId,_that.messageId,_that.content,_that.sentAt);case AntennaDomainCommand_ToggleListenners() when toggleListenners != null:
+return toggleListenners(_that.toggle);case AntennaDomainCommand_CloseAllConnections() when closeAllConnections != null:
+return closeAllConnections();case _:
   return null;
 
 }
@@ -608,6 +632,142 @@ class _$AntennaDomainCommand_SyncProfileCopyWithImpl<$Res>
   return _then(AntennaDomainCommand_SyncProfile(
 info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
 as PeerInfo,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainCommand_ToggleLocalDiscovery extends AntennaDomainCommand {
+  const AntennaDomainCommand_ToggleLocalDiscovery({required this.toggle}): super._();
+  
+
+ final  bool toggle;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainCommand_ToggleLocalDiscoveryCopyWith<AntennaDomainCommand_ToggleLocalDiscovery> get copyWith => _$AntennaDomainCommand_ToggleLocalDiscoveryCopyWithImpl<AntennaDomainCommand_ToggleLocalDiscovery>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_ToggleLocalDiscovery&&(identical(other.toggle, toggle) || other.toggle == toggle));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,toggle);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.toggleLocalDiscovery(toggle: $toggle)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainCommand_ToggleLocalDiscoveryCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
+  factory $AntennaDomainCommand_ToggleLocalDiscoveryCopyWith(AntennaDomainCommand_ToggleLocalDiscovery value, $Res Function(AntennaDomainCommand_ToggleLocalDiscovery) _then) = _$AntennaDomainCommand_ToggleLocalDiscoveryCopyWithImpl;
+@useResult
+$Res call({
+ bool toggle
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainCommand_ToggleLocalDiscoveryCopyWithImpl<$Res>
+    implements $AntennaDomainCommand_ToggleLocalDiscoveryCopyWith<$Res> {
+  _$AntennaDomainCommand_ToggleLocalDiscoveryCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainCommand_ToggleLocalDiscovery _self;
+  final $Res Function(AntennaDomainCommand_ToggleLocalDiscovery) _then;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? toggle = null,}) {
+  return _then(AntennaDomainCommand_ToggleLocalDiscovery(
+toggle: null == toggle ? _self.toggle : toggle // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainCommand_ToggleExternalDiscovery extends AntennaDomainCommand {
+  const AntennaDomainCommand_ToggleExternalDiscovery({required this.toggle}): super._();
+  
+
+ final  bool toggle;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainCommand_ToggleExternalDiscoveryCopyWith<AntennaDomainCommand_ToggleExternalDiscovery> get copyWith => _$AntennaDomainCommand_ToggleExternalDiscoveryCopyWithImpl<AntennaDomainCommand_ToggleExternalDiscovery>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_ToggleExternalDiscovery&&(identical(other.toggle, toggle) || other.toggle == toggle));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,toggle);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.toggleExternalDiscovery(toggle: $toggle)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainCommand_ToggleExternalDiscoveryCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
+  factory $AntennaDomainCommand_ToggleExternalDiscoveryCopyWith(AntennaDomainCommand_ToggleExternalDiscovery value, $Res Function(AntennaDomainCommand_ToggleExternalDiscovery) _then) = _$AntennaDomainCommand_ToggleExternalDiscoveryCopyWithImpl;
+@useResult
+$Res call({
+ bool toggle
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainCommand_ToggleExternalDiscoveryCopyWithImpl<$Res>
+    implements $AntennaDomainCommand_ToggleExternalDiscoveryCopyWith<$Res> {
+  _$AntennaDomainCommand_ToggleExternalDiscoveryCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainCommand_ToggleExternalDiscovery _self;
+  final $Res Function(AntennaDomainCommand_ToggleExternalDiscovery) _then;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? toggle = null,}) {
+  return _then(AntennaDomainCommand_ToggleExternalDiscovery(
+toggle: null == toggle ? _self.toggle : toggle // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -1053,5 +1213,105 @@ as PlatformInt64,
 
 
 }
+
+/// @nodoc
+
+
+class AntennaDomainCommand_ToggleListenners extends AntennaDomainCommand {
+  const AntennaDomainCommand_ToggleListenners({required this.toggle}): super._();
+  
+
+ final  bool toggle;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AntennaDomainCommand_ToggleListennersCopyWith<AntennaDomainCommand_ToggleListenners> get copyWith => _$AntennaDomainCommand_ToggleListennersCopyWithImpl<AntennaDomainCommand_ToggleListenners>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_ToggleListenners&&(identical(other.toggle, toggle) || other.toggle == toggle));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,toggle);
+}
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.toggleListenners(toggle: $toggle)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AntennaDomainCommand_ToggleListennersCopyWith<$Res> implements $AntennaDomainCommandCopyWith<$Res> {
+  factory $AntennaDomainCommand_ToggleListennersCopyWith(AntennaDomainCommand_ToggleListenners value, $Res Function(AntennaDomainCommand_ToggleListenners) _then) = _$AntennaDomainCommand_ToggleListennersCopyWithImpl;
+@useResult
+$Res call({
+ bool toggle
+});
+
+
+
+
+}
+/// @nodoc
+class _$AntennaDomainCommand_ToggleListennersCopyWithImpl<$Res>
+    implements $AntennaDomainCommand_ToggleListennersCopyWith<$Res> {
+  _$AntennaDomainCommand_ToggleListennersCopyWithImpl(this._self, this._then);
+
+  final AntennaDomainCommand_ToggleListenners _self;
+  final $Res Function(AntennaDomainCommand_ToggleListenners) _then;
+
+/// Create a copy of AntennaDomainCommand
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? toggle = null,}) {
+  return _then(AntennaDomainCommand_ToggleListenners(
+toggle: null == toggle ? _self.toggle : toggle // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AntennaDomainCommand_CloseAllConnections extends AntennaDomainCommand {
+  const AntennaDomainCommand_CloseAllConnections(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_CloseAllConnections);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'AntennaDomainCommand.closeAllConnections()';
+}
+
+
+}
+
+
+
 
 // dart format on

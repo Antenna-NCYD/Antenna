@@ -28,6 +28,12 @@ pub enum AntennaDomainCommand {
     SyncProfile {
         info: PeerInfo,
     },
+    ToggleLocalDiscovery {
+        toggle: bool,
+    },
+    ToggleExternalDiscovery {
+        toggle: bool,
+    },
 
     // Group Chat
     CreateGroup {
@@ -60,4 +66,10 @@ pub enum AntennaDomainCommand {
         content: String,
         sent_at: i64, // UTC
     },
+
+    // General
+    ToggleListenners {
+        toggle: bool,
+    },
+    CloseAllConnections,
 }
