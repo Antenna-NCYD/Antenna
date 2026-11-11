@@ -10,7 +10,7 @@ import 'api/antenna_engine.dart';
 import 'api/antenna_identity.dart';
 import 'api/logging.dart';
 import 'api/model/peer_connection_status.dart';
-import 'api/model/peer_info.dart';
+import 'api/model/peer_profile.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -559,7 +559,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainCommand_PublishIdentity();
       case 5:
         return AntennaDomainCommand_SyncProfile(
-          info: dco_decode_box_autoadd_peer_info(raw[1]),
+          profile: dco_decode_box_autoadd_peer_profile(raw[1]),
         );
       case 6:
         return AntennaDomainCommand_ToggleLocalDiscovery(
@@ -654,9 +654,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           peerId: dco_decode_String(raw[1]),
         );
       case 9:
-        return AntennaDomainEvent_PeerInfoAcquired(
+        return AntennaDomainEvent_ProfileAcquired(
           peerId: dco_decode_String(raw[1]),
-          info: dco_decode_box_autoadd_peer_info(raw[2]),
+          profile: dco_decode_box_autoadd_peer_profile(raw[2]),
         );
       case 10:
         return AntennaDomainEvent_PeerExpired(
@@ -704,7 +704,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return AntennaEngineSetup(
       config: dco_decode_antenna_config(arr[0]),
       peerId: dco_decode_String(arr[1]),
-      profile: dco_decode_peer_info(arr[2]),
+      profile: dco_decode_peer_profile(arr[2]),
       events: dco_decode_StreamSink_antenna_domain_event_Sse(arr[3]),
     );
   }
@@ -736,9 +736,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  PeerInfo dco_decode_box_autoadd_peer_info(dynamic raw) {
+  PeerProfile dco_decode_box_autoadd_peer_profile(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_peer_info(raw);
+    return dco_decode_peer_profile(raw);
   }
 
   @protected
@@ -800,12 +800,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  PeerInfo dco_decode_peer_info(dynamic raw) {
+  PeerProfile dco_decode_peer_profile(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 1)
       throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
-    return PeerInfo(displayName: dco_decode_String(arr[0]));
+    return PeerProfile(displayName: dco_decode_String(arr[0]));
   }
 
   @protected
@@ -953,8 +953,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 4:
         return AntennaDomainCommand_PublishIdentity();
       case 5:
-        var var_info = sse_decode_box_autoadd_peer_info(deserializer);
-        return AntennaDomainCommand_SyncProfile(info: var_info);
+        var var_profile = sse_decode_box_autoadd_peer_profile(deserializer);
+        return AntennaDomainCommand_SyncProfile(profile: var_profile);
       case 6:
         var var_toggle = sse_decode_bool(deserializer);
         return AntennaDomainCommand_ToggleLocalDiscovery(toggle: var_toggle);
@@ -1068,10 +1068,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return AntennaDomainEvent_PeerDiscovered(peerId: var_peerId);
       case 9:
         var var_peerId = sse_decode_String(deserializer);
-        var var_info = sse_decode_box_autoadd_peer_info(deserializer);
-        return AntennaDomainEvent_PeerInfoAcquired(
+        var var_profile = sse_decode_box_autoadd_peer_profile(deserializer);
+        return AntennaDomainEvent_ProfileAcquired(
           peerId: var_peerId,
-          info: var_info,
+          profile: var_profile,
         );
       case 10:
         var var_peerId = sse_decode_String(deserializer);
@@ -1129,7 +1129,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_config = sse_decode_antenna_config(deserializer);
     var var_peerId = sse_decode_String(deserializer);
-    var var_profile = sse_decode_peer_info(deserializer);
+    var var_profile = sse_decode_peer_profile(deserializer);
     var var_events = sse_decode_StreamSink_antenna_domain_event_Sse(
       deserializer,
     );
@@ -1172,9 +1172,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  PeerInfo sse_decode_box_autoadd_peer_info(SseDeserializer deserializer) {
+  PeerProfile sse_decode_box_autoadd_peer_profile(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_peer_info(deserializer));
+    return (sse_decode_peer_profile(deserializer));
   }
 
   @protected
@@ -1259,10 +1261,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  PeerInfo sse_decode_peer_info(SseDeserializer deserializer) {
+  PeerProfile sse_decode_peer_profile(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_displayName = sse_decode_String(deserializer);
-    return PeerInfo(displayName: var_displayName);
+    return PeerProfile(displayName: var_displayName);
   }
 
   @protected
@@ -1429,9 +1431,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_String(sdpMId, serializer);
       case AntennaDomainCommand_PublishIdentity():
         sse_encode_i_32(4, serializer);
-      case AntennaDomainCommand_SyncProfile(info: final info):
+      case AntennaDomainCommand_SyncProfile(profile: final profile):
         sse_encode_i_32(5, serializer);
-        sse_encode_box_autoadd_peer_info(info, serializer);
+        sse_encode_box_autoadd_peer_profile(profile, serializer);
       case AntennaDomainCommand_ToggleLocalDiscovery(toggle: final toggle):
         sse_encode_i_32(6, serializer);
         sse_encode_bool(toggle, serializer);
@@ -1540,13 +1542,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case AntennaDomainEvent_PeerDiscovered(peerId: final peerId):
         sse_encode_i_32(8, serializer);
         sse_encode_String(peerId, serializer);
-      case AntennaDomainEvent_PeerInfoAcquired(
+      case AntennaDomainEvent_ProfileAcquired(
         peerId: final peerId,
-        info: final info,
+        profile: final profile,
       ):
         sse_encode_i_32(9, serializer);
         sse_encode_String(peerId, serializer);
-        sse_encode_box_autoadd_peer_info(info, serializer);
+        sse_encode_box_autoadd_peer_profile(profile, serializer);
       case AntennaDomainEvent_PeerExpired(peerId: final peerId):
         sse_encode_i_32(10, serializer);
         sse_encode_String(peerId, serializer);
@@ -1602,7 +1604,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_antenna_config(self.config, serializer);
     sse_encode_String(self.peerId, serializer);
-    sse_encode_peer_info(self.profile, serializer);
+    sse_encode_peer_profile(self.profile, serializer);
     sse_encode_StreamSink_antenna_domain_event_Sse(self.events, serializer);
   }
 
@@ -1640,12 +1642,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_peer_info(
-    PeerInfo self,
+  void sse_encode_box_autoadd_peer_profile(
+    PeerProfile self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_peer_info(self, serializer);
+    sse_encode_peer_profile(self, serializer);
   }
 
   @protected
@@ -1720,7 +1722,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_peer_info(PeerInfo self, SseSerializer serializer) {
+  void sse_encode_peer_profile(PeerProfile self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.displayName, serializer);
   }

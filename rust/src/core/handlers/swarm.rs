@@ -109,7 +109,7 @@ impl AntennaEngine {
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }
-        self.peers.reset_sent_ask_peer_info(&peer_id);
+        self.peers.reset_profile_requested(&peer_id);
         tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
     }
 

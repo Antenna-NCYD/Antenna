@@ -2,7 +2,7 @@ use crate::api::antenna_config::AntennaConfig;
 use crate::api::antenna_domain_command::AntennaDomainCommand;
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::api::antenna_identity;
-use crate::api::model::peer_info::PeerInfo;
+use crate::api::model::peer_profile::PeerProfile;
 use crate::core::antenna_behavior::AntennaBehaviour;
 use crate::core::antenna_engine::{AntennaEngine, CommandReply};
 use crate::core::components::peer_reachability::antenna_peers::AntennaPeers;
@@ -16,7 +16,7 @@ use tokio::sync::{mpsc, oneshot};
 pub struct AntennaEngineSetup {
     pub config: AntennaConfig,
     pub peer_id: String,
-    pub profile: PeerInfo,
+    pub profile: PeerProfile,
     pub events: StreamSink<AntennaDomainEvent>,
 }
 
