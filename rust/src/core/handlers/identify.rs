@@ -56,11 +56,10 @@ impl AntennaEngine {
 
                 let speaks_kad = info.protocols.contains(&kad::PROTOCOL_NAME);
 
-                // Peer found through the DHT: now we know if we should talk to it.
-                if is_discovery_candidate && !speaks_kad {
+                if !speaks_kad {
                     if is_antenna {
-                        self.request_peer_info_after_discovery(&peer_id)
-                    } else if !speaks_kad {
+                        self.request_peer_profile(&peer_id)
+                    } else if is_discovery_candidate {
                         tracing::debug!(
                             "DHT provider is not an antenna peer, disconnecting peer={}, agent={}",
                             peer_id,

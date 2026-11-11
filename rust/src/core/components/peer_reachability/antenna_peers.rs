@@ -1,5 +1,5 @@
 use crate::api::model::peer_connection_status::PeerConnectionStatus;
-use crate::api::model::peer_info::PeerInfo;
+use crate::api::model::peer_profile::PeerProfile;
 use libp2p::core::transport::ListenerId;
 use libp2p::swarm::ConnectionId;
 use libp2p::{Multiaddr, PeerId};
@@ -12,9 +12,9 @@ use std::time::Instant;
 const MAX_RELAY_RESERVATIONS: usize = 2;
 
 /// Information about a peer which we were able to establish a connection with.
-struct InternalPeerInfo {
-    exposed_peer_info: PeerInfo,
-    has_sent_ask_peer_info: bool,
+struct PeerInfo {
+    exposed_profile: PeerProfile,
+    has_requested_profile: bool,
     is_confirmed_antenna: bool,
     is_discovery_candidate: bool,
     /// Open connections to the peer. The value tells if the connection is relayed.
@@ -26,7 +26,7 @@ struct InternalPeerInfo {
     relay_reservation: Option<ListenerId>,
 }
 
-impl InternalPeerInfo {
+impl PeerInfo {
     fn status(&self) -> PeerConnectionStatus {
         if self.connections.is_empty() {
             PeerConnectionStatus::Disconnected
@@ -48,13 +48,13 @@ impl InternalPeerInfo {
     }
 }
 
-impl Default for InternalPeerInfo {
+impl Default for PeerInfo {
     fn default() -> Self {
         Self {
-            exposed_peer_info: PeerInfo {
+            exposed_profile: PeerProfile {
                 display_name: "".to_string(),
             },
-            has_sent_ask_peer_info: false,
+            has_requested_profile: false,
             is_confirmed_antenna: true,
             is_discovery_candidate: false,
             connections: HashMap::new(),
@@ -75,11 +75,11 @@ fn next_relay_priority() -> u64 {
 /// It's possible that some of them, do not use Antenna protocol, such as relays and dht candidates
 #[derive(Clone, Default)]
 pub struct AntennaPeers {
-    peers: Arc<Mutex<HashMap<PeerId, InternalPeerInfo>>>,
+    peers: Arc<Mutex<HashMap<PeerId, PeerInfo>>>,
 }
 
 impl AntennaPeers {
-    fn peers_lock(&self) -> Option<MutexGuard<'_, HashMap<PeerId, InternalPeerInfo>>> {
+    fn peers_lock(&self) -> Option<MutexGuard<'_, HashMap<PeerId, PeerInfo>>> {
         match self.peers.lock() {
             Ok(peers) => Some(peers),
             Err(error) => {
@@ -99,10 +99,10 @@ impl AntennaPeers {
         } else {
             peers.insert(
                 peer_id,
-                InternalPeerInfo {
+                PeerInfo {
                     is_confirmed_antenna: false,
                     is_discovery_candidate: true,
-                    ..InternalPeerInfo::default()
+                    ..PeerInfo::default()
                 },
             );
         }
@@ -144,14 +144,14 @@ impl AntennaPeers {
         let Some(mut peers) = self.peers_lock() else {
             return;
         };
-        peers
-            .entry(peer_id)
-            .or_insert_with(|| InternalPeerInfo {
-                is_confirmed_antenna: false,
-                ..InternalPeerInfo::default()
-            })
-            .connections
-            .insert(connection_id, relayed);
+        let info = peers.entry(peer_id).or_insert_with(|| PeerInfo {
+            is_confirmed_antenna: false,
+            ..PeerInfo::default()
+        });
+        info.connections.insert(connection_id, relayed);
+        // TODO : En attendant le mode offline on redemande le profil a chaque nouvelle connexion
+        // Le remettre a false seulement quand le pair devient offline
+        info.has_requested_profile = false;
     }
 
     pub(crate) fn connection_closed(&self, peer_id: &PeerId, connection_id: &ConnectionId) {
@@ -187,9 +187,9 @@ impl AntennaPeers {
         let Some(mut peers) = self.peers_lock() else {
             return;
         };
-        let info = peers.entry(peer_id).or_insert_with(|| InternalPeerInfo {
+        let info = peers.entry(peer_id).or_insert_with(|| PeerInfo {
             is_confirmed_antenna: false,
-            ..InternalPeerInfo::default()
+            ..PeerInfo::default()
         });
         if info.relay_addr.is_none() {
             info.relay_priority = next_relay_priority();
@@ -321,41 +321,41 @@ impl AntennaPeers {
         self.is_antenna_peer(&peer_id)
     }
 
-    pub(crate) fn has_sent_ask_peer_info(&self, peer_id: &PeerId) -> bool {
+    pub(crate) fn has_requested_profile(&self, peer_id: &PeerId) -> bool {
         let Some(peers) = self.peers_lock() else {
             return false;
         };
         peers
             .get(peer_id)
-            .map(|pi| pi.has_sent_ask_peer_info)
+            .map(|pi| pi.has_requested_profile)
             .unwrap_or(false)
     }
 
-    pub(crate) fn set_sent_ask_peer_info(&self, peer_id: &PeerId) -> anyhow::Result<()> {
+    pub(crate) fn set_profile_requested(&self, peer_id: &PeerId) -> anyhow::Result<()> {
         let Some(mut peers) = self.peers_lock() else {
             anyhow::bail!("Could not access the peers");
         };
         peers
             .get_mut(peer_id)
             .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
-            .has_sent_ask_peer_info = true;
+            .has_requested_profile = true;
         Ok(())
     }
 
-    /// Allows asking the peer for its info again (for example after a failed connection).
-    pub(crate) fn reset_sent_ask_peer_info(&self, peer_id: &PeerId) {
+    /// Allows asking the peer for its profile again (for example after a failed connection).
+    pub(crate) fn reset_profile_requested(&self, peer_id: &PeerId) {
         let Some(mut peers) = self.peers_lock() else {
             return;
         };
         if let Some(info) = peers.get_mut(peer_id) {
-            info.has_sent_ask_peer_info = false;
+            info.has_requested_profile = false;
         }
     }
 
-    pub(crate) fn update_exposed_peer_info(
+    pub(crate) fn update_peer_profile(
         &self,
         peer_id: &PeerId,
-        peer_info: PeerInfo,
+        profile: PeerProfile,
     ) -> anyhow::Result<()> {
         let Some(mut peers) = self.peers_lock() else {
             anyhow::bail!("Could not access the peers");
@@ -363,7 +363,7 @@ impl AntennaPeers {
         peers
             .get_mut(peer_id)
             .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
-            .exposed_peer_info = peer_info;
+            .exposed_profile = profile;
         Ok(())
     }
 }

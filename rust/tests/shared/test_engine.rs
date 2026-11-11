@@ -28,7 +28,12 @@ impl TestCommands {
 }
 
 pub fn setup_engine() -> (AntennaEngine, TestCommands, Arc<MockEventSink>) {
-    let keypair = identity::Keypair::generate_ed25519();
+    setup_engine_with_keypair(identity::Keypair::generate_ed25519())
+}
+
+pub fn setup_engine_with_keypair(
+    keypair: identity::Keypair,
+) -> (AntennaEngine, TestCommands, Arc<MockEventSink>) {
     let (tx, rx) = mpsc::unbounded_channel();
     let sink = Arc::new(MockEventSink::new());
     let (swarm, peers) =

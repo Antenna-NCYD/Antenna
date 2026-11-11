@@ -162,7 +162,7 @@ return closeAllConnections(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String sdp)?  startCall,TResult Function( String peerId,  String sdp)?  acceptCall,TResult Function( String peerId)?  endCall,TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult Function()?  publishIdentity,TResult Function( PeerInfo info)?  syncProfile,TResult Function( bool toggle)?  toggleLocalDiscovery,TResult Function( bool toggle)?  toggleExternalDiscovery,TResult Function( String chatId,  Set<String> peerIds,  String chatName)?  createGroupChat,TResult Function( String chatId,  Set<String> peerIds,  String chatName)?  inviteToGroupChat,TResult Function( String chatId)?  subToTopic,TResult Function( String chatId,  String content)?  sendGroupChatMessage,TResult Function( String chatId)?  quitGroupChat,TResult Function( String peerId,  String messageId,  String content)?  sendDirectMessage,TResult Function( bool toggle)?  toggleListenners,TResult Function()?  closeAllConnections,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String peerId,  String sdp)?  startCall,TResult Function( String peerId,  String sdp)?  acceptCall,TResult Function( String peerId)?  endCall,TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult Function()?  publishIdentity,TResult Function( PeerProfile profile)?  syncProfile,TResult Function( bool toggle)?  toggleLocalDiscovery,TResult Function( bool toggle)?  toggleExternalDiscovery,TResult Function( String chatId,  Set<String> peerIds,  String chatName)?  createGroupChat,TResult Function( String chatId,  Set<String> peerIds,  String chatName)?  inviteToGroupChat,TResult Function( String chatId)?  subToTopic,TResult Function( String chatId,  String content)?  sendGroupChatMessage,TResult Function( String chatId)?  quitGroupChat,TResult Function( String peerId,  String messageId,  String content)?  sendDirectMessage,TResult Function( bool toggle)?  toggleListenners,TResult Function()?  closeAllConnections,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
@@ -170,7 +170,7 @@ return acceptCall(_that.peerId,_that.sdp);case AntennaDomainCommand_EndCall() wh
 return endCall(_that.peerId);case AntennaDomainCommand_SendIceCandidate() when sendIceCandidate != null:
 return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.sdpMId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity();case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that.info);case AntennaDomainCommand_ToggleLocalDiscovery() when toggleLocalDiscovery != null:
+return syncProfile(_that.profile);case AntennaDomainCommand_ToggleLocalDiscovery() when toggleLocalDiscovery != null:
 return toggleLocalDiscovery(_that.toggle);case AntennaDomainCommand_ToggleExternalDiscovery() when toggleExternalDiscovery != null:
 return toggleExternalDiscovery(_that.toggle);case AntennaDomainCommand_CreateGroupChat() when createGroupChat != null:
 return createGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_InviteToGroupChat() when inviteToGroupChat != null:
@@ -198,7 +198,7 @@ return closeAllConnections();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String sdp)  startCall,required TResult Function( String peerId,  String sdp)  acceptCall,required TResult Function( String peerId)  endCall,required TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)  sendIceCandidate,required TResult Function()  publishIdentity,required TResult Function( PeerInfo info)  syncProfile,required TResult Function( bool toggle)  toggleLocalDiscovery,required TResult Function( bool toggle)  toggleExternalDiscovery,required TResult Function( String chatId,  Set<String> peerIds,  String chatName)  createGroupChat,required TResult Function( String chatId,  Set<String> peerIds,  String chatName)  inviteToGroupChat,required TResult Function( String chatId)  subToTopic,required TResult Function( String chatId,  String content)  sendGroupChatMessage,required TResult Function( String chatId)  quitGroupChat,required TResult Function( String peerId,  String messageId,  String content)  sendDirectMessage,required TResult Function( bool toggle)  toggleListenners,required TResult Function()  closeAllConnections,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String peerId,  String sdp)  startCall,required TResult Function( String peerId,  String sdp)  acceptCall,required TResult Function( String peerId)  endCall,required TResult Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)  sendIceCandidate,required TResult Function()  publishIdentity,required TResult Function( PeerProfile profile)  syncProfile,required TResult Function( bool toggle)  toggleLocalDiscovery,required TResult Function( bool toggle)  toggleExternalDiscovery,required TResult Function( String chatId,  Set<String> peerIds,  String chatName)  createGroupChat,required TResult Function( String chatId,  Set<String> peerIds,  String chatName)  inviteToGroupChat,required TResult Function( String chatId)  subToTopic,required TResult Function( String chatId,  String content)  sendGroupChatMessage,required TResult Function( String chatId)  quitGroupChat,required TResult Function( String peerId,  String messageId,  String content)  sendDirectMessage,required TResult Function( bool toggle)  toggleListenners,required TResult Function()  closeAllConnections,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall():
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall():
@@ -206,7 +206,7 @@ return acceptCall(_that.peerId,_that.sdp);case AntennaDomainCommand_EndCall():
 return endCall(_that.peerId);case AntennaDomainCommand_SendIceCandidate():
 return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.sdpMId);case AntennaDomainCommand_PublishIdentity():
 return publishIdentity();case AntennaDomainCommand_SyncProfile():
-return syncProfile(_that.info);case AntennaDomainCommand_ToggleLocalDiscovery():
+return syncProfile(_that.profile);case AntennaDomainCommand_ToggleLocalDiscovery():
 return toggleLocalDiscovery(_that.toggle);case AntennaDomainCommand_ToggleExternalDiscovery():
 return toggleExternalDiscovery(_that.toggle);case AntennaDomainCommand_CreateGroupChat():
 return createGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_InviteToGroupChat():
@@ -230,7 +230,7 @@ return closeAllConnections();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String sdp)?  startCall,TResult? Function( String peerId,  String sdp)?  acceptCall,TResult? Function( String peerId)?  endCall,TResult? Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult? Function()?  publishIdentity,TResult? Function( PeerInfo info)?  syncProfile,TResult? Function( bool toggle)?  toggleLocalDiscovery,TResult? Function( bool toggle)?  toggleExternalDiscovery,TResult? Function( String chatId,  Set<String> peerIds,  String chatName)?  createGroupChat,TResult? Function( String chatId,  Set<String> peerIds,  String chatName)?  inviteToGroupChat,TResult? Function( String chatId)?  subToTopic,TResult? Function( String chatId,  String content)?  sendGroupChatMessage,TResult? Function( String chatId)?  quitGroupChat,TResult? Function( String peerId,  String messageId,  String content)?  sendDirectMessage,TResult? Function( bool toggle)?  toggleListenners,TResult? Function()?  closeAllConnections,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String peerId,  String sdp)?  startCall,TResult? Function( String peerId,  String sdp)?  acceptCall,TResult? Function( String peerId)?  endCall,TResult? Function( String peerId,  String candidate,  int sdpMLineIndex,  String sdpMId)?  sendIceCandidate,TResult? Function()?  publishIdentity,TResult? Function( PeerProfile profile)?  syncProfile,TResult? Function( bool toggle)?  toggleLocalDiscovery,TResult? Function( bool toggle)?  toggleExternalDiscovery,TResult? Function( String chatId,  Set<String> peerIds,  String chatName)?  createGroupChat,TResult? Function( String chatId,  Set<String> peerIds,  String chatName)?  inviteToGroupChat,TResult? Function( String chatId)?  subToTopic,TResult? Function( String chatId,  String content)?  sendGroupChatMessage,TResult? Function( String chatId)?  quitGroupChat,TResult? Function( String peerId,  String messageId,  String content)?  sendDirectMessage,TResult? Function( bool toggle)?  toggleListenners,TResult? Function()?  closeAllConnections,}) {final _that = this;
 switch (_that) {
 case AntennaDomainCommand_StartCall() when startCall != null:
 return startCall(_that.peerId,_that.sdp);case AntennaDomainCommand_AcceptCall() when acceptCall != null:
@@ -238,7 +238,7 @@ return acceptCall(_that.peerId,_that.sdp);case AntennaDomainCommand_EndCall() wh
 return endCall(_that.peerId);case AntennaDomainCommand_SendIceCandidate() when sendIceCandidate != null:
 return sendIceCandidate(_that.peerId,_that.candidate,_that.sdpMLineIndex,_that.sdpMId);case AntennaDomainCommand_PublishIdentity() when publishIdentity != null:
 return publishIdentity();case AntennaDomainCommand_SyncProfile() when syncProfile != null:
-return syncProfile(_that.info);case AntennaDomainCommand_ToggleLocalDiscovery() when toggleLocalDiscovery != null:
+return syncProfile(_that.profile);case AntennaDomainCommand_ToggleLocalDiscovery() when toggleLocalDiscovery != null:
 return toggleLocalDiscovery(_that.toggle);case AntennaDomainCommand_ToggleExternalDiscovery() when toggleExternalDiscovery != null:
 return toggleExternalDiscovery(_that.toggle);case AntennaDomainCommand_CreateGroupChat() when createGroupChat != null:
 return createGroupChat(_that.chatId,_that.peerIds,_that.chatName);case AntennaDomainCommand_InviteToGroupChat() when inviteToGroupChat != null:
@@ -574,10 +574,10 @@ String toString() {
 
 
 class AntennaDomainCommand_SyncProfile extends AntennaDomainCommand {
-  const AntennaDomainCommand_SyncProfile({required this.info}): super._();
+  const AntennaDomainCommand_SyncProfile({required this.profile}): super._();
   
 
- final  PeerInfo info;
+ final  PeerProfile profile;
 
 /// Create a copy of AntennaDomainCommand
 /// with the given fields replaced by the non-null parameter values.
@@ -589,18 +589,18 @@ $AntennaDomainCommand_SyncProfileCopyWith<AntennaDomainCommand_SyncProfile> get 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_SyncProfile&&(identical(other.info, info) || other.info == info));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AntennaDomainCommand_SyncProfile&&(identical(other.profile, profile) || other.profile == profile));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,info);
+    return Object.hash(runtimeType,profile);
 }
 
 @override
 String toString() {
-    return 'AntennaDomainCommand.syncProfile(info: $info)';
+    return 'AntennaDomainCommand.syncProfile(profile: $profile)';
 }
 
 
@@ -611,7 +611,7 @@ abstract mixin class $AntennaDomainCommand_SyncProfileCopyWith<$Res> implements 
   factory $AntennaDomainCommand_SyncProfileCopyWith(AntennaDomainCommand_SyncProfile value, $Res Function(AntennaDomainCommand_SyncProfile) _then) = _$AntennaDomainCommand_SyncProfileCopyWithImpl;
 @useResult
 $Res call({
- PeerInfo info
+ PeerProfile profile
 });
 
 
@@ -628,10 +628,10 @@ class _$AntennaDomainCommand_SyncProfileCopyWithImpl<$Res>
 
 /// Create a copy of AntennaDomainCommand
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? info = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? profile = null,}) {
   return _then(AntennaDomainCommand_SyncProfile(
-info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
-as PeerInfo,
+profile: null == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
+as PeerProfile,
   ));
 }
 

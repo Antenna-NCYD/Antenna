@@ -1,4 +1,4 @@
-use crate::api::model::peer_info::PeerInfo;
+use crate::api::model::peer_profile::PeerProfile;
 use std::collections::HashSet;
 
 pub enum AntennaDomainCommand {
@@ -26,7 +26,7 @@ pub enum AntennaDomainCommand {
 
     // Discovery
     SyncProfile {
-        info: PeerInfo,
+        profile: PeerProfile,
     },
     ToggleLocalDiscovery {
         toggle: bool,
