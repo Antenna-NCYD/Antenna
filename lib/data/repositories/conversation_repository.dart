@@ -12,6 +12,7 @@ import '../service/database/app_database.dart';
 import '../service/network_service.dart';
 
 class ConversationRepository {
+  /// Repository for group and one on one conversations
   ConversationRepository(
     this._db,
     this._networkService,
@@ -182,6 +183,7 @@ class ConversationRepository {
 
   String newUuidV4() => Uuid().v4(config: V4Options(null, CryptoRNG()));
 
+  /// Todo - Put this function in a singleton
   String newUuidV5FromPeerIds(String peerA, String peerB) {
     final peers = [peerA, peerB]..sort();
     return const Uuid().v5(

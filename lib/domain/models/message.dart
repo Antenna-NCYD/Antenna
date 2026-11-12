@@ -1,3 +1,4 @@
+/// Message model used for the viewModel
 enum MessageStatus { sending, sent, failed, received }
 
 class Message {

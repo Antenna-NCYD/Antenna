@@ -50,6 +50,7 @@ class AppDatabase extends _$AppDatabase {
       },
 
       onUpgrade: (Migrator m, int from, int to) async {
+        /// No database version upgrade yet
         //   await customStatement('PRAGMA foreign_keys = OFF;');
         //
         //   await transaction(() async {

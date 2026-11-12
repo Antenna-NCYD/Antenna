@@ -10,10 +10,12 @@ class ContactsRepository {
   final AppDatabase _db;
   late List<Contact> _contacts = [];
 
+  // Return loaded contacts
   Future<List<Contact>> getContacts() async {
     return _contacts;
   }
 
+  // Load contacts from the database
   Future<void> fetchContacts() async {
     final rows = await _db.managers.contacts.get();
 
