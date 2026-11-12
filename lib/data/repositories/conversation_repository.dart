@@ -183,7 +183,7 @@ class ConversationRepository {
 
   String newUuidV4() => Uuid().v4(config: V4Options(null, CryptoRNG()));
 
-  /// Todo - Put this function in a singleton
+  /// Todo - Use this as a static function in its own class
   String newUuidV5FromPeerIds(String peerA, String peerB) {
     final peers = [peerA, peerB]..sort();
     return const Uuid().v5(
