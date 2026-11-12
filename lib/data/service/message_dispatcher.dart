@@ -11,6 +11,7 @@ class PrivateMessageSender implements MessageSender<PrivateDestination> {
   PrivateMessageSender(this._networkService);
   final NetworkService _networkService;
 
+  /// Triggers Rust command to send a private message to an individual peer
   @override
   Future<void> send(PrivateDestination destination, Message message) async {
     await _networkService.send(
@@ -29,6 +30,7 @@ class GroupMessageSender implements MessageSender<GroupDestination> {
   GroupMessageSender(this._networkService);
   final NetworkService _networkService;
 
+  /// Triggers Rust command to publish a message in a shared topic. conversationId being the topic_id in Rust.
   @override
   Future<void> send(GroupDestination destination, Message message) async {
     await _networkService.send(
