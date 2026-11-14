@@ -1,12 +1,12 @@
 pub mod shared;
 
-use serial_test::serial;
+use crate::shared::test_engine::PeerCheckMode;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_connection_status::PeerConnectionStatus;
 use rust_lib_antenna::api::model::peer_profile::PeerProfile;
+use serial_test::serial;
 use shared::test_engine;
-use crate::shared::test_engine::PeerCheckMode;
 
 #[tokio::test]
 #[serial]
@@ -34,7 +34,7 @@ async fn disconnect_notification_when_connection_closed() {
                 display_name: name.to_string(),
             },
         })
-            .unwrap();
+        .unwrap();
 
         engines.push(engine);
         sinks.push(sink);
@@ -148,7 +148,7 @@ async fn direct_connection_notification_10_people() {
                 display_name: name.to_string(),
             },
         })
-            .unwrap();
+        .unwrap();
 
         engines.push(engine);
         sinks.push(sink);
@@ -220,13 +220,13 @@ async fn direct_connection_notification_for_each_peer() {
             display_name: "Alice".to_string(),
         },
     })
-        .unwrap();
+    .unwrap();
     tx_b.send(AntennaDomainCommand::SyncProfile {
         profile: PeerProfile {
             display_name: "Bob".to_string(),
         },
     })
-        .unwrap();
+    .unwrap();
 
     println!("Engines spawned, waiting for discovery...");
 
@@ -277,7 +277,7 @@ async fn direct_connection_notification_for_each_peer() {
         bob_discovers_alice,
         bob_direct_connection_with_alice
     )
-        .unwrap();
+    .unwrap();
 }
 
 /// To reactivate when this is fixed. May need to readjust test so it fails multiple times before failing it?
@@ -307,7 +307,7 @@ async fn disconnect_notification_when_too_many_error() {
                 display_name: name.to_string(),
             },
         })
-            .unwrap();
+        .unwrap();
 
         engines.push(engine);
         sinks.push(sink);
@@ -389,15 +389,9 @@ async fn disconnect_notification_when_too_many_error() {
 
     // First half of peers: Stops mdns and listeners, and closes active connections
     for tx in first_half_senders {
-        let _ = tx.send(
-            AntennaDomainCommand::ToggleLocalDiscovery { toggle: false }
-        );
-        let _ = tx.send(
-            AntennaDomainCommand::ToggleListenners { toggle: false }
-        );
-        let _ = tx.send(
-            AntennaDomainCommand::CloseAllConnections
-        );
+        let _ = tx.send(AntennaDomainCommand::ToggleLocalDiscovery { toggle: false });
+        let _ = tx.send(AntennaDomainCommand::ToggleListenners { toggle: false });
+        let _ = tx.send(AntennaDomainCommand::CloseAllConnections);
     }
 
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
@@ -406,32 +400,30 @@ async fn disconnect_notification_when_too_many_error() {
     // The second half of peers tries to contact the first half
     for tx in second_half_senders.iter() {
         for peer_id in first_half_peer_id {
-            let _ = tx.send(
-                AntennaDomainCommand::StartCall {
-                    peer_id: peer_id.clone(),
-                    sdp: "test".to_string()
-                }
-            );
-            let _ = tx.send(
-                AntennaDomainCommand::StartCall {
-                    peer_id: peer_id.clone(),
-                    sdp: "test".to_string()
-                }
-            );
-            let _ = tx.send(
-                AntennaDomainCommand::StartCall {
-                    peer_id: peer_id.clone(),
-                    sdp: "test".to_string()
-                }
-            );
+            let _ = tx.send(AntennaDomainCommand::StartCall {
+                peer_id: peer_id.clone(),
+                sdp: "test".to_string(),
+            });
+            let _ = tx.send(AntennaDomainCommand::StartCall {
+                peer_id: peer_id.clone(),
+                sdp: "test".to_string(),
+            });
+            let _ = tx.send(AntennaDomainCommand::StartCall {
+                peer_id: peer_id.clone(),
+                sdp: "test".to_string(),
+            });
         }
     }
 
     // Wait for checks to complete
-    for (name, checks_disconnect_notification) in second_half_peer_names.iter().zip(checks_disconnect_notification) {
-        checks_disconnect_notification.await.unwrap().unwrap_or_else(|e| {
-            panic!("{name} did not report a disconnect notification: {e}")
-        });
+    for (name, checks_disconnect_notification) in second_half_peer_names
+        .iter()
+        .zip(checks_disconnect_notification)
+    {
+        checks_disconnect_notification
+            .await
+            .unwrap()
+            .unwrap_or_else(|e| panic!("{name} did not report a disconnect notification: {e}"));
     }
 
     drop(senders);

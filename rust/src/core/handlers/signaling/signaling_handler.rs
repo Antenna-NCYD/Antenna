@@ -1,4 +1,3 @@
-use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
@@ -70,11 +69,6 @@ impl AntennaEngine {
                 "signaling request failed"
             );
         }
-
-        self.event_sink.emit(AntennaDomainEvent::OutboundFailure {
-            peer_id: peer.to_string(),
-            error: error.to_string(),
-        })
     }
 
     fn handle_request(

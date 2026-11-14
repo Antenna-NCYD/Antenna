@@ -164,10 +164,9 @@ impl NetworkBehaviour for KeepAliveBehaviour {
             FromSwarm::ConnectionEstablished(e) => {
                 // If the established connection is from an offline check, it will immediately send a disconnect event.
                 if self.offline_check.remove(&e.peer_id) {
-                    self.pending
-                        .push_back(ToSwarm::GenerateEvent(KeepAliveEvent::DisconnectPeer {
-                            peer_id: e.peer_id,
-                        }));
+                    self.pending.push_back(ToSwarm::GenerateEvent(
+                        KeepAliveEvent::DisconnectPeer { peer_id: e.peer_id },
+                    ));
                     if let Some(waker) = self.waker.take() {
                         waker.wake();
                     }

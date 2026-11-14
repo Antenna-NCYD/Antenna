@@ -124,7 +124,8 @@ impl AntennaEngine {
             // Confirmation that the peer is offline
             self.peers.set_peer_offline(&peer_id);
             self.report_peer_status(&peer_id);
-        } else if matches!(error, DialError::Transport(..)) && !self.peers.is_peer_offline(&peer_id) {
+        } else if matches!(error, DialError::Transport(..)) && !self.peers.is_peer_offline(&peer_id)
+        {
             // Peer might be offline. To check, we dial without keeping its connection.
             self.swarm
                 .behaviour_mut()
