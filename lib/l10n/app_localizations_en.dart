@@ -10,4 +10,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get languageSaveError =>
+      'Could not save the language preference. Please try again.';
 }

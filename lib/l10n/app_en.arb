@@ -3,5 +3,9 @@
   "settingsTitle": "Settings",
   "@settingsTitle": {
     "description": "Title of the settings page."
+  },
+  "languageSaveError": "Could not save the language preference. Please try again.",
+  "@languageSaveError": {
+    "description": "Message shown when saving the selected app language fails."
   }
 }

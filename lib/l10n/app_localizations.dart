@@ -103,6 +103,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsTitle;
+
+  /// Message shown when saving the selected app language fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the language preference. Please try again.'**
+  String get languageSaveError;
 }
 
 class _AppLocalizationsDelegate

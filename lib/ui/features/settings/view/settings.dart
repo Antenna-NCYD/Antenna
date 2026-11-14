@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:antenna/domain/models/profile.dart';
 import 'package:antenna/l10n/app_localizations.dart';
+import 'package:antenna/ui/core/ui/locale_controller.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -31,15 +32,14 @@ class _Settings extends State<Settings> {
   ];
 
   static const List<String> _speakers = ['Default speaker', 'Headphones'];
-  static const List<String> _languages = ['English', 'Français'];
 
   String microphone = _microphones.first;
   String speaker = _speakers.first;
-  String language = _languages.first;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final localeController = context.watch<LocaleController>();
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -174,10 +174,35 @@ class _Settings extends State<Settings> {
                   ListTile(
                     leading: const Icon(Icons.language),
                     title: const Text('language'),
-                    trailing: _dropdown(
-                      language,
-                      _languages,
-                      (value) => setState(() => language = value),
+                    trailing: DropdownButton<String>(
+                      value: localeController.locale.languageCode,
+                      underline: const SizedBox.shrink(),
+                      focusColor: Colors.transparent,
+                      items: const [
+                        DropdownMenuItem(value: 'en', child: Text('English')),
+                        DropdownMenuItem(value: 'fr', child: Text('Français')),
+                      ],
+
+                      onChanged: localeController.isSaving
+                          ? null
+                          : (languageCode) async {
+                              if (languageCode == null) return;
+
+                              final saved = await localeController.setLocale(
+                                Locale(languageCode),
+                              );
+
+                              if (!context.mounted) return;
+
+                              if (!saved) {
+                                final current = AppLocalizations.of(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(current!.languageSaveError),
+                                  ),
+                                );
+                              }
+                            },
                     ),
                   ),
                 ],
