@@ -218,5 +218,31 @@
   "endCallTooltip": "Hang up",
   "@endCallTooltip": {
     "description": "Tooltip for the button that ends the call."
+  },
+
+
+  "messageEmptyError": "Message can't be empty",
+  "@messageEmptyError": {
+    "description": "Error shown when attempting to send an empty message."
+  },
+  "messageTooLongError": "Message is too long",
+  "@messageTooLongError": {
+    "description": "Error shown when a message exceeds the allowed length."
+  },
+  "messageSendError": "Unable to send message. Try again!",
+  "@messageSendError": {
+    "description": "Error shown when sending a message fails."
+  },
+  "noMessagesYet": "No message yet",
+  "@noMessagesYet": {
+    "description": "Message shown when the conversation has no messages."
+  },
+  "messageInputHint": "Write your message...",
+  "@messageInputHint": {
+    "description": "Hint shown in the message input field."
+  },
+  "sendMessageTooltip": "Send",
+  "@sendMessageTooltip": {
+    "description": "Tooltip for the button that sends a message."
   }
 }

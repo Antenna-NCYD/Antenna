@@ -403,6 +403,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hang up'**
   String get endCallTooltip;
+
+  /// Error shown when attempting to send an empty message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message can\'t be empty'**
+  String get messageEmptyError;
+
+  /// Error shown when a message exceeds the allowed length.
+  ///
+  /// In en, this message translates to:
+  /// **'Message is too long'**
+  String get messageTooLongError;
+
+  /// Error shown when sending a message fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to send message. Try again!'**
+  String get messageSendError;
+
+  /// Message shown when the conversation has no messages.
+  ///
+  /// In en, this message translates to:
+  /// **'No message yet'**
+  String get noMessagesYet;
+
+  /// Hint shown in the message input field.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your message...'**
+  String get messageInputHint;
+
+  /// Tooltip for the button that sends a message.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendMessageTooltip;
 }
 
 class _AppLocalizationsDelegate

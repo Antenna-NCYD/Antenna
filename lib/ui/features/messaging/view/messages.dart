@@ -1,3 +1,4 @@
+import 'package:antenna/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import 'package:antenna/domain/models/chat_message.dart';
@@ -47,6 +48,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
+        final l10n = AppLocalizations.of(dialogContext)!;
+
         return AlertDialog(
           content: Text(message, textAlign: TextAlign.center),
           actions: [
@@ -74,7 +77,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   return Colors.blue;
                 }),
               ),
-              child: const Text('Close'),
+              child: Text(l10n.closeButtonLabel),
             ),
           ],
         );
@@ -83,16 +86,17 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Future<void> sendMessage() async {
+    final l10n = AppLocalizations.of(context)!;
     final text = messageController.text.trim();
     final nonSendMessage = messageController.text;
 
     if (text.isEmpty) {
-      await showError("Message can't be empty");
+      await showError(l10n.messageEmptyError);
       return;
     }
 
     if (text.length > maxMessageLength) {
-      await showError("Message is too long");
+      await showError(l10n.messageTooLongError);
       return;
     }
 
@@ -107,7 +111,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
         messageController.clear();
       }
     } else {
-      await showError('Unable to send message. Try again!');
+      final currentL10n = AppLocalizations.of(context)!;
+
+      await showError(currentL10n.messageSendError);
     }
   }
 
@@ -125,12 +131,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Widget buildMessages() {
+    final l10n = AppLocalizations.of(context)!;
+
     if (widget.viewModel.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (widget.viewModel.messages.isEmpty) {
-      return const Center(child: Text('No message yet'));
+      return Center(child: Text(l10n.noMessagesYet));
     }
 
     return ListView.builder(
@@ -164,6 +172,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Widget buildTextField() {
+    final l10n = AppLocalizations.of(context)!;
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -186,8 +196,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
                   await sendMessage();
                 },
-                decoration: const InputDecoration(
-                  hintText: 'Write your message...',
+                decoration: InputDecoration(
+                  hintText: l10n.messageInputHint,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -195,7 +205,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
             IconButton(
               onPressed: widget.viewModel.isSending ? null : sendMessage,
               icon: const Icon(Icons.send),
-              tooltip: 'Envoyer',
+              tooltip: l10n.sendMessageTooltip,
             ),
           ],
         ),

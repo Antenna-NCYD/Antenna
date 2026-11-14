@@ -162,4 +162,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get endCallTooltip => 'Hang up';
+
+  @override
+  String get messageEmptyError => 'Message can\'t be empty';
+
+  @override
+  String get messageTooLongError => 'Message is too long';
+
+  @override
+  String get messageSendError => 'Unable to send message. Try again!';
+
+  @override
+  String get noMessagesYet => 'No message yet';
+
+  @override
+  String get messageInputHint => 'Write your message...';
+
+  @override
+  String get sendMessageTooltip => 'Send';
 }

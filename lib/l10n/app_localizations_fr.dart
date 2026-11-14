@@ -163,4 +163,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get endCallTooltip => 'Raccrocher';
+
+  @override
+  String get messageEmptyError => 'Le message ne peut pas être vide.';
+
+  @override
+  String get messageTooLongError => 'Le message est trop long.';
+
+  @override
+  String get messageSendError =>
+      'Impossible d’envoyer le message. Veuillez réessayer.';
+
+  @override
+  String get noMessagesYet => 'Aucun message pour le moment';
+
+  @override
+  String get messageInputHint => 'Écrivez votre message...';
+
+  @override
+  String get sendMessageTooltip => 'Envoyer';
 }

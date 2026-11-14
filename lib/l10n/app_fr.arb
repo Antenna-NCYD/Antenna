@@ -55,5 +55,12 @@
   "callConnectedStatus": "Connecté",
   "callEndedStatus": "Appel terminé",
   "acceptCallTooltip": "Accepter l’appel",
-  "endCallTooltip": "Raccrocher"
+  "endCallTooltip": "Raccrocher",
+
+  "messageEmptyError": "Le message ne peut pas être vide.",
+  "messageTooLongError": "Le message est trop long.",
+  "messageSendError": "Impossible d’envoyer le message. Veuillez réessayer.",
+  "noMessagesYet": "Aucun message pour le moment",
+  "messageInputHint": "Écrivez votre message...",
+  "sendMessageTooltip": "Envoyer"
 }
