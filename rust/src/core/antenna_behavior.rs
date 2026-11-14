@@ -47,7 +47,7 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
 };
 
 #[derive(NetworkBehaviour)]
-pub(crate) struct AntennaBehaviour {
+pub struct AntennaBehaviour {
     //pub connection_limits: connection_limits::Behaviour,
     pub ping: ping::Behaviour,
     /// Keeps the connections of a limited number of antenna peers alive.

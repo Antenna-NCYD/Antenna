@@ -43,7 +43,7 @@ pub struct AntennaEngine {
 }
 
 impl AntennaEngine {
-    pub(crate) fn new(
+    pub fn new(
         swarm: Swarm<AntennaBehaviour>,
         peers: AntennaPeers,
         domain_cmd_rx: mpsc::UnboundedReceiver<(AntennaDomainCommand, CommandReply)>,
@@ -108,6 +108,7 @@ impl AntennaEngine {
         let peers = self.swarm.connected_peers().cloned().collect::<Vec<_>>();
 
         for peer in peers {
+            self.swarm.behaviour_mut().keep_alive.release(&peer);
             self.swarm.disconnect_peer_id(peer).unwrap_or_else(|_| {
                 tracing::warn!("could not disconnect peer");
             });

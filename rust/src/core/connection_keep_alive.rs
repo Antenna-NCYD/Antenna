@@ -16,7 +16,7 @@ use std::task::{Context, Poll, Waker};
 pub const MAX_KEPT_ALIVE_PEERS: usize = 20;
 
 /// Keeps the connections of a limited number of (antenna) peers open, regardless of other protocols' activity.
-pub(crate) struct KeepAliveBehaviour {
+pub struct KeepAliveBehaviour {
     max_peers: usize,
 
     kept: VecDeque<PeerId>,
@@ -88,6 +88,10 @@ impl KeepAliveBehaviour {
         self.offline_check.insert(peer_id);
     }
 
+    pub fn remove_offline_check(&mut self, peer_id: &PeerId) -> bool {
+        self.offline_check.remove(peer_id)
+    }
+
     /// The connections of the peer are no longer kept open by this behavior.
     pub fn release(&mut self, peer_id: &PeerId) {
         if let Some(index) = self.kept.iter().position(|p| p == peer_id) {
@@ -111,23 +115,10 @@ impl KeepAliveBehaviour {
             waker.wake();
         }
     }
-
-    /// Checks if the connection is from an offline check.
-    /// If it is, it will immediately send a disconnect event.
-    fn disconnect_event_if_online_check(&mut self, peer: &PeerId) -> bool {
-        if self.is_offline_check(peer) && self.offline_check.remove(peer) {
-            self.pending
-                .push_back(ToSwarm::GenerateEvent(KeepAliveEvent::DisconnectPeer {
-                    peer_id: *peer,
-                }));
-            return true;
-        }
-        false
-    }
 }
 
-#[derive(Debug)]
-pub(crate) enum KeepAliveEvent {
+#[derive(Debug, PartialEq, Eq)]
+pub enum KeepAliveEvent {
     DisconnectPeer { peer_id: PeerId },
 }
 
@@ -171,8 +162,15 @@ impl NetworkBehaviour for KeepAliveBehaviour {
     fn on_swarm_event(&mut self, event: FromSwarm) {
         match event {
             FromSwarm::ConnectionEstablished(e) => {
-                // If the established is from an offline check, it will immediately send a disconnect event.
-                if self.disconnect_event_if_online_check(&e.peer_id) {
+                // If the established connection is from an offline check, it will immediately send a disconnect event.
+                if self.offline_check.remove(&e.peer_id) {
+                    self.pending
+                        .push_back(ToSwarm::GenerateEvent(KeepAliveEvent::DisconnectPeer {
+                            peer_id: e.peer_id,
+                        }));
+                    if let Some(waker) = self.waker.take() {
+                        waker.wake();
+                    }
                     return;
                 }
 
@@ -189,12 +187,6 @@ impl NetworkBehaviour for KeepAliveBehaviour {
                         // A disconnected peer must not occupy a slot.
                         self.kept.retain(|p| *p != e.peer_id);
                     }
-                }
-            }
-            FromSwarm::DialFailure(e) => {
-                if let Some(peer) = e.peer_id {
-                    // Attempt to remove from the set. Doesn't matter if it's there or not.
-                    self.offline_check.remove(&peer);
                 }
             }
             _ => {}
@@ -362,7 +354,7 @@ mod tests {
     }
 
     #[test]
-    fn disconnect_event_if_online_check_after_dial_error() {
+    fn offline_check_removed_on_dial_failure_by_engine() {
         let mut behaviour = KeepAliveBehaviour::new(2);
         let a = PeerId::random();
         let b = PeerId::random();
@@ -371,21 +363,8 @@ mod tests {
         behaviour.keep_alive(a);
         behaviour.add_offline_check(b);
 
-        assert!(behaviour.offline_check.contains(&b));
-        let transport_dial_error = DialError::Transport(Vec::new());
-        dial_error(&mut behaviour, b, &transport_dial_error);
-
-        assert!(!behaviour.is_kept_alive(&b));
-
-        // We expect no disconnect event for peer b (since there's no connection)
-        assert!(!behaviour.pending.iter().any(|event| {
-            matches!(
-                event,
-                ToSwarm::GenerateEvent(KeepAliveEvent::DisconnectPeer { peer_id }) if *peer_id == b
-            )
-        }));
-        // The offline check should have been removed.
-        assert!(!behaviour.offline_check.contains(&b));
-        assert!(behaviour.is_kept_alive(&a));
+        assert!(behaviour.is_offline_check(&b));
+        assert!(behaviour.remove_offline_check(&b));
+        assert!(!behaviour.is_offline_check(&b));
     }
 }

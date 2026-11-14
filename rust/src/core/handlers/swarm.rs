@@ -18,6 +18,7 @@ impl AntennaEngine {
             AntennaBehaviourEvent::Kademlia(e) => self.handle_kademlia(e),
             AntennaBehaviourEvent::Dcutr(e) => self.handle_dcutr(e),
             AntennaBehaviourEvent::AutonatClient(e) => self.handle_autonat_client(e),
+            AntennaBehaviourEvent::KeepAlive(e) => self.handle_keep_alive(e),
             _ => {}
         }
     }
@@ -61,6 +62,7 @@ impl AntennaEngine {
         self.report_peer_status(peer_id);
         if num_established == 0 {
             self.peers.remove_relay_candidate(peer_id);
+            self.peers.reset_profile_requested(peer_id);
             tracing::debug!(peer = %peer_id, cause, "peer disconnected");
         } else {
             tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
@@ -111,9 +113,39 @@ impl AntennaEngine {
         }
         self.peers.reset_profile_requested(&peer_id);
         tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
+
+        let was_offline_check = self
+            .swarm
+            .behaviour_mut()
+            .keep_alive
+            .remove_offline_check(&peer_id);
+
+        if was_offline_check {
+            // Confirmation that the peer is offline
+            self.peers.set_peer_offline(&peer_id);
+            self.report_peer_status(&peer_id);
+        } else if matches!(error, DialError::Transport(..)) && !self.peers.is_peer_offline(&peer_id) {
+            // Peer might be offline. To check, we dial without keeping its connection.
+            self.swarm
+                .behaviour_mut()
+                .keep_alive
+                .add_offline_check(peer_id);
+
+            if let Err(err) = self.swarm.dial(peer_id) {
+                // Dial has failed, let's assume that the peer is offline.
+                tracing::debug!(peer = %peer_id, %err, "offline check dial failed");
+                self.swarm
+                    .behaviour_mut()
+                    .keep_alive
+                    .remove_offline_check(&peer_id);
+
+                self.peers.set_peer_offline(&peer_id);
+                self.report_peer_status(&peer_id);
+            }
+        }
     }
 
-    pub(crate) fn hande_listener_closed(
+    pub(crate) fn handle_listener_closed(
         &mut self,
         reason: Result<(), Error>,
         listener_id: ListenerId,
