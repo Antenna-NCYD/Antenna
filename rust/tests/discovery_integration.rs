@@ -186,13 +186,13 @@ async fn disable_enable_external_discovery() {
             display_name: "Alice".to_string(),
         },
     })
-        .unwrap();
+    .unwrap();
     tx_b.send(AntennaDomainCommand::SyncProfile {
         profile: PeerProfile {
             display_name: "Bob".to_string(),
         },
     })
-        .unwrap();
+    .unwrap();
 
     // Let discover themselves (should not work)
     let alice_discovers_bob = test_engine::wait_for(&sink_a, negative_test_seconds, |e| {

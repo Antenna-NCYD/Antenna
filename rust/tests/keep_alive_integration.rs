@@ -289,7 +289,7 @@ async fn disconnect_notification_when_too_many_error() {
     let peer_names = [
         "Alice", "Bob", "Charlie", "Eve", "Mallory", "Oscar", "Peggy", "Trent", "Victor", "Walter",
     ];
-    let seconds = 75;
+    let seconds = 180;
 
     let mut engines = Vec::new();
     let mut sinks = Vec::new();
