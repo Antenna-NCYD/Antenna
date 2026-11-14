@@ -277,7 +277,7 @@ impl AntennaEngine {
 
     /// Reports to the app how an antenna peer is connected, only when it changed.
     pub(crate) fn report_peer_status(&mut self, peer_id: &PeerId) {
-        if let Some(status) = self.peers.connection_status_change(peer_id) {
+        if let Some(status) = self.peers.antenna_connection_status_change(peer_id) {
             tracing::debug!(
                 "PeerConnectionStatusChanged: peer_id: ${}, status: {:?}",
                 peer_id,
@@ -346,7 +346,7 @@ impl AntennaEngine {
                 reason,
                 listener_id,
                 ..
-            } => self.hande_listener_closed(reason, listener_id),
+            } => self.handle_listener_closed(reason, listener_id),
             SwarmEvent::ListenerError { error, .. } => tracing::warn!(%error, "listener error"),
             SwarmEvent::Dialing { .. } => {}
             SwarmEvent::NewExternalAddrCandidate { address } => {

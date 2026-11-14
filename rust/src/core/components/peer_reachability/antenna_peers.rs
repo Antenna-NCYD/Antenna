@@ -166,7 +166,10 @@ impl AntennaPeers {
         }
     }
 
-    pub(crate) fn connection_status_change(
+    /// Get the connection status for a peer id that is specifically antenna's.
+    /// If it's not antenna, it will return None.
+    /// If there's no change, it will return None.
+    pub(crate) fn antenna_connection_status_change(
         &self,
         peer_id: &PeerId,
     ) -> Option<PeerConnectionStatus> {
