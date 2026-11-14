@@ -418,4 +418,40 @@ mod tests {
         assert!(peers.is_antenna_peer(&antenna));
         assert!(!peers.is_antenna_peer(&stranger));
     }
+
+    #[test]
+    fn peer_offline_status_lifecycle() {
+        let peers = AntennaPeers::default();
+        let antenna = PeerId::random();
+        peers.add_antenna_peer(antenna);
+
+        let conn_id = ConnectionId::new_unchecked(1);
+        peers.connection_opened(antenna, conn_id, false);
+        assert_eq!(
+            peers.antenna_connection_status_change(&antenna),
+            Some(PeerConnectionStatus::Direct)
+        );
+
+        peers.connection_closed(&antenna, &conn_id);
+        assert_eq!(
+            peers.antenna_connection_status_change(&antenna),
+            Some(PeerConnectionStatus::Disconnected)
+        );
+
+        peers.set_peer_offline(&antenna);
+        assert!(peers.is_peer_offline(&antenna));
+        assert_eq!(
+            peers.antenna_connection_status_change(&antenna),
+            Some(PeerConnectionStatus::Offline)
+        );
+
+        // Reconnection resets is_offline and changes status back to Direct
+        let new_conn_id = ConnectionId::new_unchecked(2);
+        peers.connection_opened(antenna, new_conn_id, false);
+        assert!(!peers.is_peer_offline(&antenna));
+        assert_eq!(
+            peers.antenna_connection_status_change(&antenna),
+            Some(PeerConnectionStatus::Direct)
+        );
+    }
 }
