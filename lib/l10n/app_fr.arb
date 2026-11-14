@@ -1,5 +1,25 @@
 {
   "@@locale": "fr",
   "settingsTitle": "Paramètres",
-  "languageSaveError": "Impossible d’enregistrer la langue choisie. Veuillez réessayer."
+  "languageSaveError": "Impossible d’enregistrer la langue choisie. Veuillez réessayer.",
+  "profileSectionTitle": "Profil",
+  "profileLoadError": "Impossible de charger ce profil",
+  "usernameLabel": "Nom d’utilisateur",
+  "peerIdLabel": "Identifiant (peer_id)",
+  "copyPeerIdTooltip": "Copier l’identifiant de pair",
+  "peerIdCopiedMessage": "Identifiant de pair copié",
+  "discoverySectionTitle": "Découverte",
+  "localDiscoveryTitle": "Découverte locale",
+  "localDiscoverySubtitle": "Trouver les appareils sur le même réseau",
+  "externalDiscoveryTitle": "Découverte externe",
+  "externalDiscoverySubtitle": "Trouver des pairs sur Internet",
+  "inputOutputSectionTitle": "Entrée / Sortie",
+  "microphoneLabel": "Microphone",
+  "speakerLabel": "Haut-parleur",
+  "defaultMicrophoneOption": "Microphone par défaut",
+  "headsetMicrophoneOption": "Microphone de casque",
+  "defaultSpeakerOption": "Haut-parleur par défaut",
+  "headphonesOption": "Écouteurs",
+  "languageSectionTitle": "Langue",
+  "languageLabel": "Langue"
 }

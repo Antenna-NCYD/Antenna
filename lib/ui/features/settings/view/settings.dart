@@ -27,14 +27,29 @@ class _Settings extends State<Settings> {
   bool externalDiscovery = false;
 
   static const List<String> _microphones = [
-    'Default microphone',
-    'Headset microphone',
+    'defaultMicrophone',
+    'headsetMicrophone',
   ];
 
-  static const List<String> _speakers = ['Default speaker', 'Headphones'];
+  static const List<String> _speakers = ['defaultSpeaker', 'headphones'];
 
   String microphone = _microphones.first;
   String speaker = _speakers.first;
+
+  String _audioOptionsLabel(String value, AppLocalizations l10n) {
+    switch (value) {
+      case 'defaultMicrophone':
+        return l10n.defaultMicrophoneOption;
+      case 'headsetMicrophone':
+        return l10n.headsetMicrophoneOption;
+      case 'defaultSpeaker':
+        return l10n.defaultSpeakerOption;
+      case 'headphones':
+        return l10n.headphonesOption;
+      default:
+        return value;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +68,8 @@ class _Settings extends State<Settings> {
                 future: _profileFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const _SectionCard(
-                      title: 'Profile',
+                    return _SectionCard(
+                      title: l10n.profileSectionTitle,
                       children: [
                         Padding(
                           padding: EdgeInsets.all(24),
@@ -67,12 +82,12 @@ class _Settings extends State<Settings> {
                   final profile = snapshot.data;
 
                   if (snapshot.hasError || profile == null) {
-                    return const _SectionCard(
-                      title: 'Profile',
+                    return _SectionCard(
+                      title: l10n.profileSectionTitle,
                       children: [
                         ListTile(
                           leading: Icon(Icons.error_outline),
-                          title: Text('Unable to load this profile'),
+                          title: Text(l10n.profileLoadError),
                         ),
                       ],
                     );
@@ -80,7 +95,7 @@ class _Settings extends State<Settings> {
                   final name = profile.displayName.trim();
 
                   return _SectionCard(
-                    title: 'Profile',
+                    title: l10n.profileSectionTitle,
                     children: [
                       ListTile(
                         leading: CircleAvatar(
@@ -90,13 +105,13 @@ class _Settings extends State<Settings> {
                                 : name.characters.first.toUpperCase(),
                           ),
                         ),
-                        title: const Text('Username'),
+                        title: Text(l10n.usernameLabel),
                         subtitle: Text(profile.displayName),
                       ),
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.badge_outlined),
-                        title: const Text('Identifier (peer_id)'),
+                        title: Text(l10n.peerIdLabel),
                         subtitle: Text(
                           profile.peerId,
                           maxLines: 1,
@@ -104,7 +119,7 @@ class _Settings extends State<Settings> {
                         ),
                         trailing: IconButton(
                           icon: const Icon(Icons.copy),
-                          tooltip: 'Copy peer ID',
+                          tooltip: l10n.copyPeerIdTooltip,
                           onPressed: () async {
                             await Clipboard.setData(
                               ClipboardData(text: profile.peerId),
@@ -113,7 +128,7 @@ class _Settings extends State<Settings> {
                             if (!context.mounted) return;
 
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Peer ID copied')),
+                              SnackBar(content: Text(l10n.peerIdCopiedMessage)),
                             );
                           },
                         ),
@@ -123,12 +138,12 @@ class _Settings extends State<Settings> {
                 },
               ),
               _SectionCard(
-                title: 'Discovery',
+                title: l10n.discoverySectionTitle,
                 children: [
                   SwitchListTile(
                     secondary: const Icon(Icons.wifi_tethering),
-                    title: const Text('Local discovery'),
-                    subtitle: const Text('Find devices on the same network'),
+                    title: Text(l10n.localDiscoveryTitle),
+                    subtitle: Text(l10n.localDiscoverySubtitle),
                     value: localDiscovery,
                     onChanged: (value) =>
                         setState(() => localDiscovery = value),
@@ -136,8 +151,8 @@ class _Settings extends State<Settings> {
                   const Divider(height: 1),
                   SwitchListTile(
                     secondary: const Icon(Icons.public),
-                    title: const Text('External discovery'),
-                    subtitle: const Text('Find peers over the Internet'),
+                    title: Text(l10n.externalDiscoveryTitle),
+                    subtitle: Text(l10n.externalDiscoverySubtitle),
                     value: externalDiscovery,
                     onChanged: (value) =>
                         setState(() => externalDiscovery = value),
@@ -145,35 +160,37 @@ class _Settings extends State<Settings> {
                 ],
               ),
               _SectionCard(
-                title: 'Input / Output',
+                title: l10n.inputOutputSectionTitle,
                 children: [
                   ListTile(
                     leading: const Icon(Icons.mic_none),
-                    title: const Text('Microphone'),
+                    title: Text(l10n.microphoneLabel),
                     trailing: _dropdown(
                       microphone,
                       _microphones,
+                      l10n,
                       (value) => setState(() => microphone = value),
                     ),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.volume_up_outlined),
-                    title: const Text('Speaker'),
+                    title: Text(l10n.speakerLabel),
                     trailing: _dropdown(
                       speaker,
                       _speakers,
+                      l10n,
                       (value) => setState(() => speaker = value),
                     ),
                   ),
                 ],
               ),
               _SectionCard(
-                title: 'Language',
+                title: l10n.languageSectionTitle,
                 children: [
                   ListTile(
                     leading: const Icon(Icons.language),
-                    title: const Text('language'),
+                    title: Text(l10n.languageSectionTitle),
                     trailing: DropdownButton<String>(
                       value: localeController.locale.languageCode,
                       underline: const SizedBox.shrink(),
@@ -217,6 +234,7 @@ class _Settings extends State<Settings> {
   Widget _dropdown(
     String val,
     List<String> options,
+    AppLocalizations l10n,
     void Function(String) onChanged,
   ) {
     return DropdownButton<String>(
@@ -225,7 +243,10 @@ class _Settings extends State<Settings> {
       focusColor: Colors.transparent,
       items: [
         for (final option in options)
-          DropdownMenuItem(value: option, child: Text(option)),
+          DropdownMenuItem(
+            value: option,
+            child: Text(_audioOptionsLabel(option, l10n)),
+          ),
       ],
       onChanged: (newValue) => onChanged(newValue!),
     );

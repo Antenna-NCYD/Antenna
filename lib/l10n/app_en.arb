@@ -7,5 +7,90 @@
   "languageSaveError": "Could not save the language preference. Please try again.",
   "@languageSaveError": {
     "description": "Message shown when saving the selected app language fails."
+  },
+
+  "profileSectionTitle": "Profile",
+  "@profileSectionTitle": {
+    "description": "Title of the profile section in Settings."
+  },
+  "profileLoadError": "Unable to load this profile",
+  "@profileLoadError": {
+    "description": "Message shown when the local profile cannot be loaded."
+  },
+  "usernameLabel": "Username",
+  "@usernameLabel": {
+    "description": "Label for the local user display name."
+  },
+  "peerIdLabel": "Identifier (peer_id)",
+  "@peerIdLabel": {
+    "description": "Label for the local peer identifier."
+  },
+  "copyPeerIdTooltip": "Copy peer ID",
+  "@copyPeerIdTooltip": {
+    "description": "Tooltip for the button that copies the peer ID."
+  },
+  "peerIdCopiedMessage": "Peer ID copied",
+  "@peerIdCopiedMessage": {
+    "description": "Confirmation message shown after copying the peer ID."
+  },
+
+  "discoverySectionTitle": "Discovery",
+  "@discoverySectionTitle": {
+    "description": "Title of the discovery section in Settings."
+  },
+  "localDiscoveryTitle": "Local discovery",
+  "@localDiscoveryTitle": {
+    "description": "Title of the local discovery option."
+  },
+  "localDiscoverySubtitle": "Find devices on the same network",
+  "@localDiscoverySubtitle": {
+    "description": "Description of the local discovery option."
+  },
+  "externalDiscoveryTitle": "External discovery",
+  "@externalDiscoveryTitle": {
+    "description": "Title of the external discovery option."
+  },
+  "externalDiscoverySubtitle": "Find peers over the Internet",
+  "@externalDiscoverySubtitle": {
+    "description": "Description of the external discovery option."
+  },
+
+  "inputOutputSectionTitle": "Input / Output",
+  "@inputOutputSectionTitle": {
+    "description": "Title of the audio input and output section in Settings."
+  },
+
+  "microphoneLabel": "Microphone",
+  "@microphoneLabel": {
+    "description": "Label for the microphone selection."
+  },
+  "speakerLabel": "Speaker",
+  "@speakerLabel": {
+    "description": "Label for the speaker selection."
+  },
+  "defaultMicrophoneOption": "Default microphone",
+  "@defaultMicrophoneOption": {
+    "description": "Option to use the default microphone."
+  },
+  "headsetMicrophoneOption": "Headset microphone",
+  "@headsetMicrophoneOption": {
+    "description": "Option to use a headset microphone."
+  },
+  "defaultSpeakerOption": "Default speaker",
+  "@defaultSpeakerOption": {
+    "description": "Option to use the default speaker."
+  },
+  "headphonesOption": "Headphones",
+  "@headphonesOption": {
+    "description": "Option to use headphones."
+  },
+
+  "languageSectionTitle": "Language",
+  "@languageSectionTitle": {
+    "description": "Title of the language section in Settings."
+  },
+  "languageLabel": "Language",
+  "@languageLabel": {
+    "description": "Label for the language selection."
   }
 }

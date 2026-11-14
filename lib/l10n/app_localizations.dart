@@ -109,6 +109,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the language preference. Please try again.'**
   String get languageSaveError;
+
+  /// Title of the profile section in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileSectionTitle;
+
+  /// Message shown when the local profile cannot be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load this profile'**
+  String get profileLoadError;
+
+  /// Label for the local user display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get usernameLabel;
+
+  /// Label for the local peer identifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Identifier (peer_id)'**
+  String get peerIdLabel;
+
+  /// Tooltip for the button that copies the peer ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy peer ID'**
+  String get copyPeerIdTooltip;
+
+  /// Confirmation message shown after copying the peer ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer ID copied'**
+  String get peerIdCopiedMessage;
+
+  /// Title of the discovery section in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery'**
+  String get discoverySectionTitle;
+
+  /// Title of the local discovery option.
+  ///
+  /// In en, this message translates to:
+  /// **'Local discovery'**
+  String get localDiscoveryTitle;
+
+  /// Description of the local discovery option.
+  ///
+  /// In en, this message translates to:
+  /// **'Find devices on the same network'**
+  String get localDiscoverySubtitle;
+
+  /// Title of the external discovery option.
+  ///
+  /// In en, this message translates to:
+  /// **'External discovery'**
+  String get externalDiscoveryTitle;
+
+  /// Description of the external discovery option.
+  ///
+  /// In en, this message translates to:
+  /// **'Find peers over the Internet'**
+  String get externalDiscoverySubtitle;
+
+  /// Title of the audio input and output section in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Input / Output'**
+  String get inputOutputSectionTitle;
+
+  /// Label for the microphone selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get microphoneLabel;
+
+  /// Label for the speaker selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get speakerLabel;
+
+  /// Option to use the default microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Default microphone'**
+  String get defaultMicrophoneOption;
+
+  /// Option to use a headset microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset microphone'**
+  String get headsetMicrophoneOption;
+
+  /// Option to use the default speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Default speaker'**
+  String get defaultSpeakerOption;
+
+  /// Option to use headphones.
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones'**
+  String get headphonesOption;
+
+  /// Title of the language section in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageSectionTitle;
+
+  /// Label for the language selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
 }
 
 class _AppLocalizationsDelegate
