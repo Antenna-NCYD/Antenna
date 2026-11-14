@@ -43,5 +43,17 @@
 
   "createProfilePageTitle": "Créez votre profil",
   "displayNameLabel": "Nom affiché",
-  "createProfileButtonLabel": "Créer le profil"
+  "createProfileButtonLabel": "Créer le profil",
+
+  "navigationHomeLabel": "Accueil",
+  "navigationDiscoveryLabel": "Découverte",
+  "navigationSettingsLabel": "Paramètres",
+
+  "callPageTitle": "Appel",
+  "callCallingStatus": "Appel en cours...",
+  "callIncomingStatus": "Appel entrant",
+  "callConnectedStatus": "Connecté",
+  "callEndedStatus": "Appel terminé",
+  "acceptCallTooltip": "Accepter l’appel",
+  "endCallTooltip": "Raccrocher"
 }

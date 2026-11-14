@@ -133,4 +133,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get createProfileButtonLabel => 'Créer le profil';
+
+  @override
+  String get navigationHomeLabel => 'Accueil';
+
+  @override
+  String get navigationDiscoveryLabel => 'Découverte';
+
+  @override
+  String get navigationSettingsLabel => 'Paramètres';
+
+  @override
+  String get callPageTitle => 'Appel';
+
+  @override
+  String get callCallingStatus => 'Appel en cours...';
+
+  @override
+  String get callIncomingStatus => 'Appel entrant';
+
+  @override
+  String get callConnectedStatus => 'Connecté';
+
+  @override
+  String get callEndedStatus => 'Appel terminé';
+
+  @override
+  String get acceptCallTooltip => 'Accepter l’appel';
+
+  @override
+  String get endCallTooltip => 'Raccrocher';
 }

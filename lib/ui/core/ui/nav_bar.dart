@@ -1,4 +1,5 @@
 import 'package:antenna/data/repositories/group_repository.dart';
+import 'package:antenna/l10n/app_localizations.dart';
 import 'package:antenna/ui/features/settings/view/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -23,12 +24,6 @@ class _NavBar extends State<NavBar> {
   late final ContactsViewModel _contactsViewModel;
 
   int currentPage = 0;
-
-  final List<({IconData icon, String label})> destinations = const [
-    (icon: Icons.home_rounded, label: "Home"),
-    (icon: Icons.wifi_find, label: "Discovery"),
-    (icon: Icons.settings_rounded, label: "Settings"),
-  ];
 
   @override
   void dispose() {
@@ -62,7 +57,7 @@ class _NavBar extends State<NavBar> {
     });
   }
 
-  Widget _buildSideMenu() {
+  Widget _buildSideMenu(List<({IconData icon, String label})> destinations) {
     final colors = Theme.of(context).colorScheme;
 
     return Material(
@@ -98,12 +93,19 @@ class _NavBar extends State<NavBar> {
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 600;
+    final l10n = AppLocalizations.of(context)!;
+
+    final List<({IconData icon, String label})> destinations = [
+      (icon: Icons.home_rounded, label: l10n.navigationHomeLabel),
+      (icon: Icons.wifi_find, label: l10n.navigationDiscoveryLabel),
+      (icon: Icons.settings_rounded, label: l10n.navigationSettingsLabel),
+    ];
 
     if (isWide) {
       return Scaffold(
         body: Row(
           children: [
-            _buildSideMenu(),
+            _buildSideMenu(destinations),
             Expanded(child: pages[currentPage]),
           ],
         ),

@@ -343,6 +343,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create profile'**
   String get createProfileButtonLabel;
+
+  /// Label for the Home page in the navigation menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navigationHomeLabel;
+
+  /// Label for the Discovery page in the navigation menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery'**
+  String get navigationDiscoveryLabel;
+
+  /// Label for the Settings page in the navigation menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navigationSettingsLabel;
+
+  /// Title of the call screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callPageTitle;
+
+  /// Status shown while placing an outgoing call.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling...'**
+  String get callCallingStatus;
+
+  /// Status shown when receiving an incoming call.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving call'**
+  String get callIncomingStatus;
+
+  /// Status shown when the call is connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get callConnectedStatus;
+
+  /// Status shown when the call has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Call terminated'**
+  String get callEndedStatus;
+
+  /// Tooltip for the button that accepts an incoming call.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept call'**
+  String get acceptCallTooltip;
+
+  /// Tooltip for the button that ends the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Hang up'**
+  String get endCallTooltip;
 }
 
 class _AppLocalizationsDelegate

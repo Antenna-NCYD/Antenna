@@ -132,4 +132,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createProfileButtonLabel => 'Create profile';
+
+  @override
+  String get navigationHomeLabel => 'Home';
+
+  @override
+  String get navigationDiscoveryLabel => 'Discovery';
+
+  @override
+  String get navigationSettingsLabel => 'Settings';
+
+  @override
+  String get callPageTitle => 'Call';
+
+  @override
+  String get callCallingStatus => 'Calling...';
+
+  @override
+  String get callIncomingStatus => 'Receiving call';
+
+  @override
+  String get callConnectedStatus => 'Connected';
+
+  @override
+  String get callEndedStatus => 'Call terminated';
+
+  @override
+  String get acceptCallTooltip => 'Accept call';
+
+  @override
+  String get endCallTooltip => 'Hang up';
 }

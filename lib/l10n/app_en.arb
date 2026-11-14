@@ -174,5 +174,49 @@
   "createProfileButtonLabel": "Create profile",
   "@createProfileButtonLabel": {
     "description": "Label for the button that creates the local profile."
+  },
+
+
+  "navigationHomeLabel": "Home",
+  "@navigationHomeLabel": {
+    "description": "Label for the Home page in the navigation menu."
+  },
+  "navigationDiscoveryLabel": "Discovery",
+  "@navigationDiscoveryLabel": {
+    "description": "Label for the Discovery page in the navigation menu."
+  },
+  "navigationSettingsLabel": "Settings",
+  "@navigationSettingsLabel": {
+    "description": "Label for the Settings page in the navigation menu."
+  },
+
+
+  "callPageTitle": "Call",
+  "@callPageTitle": {
+    "description": "Title of the call screen."
+  },
+  "callCallingStatus": "Calling...",
+  "@callCallingStatus": {
+    "description": "Status shown while placing an outgoing call."
+  },
+  "callIncomingStatus": "Receiving call",
+  "@callIncomingStatus": {
+    "description": "Status shown when receiving an incoming call."
+  },
+  "callConnectedStatus": "Connected",
+  "@callConnectedStatus": {
+    "description": "Status shown when the call is connected."
+  },
+  "callEndedStatus": "Call terminated",
+  "@callEndedStatus": {
+    "description": "Status shown when the call has ended."
+  },
+  "acceptCallTooltip": "Accept call",
+  "@acceptCallTooltip": {
+    "description": "Tooltip for the button that accepts an incoming call."
+  },
+  "endCallTooltip": "Hang up",
+  "@endCallTooltip": {
+    "description": "Tooltip for the button that ends the call."
   }
 }
