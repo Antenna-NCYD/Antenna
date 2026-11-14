@@ -16,11 +16,14 @@ use std::task::{Context, Poll, Waker};
 pub const MAX_KEPT_ALIVE_PEERS: usize = 20;
 
 /// Keeps the connections of a limited number of (antenna) peers open, regardless of other protocols' activity.
-pub struct KeepAliveBehaviour {
+pub(crate) struct KeepAliveBehaviour {
     max_peers: usize,
+
     kept: VecDeque<PeerId>,
     connections: HashMap<PeerId, HashSet<ConnectionId>>,
-    pending: VecDeque<ToSwarm<Infallible, bool>>,
+    pending: VecDeque<ToSwarm<KeepAliveEvent, bool>>,
+    offline_check: HashSet<PeerId>,
+
     waker: Option<Waker>,
 }
 
@@ -34,9 +37,12 @@ impl KeepAliveBehaviour {
     pub fn new(max_peers: usize) -> Self {
         Self {
             max_peers,
+
             kept: VecDeque::new(),
             connections: HashMap::new(),
             pending: VecDeque::new(),
+            offline_check: HashSet::new(),
+
             waker: None,
         }
     }
@@ -49,9 +55,12 @@ impl KeepAliveBehaviour {
         self.kept.len()
     }
 
+    pub fn is_offline_check(&self, peer_id: &PeerId) -> bool {
+        self.offline_check.contains(peer_id)
+    }
+
     /// Keeps the connections of a connected peer open. If there is no slot left,
     /// the peer that has been kept the longest is released.
-    /// TODO : Analyze if there's a better way to handle that
     pub fn keep_alive(&mut self, peer_id: PeerId) -> Option<PeerId> {
         if self.max_peers == 0 || !self.connections.contains_key(&peer_id) {
             return None;
@@ -73,6 +82,10 @@ impl KeepAliveBehaviour {
         self.kept.push_back(peer_id);
         self.notify(&peer_id, true);
         evicted
+    }
+
+    pub fn add_offline_check(&mut self, peer_id: PeerId) {
+        self.offline_check.insert(peer_id);
     }
 
     /// The connections of the peer are no longer kept open by this behavior.
@@ -98,11 +111,29 @@ impl KeepAliveBehaviour {
             waker.wake();
         }
     }
+
+    /// Checks if the connection is from an offline check.
+    /// If it is, it will immediately send a disconnect event.
+    fn disconnect_event_if_online_check(&mut self, peer: &PeerId) -> bool {
+        if self.is_offline_check(peer) && self.offline_check.remove(peer) {
+            self.pending
+                .push_back(ToSwarm::GenerateEvent(KeepAliveEvent::DisconnectPeer {
+                    peer_id: *peer,
+                }));
+            return true;
+        }
+        false
+    }
+}
+
+#[derive(Debug)]
+pub(crate) enum KeepAliveEvent {
+    DisconnectPeer { peer_id: PeerId },
 }
 
 impl NetworkBehaviour for KeepAliveBehaviour {
     type ConnectionHandler = KeepAliveHandler;
-    type ToSwarm = Infallible;
+    type ToSwarm = KeepAliveEvent;
 
     fn handle_established_inbound_connection(
         &mut self,
@@ -112,7 +143,11 @@ impl NetworkBehaviour for KeepAliveBehaviour {
         _: &Multiaddr,
     ) -> Result<THandler<Self>, ConnectionDenied> {
         Ok(KeepAliveHandler {
-            keep_alive: self.is_kept_alive(&peer),
+            keep_alive: if !self.is_offline_check(&peer) {
+                self.is_kept_alive(&peer)
+            } else {
+                false
+            },
         })
     }
 
@@ -125,13 +160,22 @@ impl NetworkBehaviour for KeepAliveBehaviour {
         _: PortUse,
     ) -> Result<THandler<Self>, ConnectionDenied> {
         Ok(KeepAliveHandler {
-            keep_alive: self.is_kept_alive(&peer),
+            keep_alive: if !self.is_offline_check(&peer) {
+                self.is_kept_alive(&peer)
+            } else {
+                false
+            },
         })
     }
 
     fn on_swarm_event(&mut self, event: FromSwarm) {
         match event {
             FromSwarm::ConnectionEstablished(e) => {
+                // If the established is from an offline check, it will immediately send a disconnect event.
+                if self.disconnect_event_if_online_check(&e.peer_id) {
+                    return;
+                }
+
                 self.connections
                     .entry(e.peer_id)
                     .or_default()
@@ -145,6 +189,12 @@ impl NetworkBehaviour for KeepAliveBehaviour {
                         // A disconnected peer must not occupy a slot.
                         self.kept.retain(|p| *p != e.peer_id);
                     }
+                }
+            }
+            FromSwarm::DialFailure(e) => {
+                if let Some(peer) = e.peer_id {
+                    // Attempt to remove from the set. Doesn't matter if it's there or not.
+                    self.offline_check.remove(&peer);
                 }
             }
             _ => {}
@@ -225,6 +275,7 @@ mod tests {
     use super::*;
     use libp2p::core::ConnectedPoint;
     use libp2p::swarm::behaviour::ConnectionEstablished;
+    use libp2p::swarm::{DialError, DialFailure};
 
     fn connect(behaviour: &mut KeepAliveBehaviour, peer_id: PeerId, id: usize) {
         let endpoint = ConnectedPoint::Dialer {
@@ -238,6 +289,14 @@ mod tests {
             endpoint: &endpoint,
             failed_addresses: &[],
             other_established: 0,
+        }));
+    }
+
+    fn dial_error(behaviour: &mut KeepAliveBehaviour, peer_id: PeerId, dial_error: &DialError) {
+        behaviour.on_swarm_event(FromSwarm::DialFailure(DialFailure {
+            peer_id: Some(peer_id),
+            error: dial_error,
+            connection_id: ConnectionId::new_unchecked(0),
         }));
     }
 
@@ -273,5 +332,60 @@ mod tests {
 
         behaviour.release(&a);
         assert!(!behaviour.is_kept_alive(&a));
+    }
+
+    #[test]
+    fn disconnect_event_if_online_check_after_connection() {
+        let mut behaviour = KeepAliveBehaviour::new(2);
+        let a = PeerId::random();
+        let b = PeerId::random();
+
+        connect(&mut behaviour, a, 0);
+        behaviour.keep_alive(a);
+        behaviour.add_offline_check(b);
+
+        assert!(behaviour.offline_check.contains(&b));
+        connect(&mut behaviour, b, 1);
+
+        assert!(!behaviour.is_kept_alive(&b));
+
+        // We expect a disconnect event for peer b
+        assert!(behaviour.pending.iter().any(|event| {
+            matches!(
+                event,
+                ToSwarm::GenerateEvent(KeepAliveEvent::DisconnectPeer { peer_id }) if *peer_id == b
+            )
+        }));
+        // The offline check should have been removed.
+        assert!(!behaviour.offline_check.contains(&b));
+        assert!(behaviour.is_kept_alive(&a));
+    }
+
+    #[test]
+    fn disconnect_event_if_online_check_after_dial_error() {
+        let mut behaviour = KeepAliveBehaviour::new(2);
+        let a = PeerId::random();
+        let b = PeerId::random();
+
+        connect(&mut behaviour, a, 0);
+        behaviour.keep_alive(a);
+        behaviour.add_offline_check(b);
+
+        assert!(behaviour.offline_check.contains(&b));
+        let transport_dial_error = DialError::Transport(Vec::new());
+        dial_error(&mut behaviour, b, &transport_dial_error);
+
+        assert!(!behaviour.is_kept_alive(&b));
+
+        // We expect no disconnect event for peer b (since there's no connection)
+        assert!(!behaviour.pending.iter().any(|event| {
+            matches!(
+                event,
+                ToSwarm::GenerateEvent(KeepAliveEvent::DisconnectPeer { peer_id }) if *peer_id == b
+            )
+        }));
+        // The offline check should have been removed.
+        assert!(!behaviour.offline_check.contains(&b));
+        assert!(behaviour.is_kept_alive(&a));
     }
 }

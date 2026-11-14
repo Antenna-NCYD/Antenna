@@ -11,5 +11,5 @@ pub enum PeerConnectionStatus {
     /// Only connected through a relay.
     Relayed,
     Disconnected,
-    Offline
+    Offline,
 }

@@ -43,7 +43,7 @@ pub struct AntennaEngine {
 }
 
 impl AntennaEngine {
-    pub fn new(
+    pub(crate) fn new(
         swarm: Swarm<AntennaBehaviour>,
         peers: AntennaPeers,
         domain_cmd_rx: mpsc::UnboundedReceiver<(AntennaDomainCommand, CommandReply)>,
