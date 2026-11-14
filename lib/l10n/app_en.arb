@@ -92,5 +92,87 @@
   "languageLabel": "Language",
   "@languageLabel": {
     "description": "Label for the language selection."
+  },
+
+
+  "contactsPageTitle": "Contacts",
+  "@contactsPageTitle": {
+    "description": "Title of the Home page."
+  },
+  "contactsSectionTitle": "Contacts",
+  "@contactsSectionTitle": {
+    "description": "Title of the contacts list."
+  },
+  "groupsSectionTitle": "Groups",
+  "@groupsSectionTitle": {
+    "description": "Title of the groups list."
+  },
+  "contactPopupContent": "Choose what you want to do.",
+  "@contactPopupContent": {
+    "description": "Temporary content shown in the contact pop-up window."
+  },
+  "callTooltip": "Call",
+  "@callTooltip": {
+    "description": "Tooltip for the call button."
+  },
+  "addContactTooltip": "Add contact",
+  "@addContactTooltip": {
+    "description": "Tooltip for the add contact button."
+  },
+  "messageTooltip": "Message",
+  "@messageTooltip": {
+    "description": "Tooltip for the message button."
+  },
+  "closeButtonLabel": "Close",
+  "@closeButtonLabel": {
+    "description": "Label for the button that closes the contact pop-up window."
+  },
+
+
+  "discoveryPageTitle": "Discovery",
+  "@discoveryPageTitle": {
+    "description": "Title of the Discovery page."
+  },
+  "searchPeopleHint": "Search people...",
+  "@searchPeopleHint": {
+    "description": "Hint shown in the people search bar."
+  },
+  "noPeopleFoundMessage": "No people found.",
+  "@noPeopleFoundMessage": {
+    "description": "Message shown when no people match the search."
+  },
+  "createGroupLabel": "Create group",
+  "@createGroupLabel": {
+    "description": "Label for the action that creates a group."
+  },
+  "addToGroupLabel": "Add to group",
+  "@addToGroupLabel": {
+    "description": "Label for the action that adds a peer to a group."
+  },
+  "selectGroupsLabel": "Select group(s)",
+  "@selectGroupsLabel": {
+    "description": "Title of the dialog used to select groups for a peer."
+  },
+  "groupNameLabel": "Group name",
+  "@groupNameLabel": {
+    "description": "Label for the field used to enter a group name."
+  },
+  "openConversationError": "Unable to open the conversation : local identity not found.",
+  "@openConversationError": {
+    "description": "Error shown when the local identity cannot be found before opening a conversation."
+  },
+
+
+  "createProfilePageTitle": "Create your profile",
+  "@createProfilePageTitle": {
+    "description": "Title of the profile creation page."
+  },
+  "displayNameLabel": "Display name",
+  "@displayNameLabel": {
+    "description": "Label for the display name field on the profile creation page."
+  },
+  "createProfileButtonLabel": "Create profile",
+  "@createProfileButtonLabel": {
+    "description": "Label for the button that creates the local profile."
   }
 }

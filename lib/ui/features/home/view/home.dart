@@ -1,4 +1,5 @@
 import 'package:antenna/domain/models/group_chat.dart';
+import 'package:antenna/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
@@ -43,16 +44,15 @@ class _Home extends State<Home> {
   }
 
   void _openPopup(BuildContext pageContext, String username) {
+    final l10n = AppLocalizations.of(pageContext)!;
+
     showDialog(
       context: pageContext,
       barrierDismissible: true,
       builder: (dialogContext) {
         return AlertDialog(
           title: Center(child: Text(username)),
-          content: const Text(
-            'This is the content inside your pop-up window.',
-            textAlign: TextAlign.center,
-          ),
+          content: Text(l10n.contactPopupContent, textAlign: TextAlign.center),
           actions: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -60,13 +60,13 @@ class _Home extends State<Home> {
                 IconButton(
                   onPressed: () {},
                   icon: const Icon(Icons.call),
-                  tooltip: 'Call',
+                  tooltip: l10n.callTooltip,
                 ),
                 const SizedBox(width: 16),
                 IconButton(
                   onPressed: () {},
                   icon: const Icon(Icons.add_ic_call_rounded),
-                  tooltip: 'Add contact',
+                  tooltip: l10n.addContactTooltip,
                 ),
                 const SizedBox(width: 16),
                 IconButton(
@@ -75,7 +75,7 @@ class _Home extends State<Home> {
                     _openMessages(pageContext, username);
                   },
                   icon: const Icon(Icons.message_rounded),
-                  tooltip: 'Message',
+                  tooltip: l10n.messageTooltip,
                 ),
               ],
             ),
@@ -84,7 +84,7 @@ class _Home extends State<Home> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('Close'),
+              child: Text(l10n.closeButtonLabel),
             ),
           ],
         );
@@ -113,13 +113,18 @@ class _Home extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Contacts')),
+      appBar: AppBar(title: Text(l10n.contactsPageTitle)),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text('Contacts', style: TextStyle(fontSize: 18)),
+            child: Text(
+              l10n.contactsSectionTitle,
+              style: TextStyle(fontSize: 18),
+            ),
           ),
           Expanded(
             child: ListView.builder(
@@ -139,7 +144,10 @@ class _Home extends State<Home> {
           ),
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text('Groups', style: TextStyle(fontSize: 18)),
+            child: Text(
+              l10n.groupsSectionTitle,
+              style: TextStyle(fontSize: 18),
+            ),
           ),
           Expanded(
             child: ListView.builder(

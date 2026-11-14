@@ -1,4 +1,5 @@
 import 'package:antenna/data/repositories/meeting_repository.dart';
+import 'package:antenna/l10n/app_localizations.dart';
 import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
@@ -64,6 +65,8 @@ class _Discovery extends State<Discovery> {
   }
 
   void _openGroupPopup(BuildContext pageContext, DiscoveredPeer peer) {
+    final l10n = AppLocalizations.of(pageContext)!;
+
     showDialog(
       context: pageContext,
       barrierDismissible: true,
@@ -76,7 +79,7 @@ class _Discovery extends State<Discovery> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Select group(s)', textAlign: TextAlign.center),
+                Text(l10n.selectGroupsLabel, textAlign: TextAlign.center),
                 const SizedBox(height: 12),
 
                 Expanded(
@@ -107,7 +110,7 @@ class _Discovery extends State<Discovery> {
               onPressed: () {
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text('Close'),
+              child: Text(l10n.closeButtonLabel),
             ),
           ],
         );
@@ -116,6 +119,7 @@ class _Discovery extends State<Discovery> {
   }
 
   void _openGroupCreationPopup(BuildContext pageContext, DiscoveredPeer peer) {
+    final l10n = AppLocalizations.of(pageContext)!;
     final controller = TextEditingController();
     showDialog(
       context: pageContext,
@@ -133,7 +137,7 @@ class _Discovery extends State<Discovery> {
                   controller: controller,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
-                    labelText: 'Group name',
+                    labelText: l10n.groupNameLabel,
                   ),
                 ),
               ],
@@ -148,7 +152,7 @@ class _Discovery extends State<Discovery> {
                 );
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text('Create group'),
+              child: Text(l10n.createGroupLabel),
             ),
           ],
         );
@@ -174,8 +178,10 @@ class _Discovery extends State<Discovery> {
   ListTileTitleAlignment? titleAlignment;
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Discovery')),
+      appBar: AppBar(title: Text(l10n.discoveryPageTitle)),
       body: Column(
         children: [
           // Search bar
@@ -186,7 +192,7 @@ class _Discovery extends State<Discovery> {
               child: SizedBox(
                 width: MediaQuery.of(context).size.width * 0.9,
                 child: SearchBar(
-                  hintText: 'Search people...',
+                  hintText: l10n.searchPeopleHint,
                   leading: const Icon(Icons.search),
                   padding: const WidgetStatePropertyAll<EdgeInsets>(
                     EdgeInsets.symmetric(horizontal: 16),
@@ -209,7 +215,7 @@ class _Discovery extends State<Discovery> {
                     .toList();
 
                 if (peers.isEmpty) {
-                  return const Center(child: Text('No people found.'));
+                  return Center(child: Text(l10n.noPeopleFoundMessage));
                 }
 
                 return ListView.builder(
@@ -228,7 +234,7 @@ class _Discovery extends State<Discovery> {
                               Navigator.push(context, _createMeeting(peer));
                             },
                             icon: const Icon(Icons.call, size: 20),
-                            tooltip: 'Call',
+                            tooltip: l10n.callTooltip,
                           ),
                           IconButton(
                             onPressed: () {},
@@ -236,27 +242,27 @@ class _Discovery extends State<Discovery> {
                               Icons.add_ic_call_rounded,
                               size: 20,
                             ),
-                            tooltip: 'Add contact',
+                            tooltip: l10n.addContactTooltip,
                           ),
                           IconButton(
                             onPressed: () {
                               _openMessages(context, peer);
                             },
                             icon: const Icon(Icons.message_rounded, size: 20),
-                            tooltip: 'Message',
+                            tooltip: l10n.messageTooltip,
                           ),
                           PopupMenuButton<ListTileTitleAlignment>(
                             itemBuilder: (context) => [
                               PopupMenuItem(
                                 value: ListTileTitleAlignment.threeLine,
-                                child: const Text('Create group'),
+                                child: Text(l10n.createGroupLabel),
                                 onTap: () {
                                   _openGroupCreationPopup(context, peer);
                                 },
                               ),
                               PopupMenuItem(
                                 value: ListTileTitleAlignment.threeLine,
-                                child: const Text('Add to group'),
+                                child: Text(l10n.addToGroupLabel),
                                 onTap: () {
                                   _openGroupPopup(context, peer);
                                 },
@@ -290,13 +296,11 @@ class _Discovery extends State<Discovery> {
     }
 
     if (profile == null || profile.peerId.isEmpty) {
-      ScaffoldMessenger.of(pageContext).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Unable to open the conversation : local identity not found.',
-          ),
-        ),
-      );
+      final l10n = AppLocalizations.of(pageContext)!;
+
+      ScaffoldMessenger.of(
+        pageContext,
+      ).showSnackBar(SnackBar(content: Text(l10n.openConversationError)));
       return;
     }
 

@@ -75,4 +75,62 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get languageLabel => 'Langue';
+
+  @override
+  String get contactsPageTitle => 'Contacts';
+
+  @override
+  String get contactsSectionTitle => 'Contacts';
+
+  @override
+  String get groupsSectionTitle => 'Groupes';
+
+  @override
+  String get contactPopupContent => 'Choisissez ce qui vous voulez faire svp.';
+
+  @override
+  String get callTooltip => 'Appeler';
+
+  @override
+  String get addContactTooltip => 'Ajouter un contact';
+
+  @override
+  String get messageTooltip => 'Message';
+
+  @override
+  String get closeButtonLabel => 'Fermer';
+
+  @override
+  String get discoveryPageTitle => 'Découverte';
+
+  @override
+  String get searchPeopleHint => 'Rechercher des personnes...';
+
+  @override
+  String get noPeopleFoundMessage => 'Aucune personne trouvée.';
+
+  @override
+  String get createGroupLabel => 'Créer un groupe';
+
+  @override
+  String get addToGroupLabel => 'Ajouter à un groupe';
+
+  @override
+  String get selectGroupsLabel => 'Sélectionner un ou plusieurs groupes';
+
+  @override
+  String get groupNameLabel => 'Nom du groupe';
+
+  @override
+  String get openConversationError =>
+      'Impossible d’ouvrir la conversation : identité locale introuvable.';
+
+  @override
+  String get createProfilePageTitle => 'Créez votre profil';
+
+  @override
+  String get displayNameLabel => 'Nom affiché';
+
+  @override
+  String get createProfileButtonLabel => 'Créer le profil';
 }

@@ -229,6 +229,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get languageLabel;
+
+  /// Title of the Home page.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get contactsPageTitle;
+
+  /// Title of the contacts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get contactsSectionTitle;
+
+  /// Title of the groups list.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get groupsSectionTitle;
+
+  /// Temporary content shown in the contact pop-up window.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you want to do.'**
+  String get contactPopupContent;
+
+  /// Tooltip for the call button.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callTooltip;
+
+  /// Tooltip for the add contact button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add contact'**
+  String get addContactTooltip;
+
+  /// Tooltip for the message button.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get messageTooltip;
+
+  /// Label for the button that closes the contact pop-up window.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeButtonLabel;
+
+  /// Title of the Discovery page.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery'**
+  String get discoveryPageTitle;
+
+  /// Hint shown in the people search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people...'**
+  String get searchPeopleHint;
+
+  /// Message shown when no people match the search.
+  ///
+  /// In en, this message translates to:
+  /// **'No people found.'**
+  String get noPeopleFoundMessage;
+
+  /// Label for the action that creates a group.
+  ///
+  /// In en, this message translates to:
+  /// **'Create group'**
+  String get createGroupLabel;
+
+  /// Label for the action that adds a peer to a group.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to group'**
+  String get addToGroupLabel;
+
+  /// Title of the dialog used to select groups for a peer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select group(s)'**
+  String get selectGroupsLabel;
+
+  /// Label for the field used to enter a group name.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupNameLabel;
+
+  /// Error shown when the local identity cannot be found before opening a conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the conversation : local identity not found.'**
+  String get openConversationError;
+
+  /// Title of the profile creation page.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your profile'**
+  String get createProfilePageTitle;
+
+  /// Label for the display name field on the profile creation page.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayNameLabel;
+
+  /// Label for the button that creates the local profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Create profile'**
+  String get createProfileButtonLabel;
 }
 
 class _AppLocalizationsDelegate

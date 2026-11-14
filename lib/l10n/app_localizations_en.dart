@@ -74,4 +74,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageLabel => 'Language';
+
+  @override
+  String get contactsPageTitle => 'Contacts';
+
+  @override
+  String get contactsSectionTitle => 'Contacts';
+
+  @override
+  String get groupsSectionTitle => 'Groups';
+
+  @override
+  String get contactPopupContent => 'Choose what you want to do.';
+
+  @override
+  String get callTooltip => 'Call';
+
+  @override
+  String get addContactTooltip => 'Add contact';
+
+  @override
+  String get messageTooltip => 'Message';
+
+  @override
+  String get closeButtonLabel => 'Close';
+
+  @override
+  String get discoveryPageTitle => 'Discovery';
+
+  @override
+  String get searchPeopleHint => 'Search people...';
+
+  @override
+  String get noPeopleFoundMessage => 'No people found.';
+
+  @override
+  String get createGroupLabel => 'Create group';
+
+  @override
+  String get addToGroupLabel => 'Add to group';
+
+  @override
+  String get selectGroupsLabel => 'Select group(s)';
+
+  @override
+  String get groupNameLabel => 'Group name';
+
+  @override
+  String get openConversationError =>
+      'Unable to open the conversation : local identity not found.';
+
+  @override
+  String get createProfilePageTitle => 'Create your profile';
+
+  @override
+  String get displayNameLabel => 'Display name';
+
+  @override
+  String get createProfileButtonLabel => 'Create profile';
 }
