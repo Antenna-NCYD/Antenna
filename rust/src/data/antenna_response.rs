@@ -12,8 +12,8 @@ pub enum AntennaSignalingResponse {
     ProfileUnavailable,
 
     // Group chat
-    GroupChatInviteReceived,
+    GroupInviteReceived,
 
-    //Direct message
-    DirectMessageAcknowledged { message_id: String },
+    //Private message
+    PrivateMessageAcknowledged { message_id: String },
 }

@@ -20,18 +20,21 @@ pub enum AntennaSignalingRequest {
     // Signaling for peer discovery
     AskProfile,
 
-    // Group chat
-    GroupChatInvite {
-        chat_id: String,
-        chat_name: String,
+    // Group conversation
+    GroupInvite {
+        conversation_id: String,
+        name: String,
     },
-    LeaveGroupChat {
-        chat_id: String,
+
+    QuitGroup {
+        conversation_id: String,
     },
 
     //Direct message from 1 peer to another
-    DirectMessage {
+    PrivateMessage {
+        conversation_id: String,
         message_id: String,
         content: String,
+        sent_at: i64,
     },
 }
