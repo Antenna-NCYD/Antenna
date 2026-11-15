@@ -124,6 +124,120 @@ async fn disconnect_notification_when_connection_closed() {
 
 #[tokio::test]
 #[serial]
+async fn offline_notification_when_connection_closed() {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
+    let peer_names = [
+        "Alice", "Bob", "Charlie", "Eve", "Mallory", "Oscar", "Peggy", "Trent", "Victor", "Walter",
+    ];
+    let seconds = 40;
+
+    let mut engines = Vec::new();
+    let mut sinks = Vec::new();
+    let mut peer_ids: Vec<String> = Vec::new();
+    let mut senders = Vec::new();
+
+    // Setup engine for each peer.
+    for name in peer_names {
+        let (engine, tx, sink) = test_engine::setup_engine();
+        peer_ids.push(engine.get_local_peer_id().to_string());
+
+        // Add profile to the engine.
+        tx.send(AntennaDomainCommand::SyncProfile {
+            profile: PeerProfile {
+                display_name: name.to_string(),
+            },
+        })
+            .unwrap();
+
+        engines.push(engine);
+        sinks.push(sink);
+        senders.push(tx);
+    }
+
+    // Define wait_for checks
+    // Each peer waits for every other peer their PeerProfile.
+    let checks_profiles = test_engine::make_checks_for_each_peers(
+        &sinks,
+        &peer_ids,
+        seconds,
+        |e, peer| {
+            matches!(
+                e,
+                AntennaDomainEvent::ProfileAcquired { peer_id, .. } if peer_id == peer
+            )
+        },
+        PeerCheckMode::AllPeers,
+    );
+    let checks_direct_connections = test_engine::make_checks_for_each_peers(
+        &sinks,
+        &peer_ids,
+        seconds,
+        |e, peer| {
+            matches!(
+                e,
+                AntennaDomainEvent::PeerConnectionStatusChanged { peer_id, status } if peer_id == peer &&
+                    *status == PeerConnectionStatus::Direct
+            )
+        },
+        PeerCheckMode::AllPeers,
+    );
+
+    // Start listening on engines.
+    for engine in engines.iter_mut() {
+        engine.listen_default().unwrap();
+    }
+
+    // Spawn engines for each peer
+    for engine in engines {
+        tokio::spawn(engine.run());
+    }
+
+    // Wait for all checks to complete.
+    futures::future::try_join_all(checks_profiles)
+        .await
+        .unwrap();
+    futures::future::try_join_all(checks_direct_connections)
+        .await
+        .unwrap();
+
+    // -- Stop listening, disable mdns, and close connection for half of the peers --
+    let (_, second_half_sinks) = sinks.split_at(peer_ids.len() / 2);
+    let (first_half_peer_id, _) = peer_ids.split_at(peer_ids.len() / 2);
+    let (first_half_senders, _) = senders.split_at(peer_ids.len() / 2);
+
+    // Only the second half of peers (still online) must notice the first half going away.
+    let checks_disconnect_notification = test_engine::make_checks_for_sinks_for_all_other_peers(
+        &second_half_sinks, // The second half of peers checks for disconnect event from the first half
+        &first_half_peer_id,
+        seconds,
+        |e, peer| {
+            matches!(
+                e,
+                AntennaDomainEvent::PeerConnectionStatusChanged { peer_id, status } if peer_id == peer &&
+                    *status == PeerConnectionStatus::Offline
+            )
+        },
+        PeerCheckMode::AtLeastOnePeer,
+    );
+
+    // First half of peers: Stops mdns, listeners, and close connections
+    for tx in first_half_senders {
+        let _ = tx.send(AntennaDomainCommand::ToggleLocalDiscovery { toggle: false });
+        let _ = tx.send(AntennaDomainCommand::ToggleListenners { toggle: false });
+        let _ = tx.send(AntennaDomainCommand::CloseAllConnections);
+    }
+
+    // Wait for checks to complete
+    futures::future::try_join_all(checks_disconnect_notification)
+        .await
+        .unwrap();
+
+    drop(senders);
+}
+
+#[tokio::test]
+#[serial]
 async fn direct_connection_notification_10_people() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
@@ -280,16 +394,15 @@ async fn direct_connection_notification_for_each_peer() {
     .unwrap();
 }
 
-/// To reactivate when this is fixed. May need to readjust test so it fails multiple times before failing it?
 #[tokio::test]
 #[serial]
-async fn disconnect_notification_when_too_many_error() {
+async fn offline_notification_when_too_many_errors() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
     let peer_names = [
         "Alice", "Bob", "Charlie", "Eve", "Mallory", "Oscar", "Peggy", "Trent", "Victor", "Walter",
     ];
-    let seconds = 180;
+    let seconds = 60;
 
     let mut engines = Vec::new();
     let mut sinks = Vec::new();
@@ -353,28 +466,22 @@ async fn disconnect_notification_when_too_many_error() {
     }
 
     // Wait for all checks to complete.
-    for (name, check_profile) in peer_names.iter().zip(checks_profiles) {
-        check_profile
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not discover everyone: {e}"));
-    }
-    for (name, check_direct_connection) in peer_names.iter().zip(checks_direct_connections) {
-        check_direct_connection
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not establish direct connections: {e}"));
-    }
+    // Wait for all checks to complete.
+    futures::future::try_join_all(checks_profiles)
+        .await
+        .unwrap();
+    futures::future::try_join_all(checks_direct_connections)
+        .await
+        .unwrap();
 
     // -- Stop listening, disable mdns, and close connection for half of the peers --
     let (_, second_half_sinks) = sinks.split_at(peer_ids.len() / 2);
     let (first_half_peer_id, _) = peer_ids.split_at(peer_ids.len() / 2);
     let (first_half_senders, second_half_senders) = senders.split_at(peer_ids.len() / 2);
-    let (_, second_half_peer_names) = peer_names.split_at(peer_names.len() / 2);
 
     // Only the second half of peers (still online) must notice the first half going away.
-    let checks_disconnect_notification = test_engine::make_checks_for_sinks_for_all_other_peers(
-        &second_half_sinks, // The second hal of peers checks for disconnect event from the first half
+    let checks_offline_notification = test_engine::make_checks_for_sinks_for_all_other_peers(
+        &second_half_sinks, // The second half of peers checks for disconnect event from the first half
         &first_half_peer_id,
         seconds,
         |e, peer| {
@@ -416,15 +523,145 @@ async fn disconnect_notification_when_too_many_error() {
     }
 
     // Wait for checks to complete
-    for (name, checks_disconnect_notification) in second_half_peer_names
-        .iter()
-        .zip(checks_disconnect_notification)
-    {
-        checks_disconnect_notification
-            .await
-            .unwrap()
-            .unwrap_or_else(|e| panic!("{name} did not report a disconnect notification: {e}"));
+    futures::future::try_join_all(checks_offline_notification)
+        .await
+        .unwrap();
+
+    drop(senders);
+}
+
+#[tokio::test]
+#[serial]
+async fn offline_notification_with_errors_and_no_connection_close() {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
+    let peer_names = [
+        "Alice", "Bob", "Charlie", "Eve", "Mallory", "Oscar", "Peggy", "Trent", "Victor", "Walter",
+    ];
+    let seconds = 60;
+
+    let mut engines = Vec::new();
+    let mut sinks = Vec::new();
+    let mut peer_ids: Vec<String> = Vec::new();
+    let mut senders = Vec::new();
+
+    // Setup engine for each peer.
+    for name in peer_names {
+        let (engine, tx, sink) = test_engine::setup_engine();
+        peer_ids.push(engine.get_local_peer_id().to_string());
+
+        // Add profile to the engine.
+        tx.send(AntennaDomainCommand::SyncProfile {
+            profile: PeerProfile {
+                display_name: name.to_string(),
+            },
+        })
+            .unwrap();
+
+        engines.push(engine);
+        sinks.push(sink);
+        senders.push(tx);
     }
+
+    // Define wait_for checks
+    // Each peer waits for every other peer their PeerProfile.
+    let checks_profiles = test_engine::make_checks_for_each_peers(
+        &sinks,
+        &peer_ids,
+        seconds,
+        |e, peer| {
+            matches!(
+                e,
+                AntennaDomainEvent::ProfileAcquired { peer_id, .. } if peer_id == peer
+            )
+        },
+        PeerCheckMode::AllPeers,
+    );
+    let checks_direct_connections = test_engine::make_checks_for_each_peers(
+        &sinks,
+        &peer_ids,
+        seconds,
+        |e, peer| {
+            matches!(
+                e,
+                AntennaDomainEvent::PeerConnectionStatusChanged { peer_id, status } if peer_id == peer &&
+                    *status == PeerConnectionStatus::Direct
+            )
+        },
+        PeerCheckMode::AllPeers,
+    );
+
+    // Start listening on engines.
+    for engine in engines.iter_mut() {
+        engine.listen_default().unwrap();
+    }
+
+    // Spawn engines for each peer
+    for engine in engines {
+        tokio::spawn(engine.run());
+    }
+
+    // Wait for all checks to complete.
+    // Wait for all checks to complete.
+    futures::future::try_join_all(checks_profiles)
+        .await
+        .unwrap();
+    futures::future::try_join_all(checks_direct_connections)
+        .await
+        .unwrap();
+
+    // -- Stop listening, disable mdns, and close connection for half of the peers --
+    let (_, second_half_sinks) = sinks.split_at(peer_ids.len() / 2);
+    let (first_half_peer_id, _) = peer_ids.split_at(peer_ids.len() / 2);
+    let (first_half_senders, second_half_senders) = senders.split_at(peer_ids.len() / 2);
+
+    // Only the second half of peers (still online) must notice the first half going away.
+    let checks_disconnect_notification = test_engine::make_checks_for_sinks_for_all_other_peers(
+        &second_half_sinks, // The second half of peers checks for disconnect event from the first half
+        &first_half_peer_id,
+        seconds,
+        |e, peer| {
+            matches!(
+                e,
+                AntennaDomainEvent::PeerConnectionStatusChanged { peer_id, status } if peer_id == peer &&
+                    *status == PeerConnectionStatus::Offline
+            )
+        },
+        PeerCheckMode::AtLeastOnePeer,
+    );
+
+    // First half of peers: Stops mdns and listeners, and closes active connections
+    for tx in first_half_senders {
+        let _ = tx.send(AntennaDomainCommand::ToggleLocalDiscovery { toggle: false });
+        let _ = tx.send(AntennaDomainCommand::ToggleListenners { toggle: false });
+        //let _ = tx.send(AntennaDomainCommand::CloseAllConnections);
+    }
+
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+
+    // The other half tries to contact them. It doesn't matter what is sent
+    // The second half of peers tries to contact the first half
+    for tx in second_half_senders.iter() {
+        for peer_id in first_half_peer_id {
+            let _ = tx.send(AntennaDomainCommand::StartCall {
+                peer_id: peer_id.clone(),
+                sdp: "test".to_string(),
+            });
+            let _ = tx.send(AntennaDomainCommand::StartCall {
+                peer_id: peer_id.clone(),
+                sdp: "test".to_string(),
+            });
+            let _ = tx.send(AntennaDomainCommand::StartCall {
+                peer_id: peer_id.clone(),
+                sdp: "test".to_string(),
+            });
+        }
+    }
+
+    // Wait for checks to complete
+    futures::future::try_join_all(checks_disconnect_notification)
+        .await
+        .unwrap();
 
     drop(senders);
 }

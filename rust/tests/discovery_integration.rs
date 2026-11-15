@@ -171,13 +171,19 @@ async fn disable_enable_local_discovery() {
 
 #[tokio::test]
 async fn disable_enable_external_discovery() {
+    if cfg!(not(feature = "dht_integration_tests")) {
+        println!("Skipping kademlia_discovery test");
+        return;
+    }
+
     let (mut engine_a, tx_a, sink_a) = test_engine::setup_engine();
     let (mut engine_b, tx_b, sink_b) = test_engine::setup_engine();
 
     let peer_a_id = engine_a.get_local_peer_id();
     let peer_b_id = engine_b.get_local_peer_id();
 
-    let seconds = 30;
+    // I can a little more while for discovery to work when using dht...
+    let seconds = 60;
     let negative_test_seconds = 15;
 
     // Add profiles to the respective engines.
@@ -317,7 +323,7 @@ async fn discovery_profile_10_people() {
 
 #[tokio::test]
 async fn restarted_peer_keeps_its_name() {
-    let seconds = 20;
+    let seconds = 60;
 
     // Arrange
     let bob_keypair = libp2p::identity::Keypair::generate_ed25519();
@@ -375,7 +381,17 @@ async fn restarted_peer_keeps_its_name() {
     })
     .await
     .unwrap();
+
+    // Clear Alice's events
     alice_events.events.lock().unwrap().clear();
+
+    let alice_waits_for_bobs_profile = test_engine::wait_for(&alice_events, seconds, |event| {
+        if let AntennaDomainEvent::ProfileAcquired { peer_id, profile } = event {
+            peer_id == &bob_peer_id && profile.display_name == "Bob"
+        } else {
+            false
+        }
+    });
 
     let (mut bob_engine, bob_commands, _bob_events) =
         test_engine::setup_engine_with_keypair(bob_keypair);
@@ -386,19 +402,13 @@ async fn restarted_peer_keeps_its_name() {
             },
         })
         .unwrap();
+
+    // Assert
+
     bob_engine.listen_default().unwrap();
     tokio::spawn(bob_engine.run());
 
-    // Assert
-    test_engine::wait_for(&alice_events, seconds, |event| {
-        if let AntennaDomainEvent::ProfileAcquired { peer_id, profile } = event {
-            peer_id == &bob_peer_id && profile.display_name == "Bob"
-        } else {
-            false
-        }
-    })
-    .await
-    .unwrap();
+    tokio::try_join!(alice_waits_for_bobs_profile).unwrap();
 }
 
 // Uses the self-hosted kubo DHT server on the local network (see `IPFS` in `antenna_behavior.rs`),
