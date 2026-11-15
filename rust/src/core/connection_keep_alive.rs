@@ -129,7 +129,7 @@ impl KeepAliveBehaviour {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum KeepAliveEvent {
-    DisconnectPeer { peer_id: PeerId },
+    CloseConnection { connection_id: ConnectionId },
 }
 
 impl NetworkBehaviour for KeepAliveBehaviour {
@@ -163,7 +163,7 @@ impl NetworkBehaviour for KeepAliveBehaviour {
                 // If the established connection is from an offline check, it will immediately send a disconnect event.
                 if self.offline_check.remove(&e.peer_id) {
                     self.pending.push_back(ToSwarm::GenerateEvent(
-                        KeepAliveEvent::DisconnectPeer { peer_id: e.peer_id },
+                        KeepAliveEvent::CloseConnection { connection_id: e.connection_id },
                     ));
                     if let Some(waker) = self.waker.take() {
                         waker.wake();
@@ -342,7 +342,7 @@ mod tests {
         assert!(behaviour.pending.iter().any(|event| {
             matches!(
                 event,
-                ToSwarm::GenerateEvent(KeepAliveEvent::DisconnectPeer { peer_id }) if *peer_id == b
+                ToSwarm::GenerateEvent(KeepAliveEvent::CloseConnection { .. })
             )
         }));
         // The offline check should have been removed.
