@@ -180,4 +180,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendMessageTooltip => 'Send';
+
+  @override
+  String get unexpectedErrorMessage => 'Something went wrong';
 }

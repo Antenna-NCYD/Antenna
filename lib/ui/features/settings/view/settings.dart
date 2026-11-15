@@ -51,9 +51,20 @@ class _Settings extends State<Settings> {
     }
   }
 
+  String _languageLabel(Locale locale) {
+    switch (locale.languageCode) {
+      case 'en':
+        return 'English';
+      case 'fr':
+        return 'Français';
+      default:
+        return locale.toLanguageTag();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final localeController = context.watch<LocaleController>();
 
     return Scaffold(
@@ -195,9 +206,12 @@ class _Settings extends State<Settings> {
                       value: localeController.locale.languageCode,
                       underline: const SizedBox.shrink(),
                       focusColor: Colors.transparent,
-                      items: const [
-                        DropdownMenuItem(value: 'en', child: Text('English')),
-                        DropdownMenuItem(value: 'fr', child: Text('Français')),
+                      items: [
+                        for (final locale in AppLocalizations.supportedLocales)
+                          DropdownMenuItem<String>(
+                            value: locale.languageCode,
+                            child: Text(_languageLabel(locale)),
+                          ),
                       ],
 
                       onChanged: localeController.isSaving
@@ -215,7 +229,7 @@ class _Settings extends State<Settings> {
                                 final current = AppLocalizations.of(context);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(current!.languageSaveError),
+                                    content: Text(current.languageSaveError),
                                   ),
                                 );
                               }

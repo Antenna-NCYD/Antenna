@@ -182,4 +182,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sendMessageTooltip => 'Envoyer';
+
+  @override
+  String get unexpectedErrorMessage => 'Une erreur est survenue.';
 }

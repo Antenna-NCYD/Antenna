@@ -4,6 +4,7 @@ import 'package:antenna/data/repositories/settings_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,9 +29,11 @@ Future<void> main() async {
   }
   setupLogging();
   if (!kDebugMode) {
-    ErrorWidget.builder = (details) => const Center(
-      child: Text('Something went wrong', textDirection: TextDirection.ltr),
+    final englishL10n = await AppLocalizations.delegate.load(
+      const Locale('en'),
     );
+
+    configureErrorWidget(englishL10n.unexpectedErrorMessage);
   }
   Logger('antenna.AppBootstrapper').info(
     'App starting (${kReleaseMode ? 'release' : 'debug'}, ${defaultTargetPlatform.name})',
@@ -74,6 +77,15 @@ Future<void> main() async {
         database: database,
         antennaConfig: antennaConfig,
       ),
+    ),
+  );
+}
+
+void configureErrorWidget(String message) {
+  ErrorWidget.builder = (details) => Center(
+    child: Text(
+      message,
+      textDirection: TextDirection.ltr,
     ),
   );
 }
