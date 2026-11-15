@@ -81,8 +81,12 @@ Future<void> main() async {
 }
 
 void configureErrorWidget(String message) {
-  ErrorWidget.builder = (details) =>
-      Center(child: Text(message, textDirection: TextDirection.ltr));
+  ErrorWidget.builder = (details) => Center(
+    child: Text(
+      message,
+      textDirection: TextDirection.ltr,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

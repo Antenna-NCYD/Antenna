@@ -43,7 +43,7 @@ class _LocalizationTestApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) {
-          final l10n = AppLocalizations.of(context)!;
+          final l10n = AppLocalizations.of(context);
 
           return Scaffold(appBar: AppBar(title: Text(l10n.settingsTitle)));
         },

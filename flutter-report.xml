@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite errors="0" failures="0" tests="16" skipped="0" name="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" timestamp="2026-11-13T04:07:52">
+    <properties>
+      <property name="platform" value="vm"/>
+    </properties>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 1 to 2" time="0.167"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 1 to 3" time="0.043"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 1 to 4" time="0.025"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 1 to 5" time="0.026"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 1 to 6" time="0.031"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 2 to 3" time="0.013"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 2 to 4" time="0.013"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 2 to 5" time="0.015"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 2 to 6" time="0.016"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 3 to 4" time="0.014"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 3 to 5" time="0.012"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 3 to 6" time="0.015"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 4 to 5" time="0.011"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 4 to 6" time="0.013"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="simple database migrations from 5 to 6" time="0.013"/>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.drift.app_database.migration" name="migration from v1 to v2 does not corrupt data" time="0.038"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" tests="1" skipped="0" name="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.widget" timestamp="2026-11-13T04:07:52">
+    <properties>
+      <property name="platform" value="vm"/>
+    </properties>
+    <testcase classname="C:.Users.danya.Documents.Cours3.Automne2026_Septembre.projetAutomne2026.antenna.test.widget" name="basic test" time="0.023"/>
+  </testsuite>
+</testsuites>
