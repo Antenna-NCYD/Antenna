@@ -18,7 +18,7 @@ pub enum AntennaSignalingRequest {
     },
 
     // Signaling for peer discovery
-    AskPeerInfo,
+    AskProfile,
 
     // Group conversation
     GroupInvite {

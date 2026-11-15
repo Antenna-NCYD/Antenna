@@ -1,16 +1,16 @@
-use crate::api::model::peer_info::PeerInfo;
+use crate::api::model::peer_profile::PeerProfile;
 
 #[derive(Default)]
 pub struct ProfileComponent {
-    peer_info: Option<PeerInfo>,
+    profile: Option<PeerProfile>,
 }
 
 impl ProfileComponent {
-    pub(crate) fn update(&mut self, peer_info: PeerInfo) {
-        self.peer_info = Some(peer_info);
+    pub(crate) fn update(&mut self, profile: PeerProfile) {
+        self.profile = Some(profile);
     }
 
-    pub(crate) fn peer_info(&self) -> Option<PeerInfo> {
-        self.peer_info.clone()
+    pub(crate) fn current(&self) -> Option<PeerProfile> {
+        self.profile.clone()
     }
 }

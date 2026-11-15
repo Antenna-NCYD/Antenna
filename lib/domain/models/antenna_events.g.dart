@@ -6,15 +6,13 @@ typedef CallingPeerEvent = AntennaDomainEvent_CallingPeer;
 typedef GroupJoinedEvent = AntennaDomainEvent_GroupJoined;
 typedef GroupMessageReceivedEvent = AntennaDomainEvent_GroupMessageReceived;
 typedef OutboundFailureEvent = AntennaDomainEvent_OutboundFailure;
-typedef PeerConnectionStatusChangedEvent =
-    AntennaDomainEvent_PeerConnectionStatusChanged;
+typedef PeerConnectionStatusChangedEvent = AntennaDomainEvent_PeerConnectionStatusChanged;
 typedef PeerDiscoveredEvent = AntennaDomainEvent_PeerDiscovered;
 typedef PeerExpiredEvent = AntennaDomainEvent_PeerExpired;
-typedef PeerInfoAcquiredEvent = AntennaDomainEvent_PeerInfoAcquired;
 typedef PeerIsRingingEvent = AntennaDomainEvent_PeerIsRinging;
-typedef PrivateMessageAcknowledgedEvent =
-    AntennaDomainEvent_PrivateMessageAcknowledged;
+typedef PrivateMessageAcknowledgedEvent = AntennaDomainEvent_PrivateMessageAcknowledged;
 typedef PrivateMessageReceivedEvent = AntennaDomainEvent_PrivateMessageReceived;
+typedef ProfileAcquiredEvent = AntennaDomainEvent_ProfileAcquired;
 typedef ReceivedCallOfferEvent = AntennaDomainEvent_ReceivedCallOffer;
 typedef ReceivedIceCandidateEvent = AntennaDomainEvent_ReceivedIceCandidate;
 typedef TextEvent = AntennaDomainEvent_Text;

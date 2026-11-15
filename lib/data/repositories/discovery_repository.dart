@@ -19,7 +19,7 @@ class DiscoveryRepository extends ChangeNotifier {
 
   DiscoveryRepository(this._networkService) {
     _networkService.on<PeerDiscoveredEvent>(_handleDiscoveredPeer);
-    _networkService.on<PeerInfoAcquiredEvent>(_handlePeerInfoAcquired);
+    _networkService.on<ProfileAcquiredEvent>(_handleProfileAcquired);
     _networkService.on<PeerExpiredEvent>(_handleExpiredPeer);
   }
 
@@ -33,15 +33,15 @@ class DiscoveryRepository extends ChangeNotifier {
   }
 
   /// Got more information about the peer that we discovered
-  void _handlePeerInfoAcquired(PeerInfoAcquiredEvent event) {
+  void _handleProfileAcquired(ProfileAcquiredEvent event) {
     if (!_discoveredPeers.containsKey(event.peerId)) {
-      _logger.warning("Ignored peer info of undiscovered peer ${event.peerId}");
+      _logger.warning("Ignored profile of undiscovered peer ${event.peerId}");
       return;
     }
 
     _discoveredPeers[event.peerId] = DiscoveredPeer(
       peerId: event.peerId,
-      displayName: event.info.displayName,
+      displayName: event.profile.displayName,
     );
     notifyListeners();
   }

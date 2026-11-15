@@ -1,4 +1,4 @@
-use crate::api::model::peer_info::PeerInfo;
+use crate::api::model::peer_profile::PeerProfile;
 use serde::{Deserialize, Serialize};
 
 #[flutter_rust_bridge::frb(ignore)]
@@ -8,8 +8,8 @@ pub enum AntennaSignalingResponse {
     ReceivedCallAndRinging,
 
     // Discovery
-    PeerInfo { info: PeerInfo },
-    PeerInfoUnavailable,
+    ProfileAvailable { profile: PeerProfile },
+    ProfileUnavailable,
 
     // Group chat
     GroupInviteReceived,

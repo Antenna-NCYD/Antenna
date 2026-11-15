@@ -63,7 +63,9 @@ class _AppStart extends State<AppStart> {
   }
 
   void _restart() {
-    setState(() => _startup = _start());
+    setState(() {
+      _startup = _start();
+    });
   }
 
   @override

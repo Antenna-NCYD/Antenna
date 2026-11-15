@@ -2,7 +2,7 @@ pub mod shared;
 
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
-use rust_lib_antenna::api::model::peer_info::PeerInfo;
+use rust_lib_antenna::api::model::peer_profile::PeerProfile;
 use shared::test_engine;
 
 #[tokio::test]
@@ -16,17 +16,17 @@ async fn meeting_calling() {
 
     let seconds = 20;
 
-    // Add peer infos to the respective engines.
+    // Add profiles to the respective engines.
     _tx_alice
         .send(AntennaDomainCommand::SyncProfile {
-            info: PeerInfo {
+            profile: PeerProfile {
                 display_name: "Alice".to_string(),
             },
         })
         .unwrap();
     _tx_bob
         .send(AntennaDomainCommand::SyncProfile {
-            info: PeerInfo {
+            profile: PeerProfile {
                 display_name: "Bob".to_string(),
             },
         })
@@ -34,14 +34,14 @@ async fn meeting_calling() {
 
     // Let them discover themselves
     let wait2 = test_engine::wait_for(&sink_alice, seconds, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+        if let AntennaDomainEvent::ProfileAcquired { peer_id, .. } = e {
             *peer_id == peer_bob_id
         } else {
             false
         }
     });
     let wait1 = test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+        if let AntennaDomainEvent::ProfileAcquired { peer_id, .. } = e {
             *peer_id == peer_alice_id
         } else {
             false
@@ -150,17 +150,17 @@ async fn meeting_refuse_call() {
 
     let seconds = 20;
 
-    // Add peer infos to the respective engines.
+    // Add profiles to the respective engines.
     _tx_alice
         .send(AntennaDomainCommand::SyncProfile {
-            info: PeerInfo {
+            profile: PeerProfile {
                 display_name: "Alice".to_string(),
             },
         })
         .unwrap();
     _tx_bob
         .send(AntennaDomainCommand::SyncProfile {
-            info: PeerInfo {
+            profile: PeerProfile {
                 display_name: "Bob".to_string(),
             },
         })
@@ -168,14 +168,14 @@ async fn meeting_refuse_call() {
 
     // Let them discover themselves
     let wait1 = test_engine::wait_for(&sink_alice, seconds, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+        if let AntennaDomainEvent::ProfileAcquired { peer_id, .. } = e {
             *peer_id == peer_bob_id
         } else {
             false
         }
     });
     let wait2 = test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+        if let AntennaDomainEvent::ProfileAcquired { peer_id, .. } = e {
             *peer_id == peer_alice_id
         } else {
             false
@@ -259,17 +259,17 @@ async fn meeting_cancel_call() {
 
     let seconds = 20;
 
-    // Add peer infos to the respective engines.
+    // Add profiles to the respective engines.
     _tx_alice
         .send(AntennaDomainCommand::SyncProfile {
-            info: PeerInfo {
+            profile: PeerProfile {
                 display_name: "Alice".to_string(),
             },
         })
         .unwrap();
     _tx_bob
         .send(AntennaDomainCommand::SyncProfile {
-            info: PeerInfo {
+            profile: PeerProfile {
                 display_name: "Bob".to_string(),
             },
         })
@@ -277,14 +277,14 @@ async fn meeting_cancel_call() {
 
     // Let them discover themselves
     let alice_discovers_bob = test_engine::wait_for(&sink_alice, seconds, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+        if let AntennaDomainEvent::ProfileAcquired { peer_id, .. } = e {
             *peer_id == peer_bob_id
         } else {
             false
         }
     });
     let bob_discovers_alice = test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
+        if let AntennaDomainEvent::ProfileAcquired { peer_id, .. } = e {
             *peer_id == peer_alice_id
         } else {
             false

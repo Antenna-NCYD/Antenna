@@ -10,7 +10,7 @@ import 'api/antenna_engine.dart';
 import 'api/antenna_identity.dart';
 import 'api/logging.dart';
 import 'api/model/peer_connection_status.dart';
-import 'api/model/peer_info.dart';
+import 'api/model/peer_profile.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
@@ -92,7 +92,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AntennaEngineSetup dco_decode_box_autoadd_antenna_engine_setup(dynamic raw);
 
   @protected
-  PeerInfo dco_decode_box_autoadd_peer_info(dynamic raw);
+  PeerProfile dco_decode_box_autoadd_peer_profile(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
@@ -122,7 +122,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PeerConnectionStatus dco_decode_peer_connection_status(dynamic raw);
 
   @protected
-  PeerInfo dco_decode_peer_info(dynamic raw);
+  PeerProfile dco_decode_peer_profile(dynamic raw);
 
   @protected
   RustLogLevel dco_decode_rust_log_level(dynamic raw);
@@ -212,7 +212,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  PeerInfo sse_decode_box_autoadd_peer_info(SseDeserializer deserializer);
+  PeerProfile sse_decode_box_autoadd_peer_profile(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
@@ -244,7 +244,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  PeerInfo sse_decode_peer_info(SseDeserializer deserializer);
+  PeerProfile sse_decode_peer_profile(SseDeserializer deserializer);
 
   @protected
   RustLogLevel sse_decode_rust_log_level(SseDeserializer deserializer);
@@ -349,8 +349,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_peer_info(
-    PeerInfo self,
+  void sse_encode_box_autoadd_peer_profile(
+    PeerProfile self,
     SseSerializer serializer,
   );
 
@@ -388,7 +388,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_peer_info(PeerInfo self, SseSerializer serializer);
+  void sse_encode_peer_profile(PeerProfile self, SseSerializer serializer);
 
   @protected
   void sse_encode_rust_log_level(RustLogLevel self, SseSerializer serializer);
