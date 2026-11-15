@@ -56,23 +56,26 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
     required String peerId,
     required PeerConnectionStatus status,
   }) = AntennaDomainEvent_PeerConnectionStatusChanged;
-  const factory AntennaDomainEvent.groupChatJoined({
-    required String chatId,
+  const factory AntennaDomainEvent.groupJoined({
+    required String conversationId,
     required String name,
-  }) = AntennaDomainEvent_GroupChatJoined;
-  const factory AntennaDomainEvent.groupChatMessageReceived({
+  }) = AntennaDomainEvent_GroupJoined;
+  const factory AntennaDomainEvent.groupMessageReceived({
+    required String conversationId,
     required String messageId,
-    required String chatId,
     required String peerId,
     required String content,
-  }) = AntennaDomainEvent_GroupChatMessageReceived;
-  const factory AntennaDomainEvent.directMessageReceived({
-    required String peerId,
+    required PlatformInt64 sentAt,
+  }) = AntennaDomainEvent_GroupMessageReceived;
+  const factory AntennaDomainEvent.privateMessageReceived({
+    required String conversationId,
     required String messageId,
+    required String peerId,
     required String content,
-  }) = AntennaDomainEvent_DirectMessageReceived;
-  const factory AntennaDomainEvent.directMessageAcknowledged({
+    required PlatformInt64 sentAt,
+  }) = AntennaDomainEvent_PrivateMessageReceived;
+  const factory AntennaDomainEvent.privateMessageAcknowledged({
     required String peerId,
     required String messageId,
-  }) = AntennaDomainEvent_DirectMessageAcknowledged;
+  }) = AntennaDomainEvent_PrivateMessageAcknowledged;
 }

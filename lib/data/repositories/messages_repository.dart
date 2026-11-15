@@ -1,120 +1,150 @@
-import 'package:flutter/foundation.dart';
+import 'package:antenna/data/service/database/app_database.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:logging/logging.dart';
-
 import 'package:antenna/data/repositories/profile_repository.dart';
-import 'package:antenna/data/rust/api/antenna_domain_command.dart';
-import 'package:antenna/data/service/messages_service.dart';
 import 'package:antenna/data/service/network_service.dart';
 import 'package:antenna/domain/models/antenna_events.g.dart';
-import 'package:antenna/domain/models/chat_message.dart';
-import 'package:antenna/domain/models/direct_conversation.dart';
+import 'package:antenna/domain/models/message.dart';
+import 'package:uuid/data.dart';
+import 'package:uuid/rng.dart';
+import 'package:uuid/uuid.dart';
 
-class MessagesRepository extends ChangeNotifier {
+import '../../domain/models/conversation.dart';
+import '../service/message_dispatcher.dart';
+
+class MessagesRepository {
   MessagesRepository(
-    this._messagesService,
     this._networkService,
     this._profileRepository,
+    this._messageDispatcher,
+    this._db,
   ) {
-    _networkService.on<DirectMessageReceivedEvent>(
-      _handleDirectMessageReceived,
-    );
+    _networkService.on<PrivateMessageReceivedEvent>(_onPrivateMessageReceived);
+    _networkService.on<GroupMessageReceivedEvent>(_onGroupMessageReceived);
   }
-  final MessagesService _messagesService;
   final NetworkService _networkService;
   final ProfileRepository _profileRepository;
+  final MessageDispatcher _messageDispatcher;
+  final AppDatabase _db;
 
   final Logger _logger = Logger('antenna.messages.repository');
 
-  bool _disposed = false;
+  Stream<List<Message>> watchMessages(String conversationId) => _db
+      .managers
+      .messages
+      .filter((m) => m.conversationId.id.equals(conversationId))
+      .orderBy((m) => m.sentAt.desc())
+      .watch();
 
-  Future<List<ChatMessage>> getMessages(String conversationId) {
-    return _messagesService.getMessages(conversationId);
-  }
-
-  List<ChatMessage> messagesFor(String conversationId) {
-    return _messagesService.messagesFor(conversationId);
-  }
-
-  Future<ChatMessage> sendMessage({
-    required String conversationId,
-    required String senderId,
-    required String receiverId,
+  Future<void> sendMessage({
+    required Conversation conversation,
     required String content,
   }) async {
-    final message = await _messagesService.sendMessage(
-      conversationId: conversationId,
-      senderId: senderId,
-      receiverId: receiverId,
-      content: content,
+    final text = content.trim();
+
+    if (text.isEmpty) return;
+
+    final profile = await _profileRepository.getProfile();
+    if (profile == null || profile.peerId.isEmpty) {
+      throw StateError('Local profile unavailable');
+    }
+
+    final message = Message(
+      id: Uuid().v4(config: V4Options(null, CryptoRNG())),
+      conversationId: conversation.id,
+      senderId: profile.peerId,
+      content: text,
+      sentAt: DateTime.now(),
+      status: MessageStatus.sending,
+      isRead: true,
     );
 
-    await _networkService.send(
-      AntennaDomainCommand.sendDirectMessage(
-        peerId: message.receiverId,
-        messageId: message.id,
+    await _db.managers.messages.create(
+      (m) => m(
+        id: message.id,
+        conversationId: message.conversationId,
+        senderId: message.senderId,
         content: message.content,
+        sentAt: message.sentAt,
+        status: message.status,
+        isRead: Value(true),
       ),
     );
 
-    _logger.fine(
-      ''
-      'Direct message command submitted: '
-      'messageId=${message.id}, peerId=${message.receiverId}',
-    );
+    _logger.fine('Direct message command submitted: $content');
 
-    if (!_disposed) {
-      notifyListeners();
+    try {
+      await _messageDispatcher.send(conversation, message);
+    } catch (error, stackTrace) {
+      _logger.warning(
+        'Failed to send message ${message.id}',
+        error,
+        stackTrace,
+      );
     }
-
-    return message;
   }
 
-  Future<void> _handleDirectMessageReceived(
-    DirectMessageReceivedEvent event,
+  Future<void> _onPrivateMessageReceived(
+    PrivateMessageReceivedEvent event,
   ) async {
-    final profile = await _profileRepository.getProfile();
-
-    if (_disposed) {
-      return;
-    }
-
-    if (profile == null || profile.peerId.isEmpty) {
+    try {
+      await _saveReceivedMessage(
+        conversationId: event.conversationId,
+        messageId: event.messageId,
+        senderId: event.peerId,
+        content: event.content,
+        sentAt: event.sentAt,
+      );
+    } catch (error, stackTrace) {
       _logger.warning(
-        'Cannot store incoming direct message: local profile unavailable',
+        'Failed to handle private message ${event.messageId}',
+        error,
+        stackTrace,
       );
-      return;
     }
+  }
 
-    final message = ChatMessage(
-      id: event.messageId,
-      conversationId: directConversationId(profile.peerId, event.peerId),
-      senderId: event.peerId,
-      receiverId: profile.peerId,
-      content: event.content,
-      sentAt: DateTime.now(), //reception time
-      isRead: false,
+  Future<void> _onGroupMessageReceived(GroupMessageReceivedEvent event) async {
+    try {
+      await _saveReceivedMessage(
+        conversationId: event.conversationId,
+        messageId: event.messageId,
+        senderId: event.peerId,
+        content: event.content,
+        sentAt: event.sentAt,
+      );
+    } catch (error, stackTrace) {
+      _logger.warning(
+        'Failed to handle group message ${event.messageId}',
+        error,
+        stackTrace,
+      );
+    }
+  }
+
+  Future<void> _saveReceivedMessage({
+    required String conversationId,
+    required String messageId,
+    required String senderId,
+    required String content,
+    required PlatformInt64 sentAt,
+  }) async {
+    await _db.managers.messages.create(
+      (message) => message(
+        id: messageId,
+        conversationId: conversationId,
+        senderId: senderId,
+        content: content,
+        sentAt: DateTime.fromMillisecondsSinceEpoch(sentAt),
+        status: MessageStatus.received,
+      ),
+      mode: InsertMode.insertOrIgnore,
     );
-
-    final added = _messagesService.addReceivedMessage(message);
-
-    if (!added) {
-      _logger.fine(
-        'Duplicate direct message ignored: messageId=${event.messageId}',
-      );
-      return;
-    }
 
     _logger.fine(
       'Incoming direct message stored in memory: '
-      'messageId=${event.messageId}, peerId=${event.peerId}',
+      'messageId=$messageId, peerId=$senderId',
     );
-
-    notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
   }
 }
