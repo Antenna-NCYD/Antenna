@@ -111,7 +111,7 @@ impl AntennaEngine {
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }
-        self.peers.reset_profile_requested(&peer_id);
+        
         tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
 
         let was_offline_check = self
@@ -122,8 +122,7 @@ impl AntennaEngine {
 
         if was_offline_check {
             // Confirmation that the peer is offline
-            self.peers.set_peer_offline(&peer_id);
-            self.report_peer_status(&peer_id);
+            self.trigger_peer_offline(&peer_id);
         } else if matches!(error, DialError::Transport(..)) && !self.peers.is_peer_offline(&peer_id)
         {
             // Peer might be offline. To check, we dial without keeping its connection.
@@ -140,10 +139,18 @@ impl AntennaEngine {
                     .keep_alive
                     .remove_offline_check(&peer_id);
 
-                self.peers.set_peer_offline(&peer_id);
-                self.report_peer_status(&peer_id);
+                self.trigger_peer_offline(&peer_id);
             }
         }
+    }
+
+    fn trigger_peer_offline(&mut self, peer_id: &PeerId) {
+        self.peers.set_peer_offline(peer_id);
+        self.report_peer_status(peer_id);
+
+        // There are remaining "active" connections that are just going to fail.
+        // It should trigger `SwarmEvent::ConnectionClosed` which also calls `self.report_peer_status(&peer_id);`
+        let _ = self.swarm.disconnect_peer_id(*peer_id);
     }
 
     pub(crate) fn handle_listener_closed(

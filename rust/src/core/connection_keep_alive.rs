@@ -115,6 +115,16 @@ impl KeepAliveBehaviour {
             waker.wake();
         }
     }
+
+    fn common_connection_handle(&mut self, peer: &PeerId) -> Result<KeepAliveHandler, ConnectionDenied> {
+        Ok(KeepAliveHandler {
+            keep_alive: if !self.is_offline_check(&peer) {
+                self.is_kept_alive(&peer)
+            } else {
+                false
+            },
+        })
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -133,13 +143,7 @@ impl NetworkBehaviour for KeepAliveBehaviour {
         _: &Multiaddr,
         _: &Multiaddr,
     ) -> Result<THandler<Self>, ConnectionDenied> {
-        Ok(KeepAliveHandler {
-            keep_alive: if !self.is_offline_check(&peer) {
-                self.is_kept_alive(&peer)
-            } else {
-                false
-            },
-        })
+        self.common_connection_handle(&peer)
     }
 
     fn handle_established_outbound_connection(
@@ -150,13 +154,7 @@ impl NetworkBehaviour for KeepAliveBehaviour {
         _: Endpoint,
         _: PortUse,
     ) -> Result<THandler<Self>, ConnectionDenied> {
-        Ok(KeepAliveHandler {
-            keep_alive: if !self.is_offline_check(&peer) {
-                self.is_kept_alive(&peer)
-            } else {
-                false
-            },
-        })
+        self.common_connection_handle(&peer)
     }
 
     fn on_swarm_event(&mut self, event: FromSwarm) {
