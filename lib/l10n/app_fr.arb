@@ -62,5 +62,7 @@
   "messageSendError": "Impossible d’envoyer le message. Veuillez réessayer.",
   "noMessagesYet": "Aucun message pour le moment",
   "messageInputHint": "Écrivez votre message...",
-  "sendMessageTooltip": "Envoyer"
+  "sendMessageTooltip": "Envoyer",
+
+  "unexpectedErrorMessage": "Une erreur est survenue."
 }

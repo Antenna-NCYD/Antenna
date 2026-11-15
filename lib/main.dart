@@ -28,9 +28,11 @@ Future<void> main() async {
   }
   setupLogging();
   if (!kDebugMode) {
-    ErrorWidget.builder = (details) => const Center(
-      child: Text('Something went wrong', textDirection: TextDirection.ltr),
+    final englishL10n = await AppLocalizations.delegate.load(
+      const Locale('en'),
     );
+
+    configureErrorWidget(englishL10n.unexpectedErrorMessage);
   }
   Logger('antenna.AppBootstrapper').info(
     'App starting (${kReleaseMode ? 'release' : 'debug'}, ${defaultTargetPlatform.name})',
@@ -76,6 +78,11 @@ Future<void> main() async {
       ),
     ),
   );
+}
+
+void configureErrorWidget(String message) {
+  ErrorWidget.builder = (details) =>
+      Center(child: Text(message, textDirection: TextDirection.ltr));
 }
 
 class MyApp extends StatelessWidget {

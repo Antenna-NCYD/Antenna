@@ -44,7 +44,7 @@ class _Home extends State<Home> {
   }
 
   void _openPopup(BuildContext pageContext, String username) {
-    final l10n = AppLocalizations.of(pageContext)!;
+    final l10n = AppLocalizations.of(pageContext);
 
     showDialog(
       context: pageContext,
@@ -113,7 +113,7 @@ class _Home extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.contactsPageTitle)),

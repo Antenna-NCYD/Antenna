@@ -48,7 +48,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        final l10n = AppLocalizations.of(dialogContext)!;
+        final l10n = AppLocalizations.of(dialogContext);
 
         return AlertDialog(
           content: Text(message, textAlign: TextAlign.center),
@@ -86,7 +86,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Future<void> sendMessage() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final text = messageController.text.trim();
     final nonSendMessage = messageController.text;
 
@@ -111,7 +111,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         messageController.clear();
       }
     } else {
-      final currentL10n = AppLocalizations.of(context)!;
+      final currentL10n = AppLocalizations.of(context);
 
       await showError(currentL10n.messageSendError);
     }
@@ -131,7 +131,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Widget buildMessages() {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     if (widget.viewModel.isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -172,7 +172,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Widget buildTextField() {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return SafeArea(
       child: Padding(

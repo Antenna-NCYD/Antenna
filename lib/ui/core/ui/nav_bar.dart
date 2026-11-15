@@ -93,7 +93,7 @@ class _NavBar extends State<NavBar> {
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 600;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     final List<({IconData icon, String label})> destinations = [
       (icon: Icons.home_rounded, label: l10n.navigationHomeLabel),

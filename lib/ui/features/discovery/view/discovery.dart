@@ -65,7 +65,7 @@ class _Discovery extends State<Discovery> {
   }
 
   void _openGroupPopup(BuildContext pageContext, DiscoveredPeer peer) {
-    final l10n = AppLocalizations.of(pageContext)!;
+    final l10n = AppLocalizations.of(pageContext);
 
     showDialog(
       context: pageContext,
@@ -119,7 +119,7 @@ class _Discovery extends State<Discovery> {
   }
 
   void _openGroupCreationPopup(BuildContext pageContext, DiscoveredPeer peer) {
-    final l10n = AppLocalizations.of(pageContext)!;
+    final l10n = AppLocalizations.of(pageContext);
     final controller = TextEditingController();
     showDialog(
       context: pageContext,
@@ -178,7 +178,7 @@ class _Discovery extends State<Discovery> {
   ListTileTitleAlignment? titleAlignment;
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.discoveryPageTitle)),
@@ -296,7 +296,7 @@ class _Discovery extends State<Discovery> {
     }
 
     if (profile == null || profile.peerId.isEmpty) {
-      final l10n = AppLocalizations.of(pageContext)!;
+      final l10n = AppLocalizations.of(pageContext);
 
       ScaffoldMessenger.of(
         pageContext,

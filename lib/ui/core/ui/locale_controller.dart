@@ -54,4 +54,30 @@ class LocaleController extends ChangeNotifier {
 
     return saved;
   }
+
+  Future<void> load() async {
+    // Anglais utilisé si la préférence est absente ou non prise en charge.
+    Locale loadedLocale = const Locale('en');
+
+    try {
+      final languageCode = await _settingsRepository.getLanguageCode();
+
+      if (languageCode != null) {
+        final savedLocale = Locale(languageCode);
+
+        if (AppLocalizations.supportedLocales.contains(savedLocale)) {
+          loadedLocale = savedLocale;
+        }
+      }
+    } catch (error, stackTrace) {
+      _logger.warning(
+        'Failed to load the app language preference; using English',
+        error,
+        stackTrace,
+      );
+    }
+
+    _locale = loadedLocale;
+    notifyListeners();
+  }
 }

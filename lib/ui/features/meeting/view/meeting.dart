@@ -44,7 +44,7 @@ class _MeetingState extends State<Meeting> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return StreamBuilder<CallState>(
       stream: widget._meetingViewModel.callState,

@@ -244,5 +244,10 @@
   "sendMessageTooltip": "Send",
   "@sendMessageTooltip": {
     "description": "Tooltip for the button that sends a message."
+  },
+
+  "unexpectedErrorMessage": "Something went wrong",
+  "@unexpectedErrorMessage": {
+    "description": "Fallback message displayed when building a widget fails."
   }
 }
