@@ -148,7 +148,7 @@ async fn offline_notification_when_connection_closed() {
                 display_name: name.to_string(),
             },
         })
-            .unwrap();
+        .unwrap();
 
         engines.push(engine);
         sinks.push(sink);
@@ -556,7 +556,7 @@ async fn offline_notification_with_errors_and_no_connection_close() {
                 display_name: name.to_string(),
             },
         })
-            .unwrap();
+        .unwrap();
 
         engines.push(engine);
         sinks.push(sink);

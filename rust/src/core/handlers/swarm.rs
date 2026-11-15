@@ -111,7 +111,7 @@ impl AntennaEngine {
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }
-        
+
         tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
 
         let was_offline_check = self

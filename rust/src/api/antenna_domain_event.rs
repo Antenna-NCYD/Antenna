@@ -5,6 +5,10 @@ use crate::api::model::peer_profile::PeerProfile;
 pub enum AntennaDomainEvent {
     // General
     Text(String),
+    OutboundFailure {
+        peer_id: String,
+        error: String,
+    },
 
     // Meeting
     CallingPeer {

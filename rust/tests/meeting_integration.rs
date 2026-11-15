@@ -113,7 +113,7 @@ async fn meeting_calling() {
             false
         }
     });
-    
+
     tokio::try_join!(bob_accepts_call).unwrap();
 
     _tx_alice

@@ -1,3 +1,4 @@
+use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use crate::data::antenna_request::AntennaSignalingRequest;
 use crate::data::antenna_response::AntennaSignalingResponse;
@@ -69,6 +70,12 @@ impl AntennaEngine {
                 "signaling request failed"
             );
         }
+
+        // TODO : Right now, the emit is not used by Flutter, but it should be used to notify the user that the signaling failed.
+        self.event_sink.emit(AntennaDomainEvent::OutboundFailure {
+            peer_id: peer.to_string(),
+            error: error.to_string(),
+        })
     }
 
     fn handle_request(

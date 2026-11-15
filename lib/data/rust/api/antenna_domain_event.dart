@@ -18,6 +18,10 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
 
   const factory AntennaDomainEvent.text(String field0) =
       AntennaDomainEvent_Text;
+  const factory AntennaDomainEvent.outboundFailure({
+    required String peerId,
+    required String error,
+  }) = AntennaDomainEvent_OutboundFailure;
   const factory AntennaDomainEvent.callingPeer({required String peerId}) =
       AntennaDomainEvent_CallingPeer;
   const factory AntennaDomainEvent.receivedCallOffer({

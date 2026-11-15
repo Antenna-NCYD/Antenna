@@ -116,10 +116,13 @@ impl KeepAliveBehaviour {
         }
     }
 
-    fn common_connection_handle(&mut self, peer: &PeerId) -> Result<KeepAliveHandler, ConnectionDenied> {
+    fn common_connection_handle(
+        &mut self,
+        peer: &PeerId,
+    ) -> Result<KeepAliveHandler, ConnectionDenied> {
         Ok(KeepAliveHandler {
-            keep_alive: if !self.is_offline_check(&peer) {
-                self.is_kept_alive(&peer)
+            keep_alive: if !self.is_offline_check(peer) {
+                self.is_kept_alive(peer)
             } else {
                 false
             },
@@ -163,7 +166,9 @@ impl NetworkBehaviour for KeepAliveBehaviour {
                 // If the established connection is from an offline check, it will immediately send a disconnect event.
                 if self.offline_check.remove(&e.peer_id) {
                     self.pending.push_back(ToSwarm::GenerateEvent(
-                        KeepAliveEvent::CloseConnection { connection_id: e.connection_id },
+                        KeepAliveEvent::CloseConnection {
+                            connection_id: e.connection_id,
+                        },
                     ));
                     if let Some(waker) = self.waker.take() {
                         waker.wake();
