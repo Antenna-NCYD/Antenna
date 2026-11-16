@@ -2,7 +2,7 @@ pub mod shared;
 
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
-use rust_lib_antenna::api::model::peer_profile::PeerProfile;
+use rust_lib_antenna::api::model::peer_info::PeerInfo;
 use shared::test_engine;
 
 #[tokio::test]
@@ -16,17 +16,17 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
 
     let seconds = 20;
 
-    // Add profiles to the respective engines.
+    // Add peer infos to the respective engines.
     _tx_alice
         .send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: "Alice".to_string(),
             },
         })
         .unwrap();
     _tx_bob
         .send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: "Bob".to_string(),
             },
         })
@@ -38,16 +38,16 @@ async fn direct_message_is_received_by_bob_and_ack_to_alice() {
 
     //before sending a message, Alice and Bob should discover themselves
     let alice_knows_bob = test_engine::wait_for(&sink_alice, seconds, |event| {
-        if let AntennaDomainEvent::ProfileAcquired { peer_id, profile } = event {
-            peer_id == &peer_bob_id && profile.display_name == "Bob"
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = event {
+            peer_id == &peer_bob_id && info.display_name == "Bob"
         } else {
             false
         }
     });
 
     let bob_knows_alice = test_engine::wait_for(&sink_bob, seconds, |event| {
-        if let AntennaDomainEvent::ProfileAcquired { peer_id, profile } = event {
-            peer_id == &peer_alice_id && profile.display_name == "Alice"
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = event {
+            peer_id == &peer_alice_id && info.display_name == "Alice"
         } else {
             false
         }

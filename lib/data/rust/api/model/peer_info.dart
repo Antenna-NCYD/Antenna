@@ -8,10 +8,10 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `fmt`
 
-class PeerProfile {
+class PeerInfo {
   final String displayName;
 
-  const PeerProfile({required this.displayName});
+  const PeerInfo({required this.displayName});
 
   @override
   int get hashCode => displayName.hashCode;
@@ -19,7 +19,7 @@ class PeerProfile {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is PeerProfile &&
+      other is PeerInfo &&
           runtimeType == other.runtimeType &&
           displayName == other.displayName;
 }

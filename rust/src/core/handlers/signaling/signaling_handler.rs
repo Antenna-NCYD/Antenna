@@ -106,7 +106,9 @@ impl AntennaEngine {
             ),
 
             // Discovery
-            AntennaSignalingRequest::AskProfile => self.handle_profile_request(channel),
+            AntennaSignalingRequest::AskPeerInfo => {
+                self.handle_discovery_peer_info_request(channel)
+            }
 
             // Group chat
             AntennaSignalingRequest::GroupInvite {
@@ -179,10 +181,10 @@ impl AntennaEngine {
             }
 
             // Discovery
-            AntennaSignalingResponse::ProfileAvailable { profile } => {
-                self.handle_profile_response(from_peer_id, profile)
+            AntennaSignalingResponse::PeerInfo { info } => {
+                self.handle_discovery_peer_info_response(from_peer_id, info)
             }
-            AntennaSignalingResponse::ProfileUnavailable => {
+            AntennaSignalingResponse::PeerInfoUnavailable => {
                 tracing::debug!(peer = %from_peer_id, "peer has no profile yet");
             }
 

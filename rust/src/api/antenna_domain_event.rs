@@ -1,5 +1,5 @@
 use crate::api::model::peer_connection_status::PeerConnectionStatus;
-use crate::api::model::peer_profile::PeerProfile;
+use crate::api::model::peer_info::PeerInfo;
 /// Events used to communicate from rust's side to the flutter's side
 #[derive(Debug, Clone)]
 pub enum AntennaDomainEvent {
@@ -39,9 +39,9 @@ pub enum AntennaDomainEvent {
     PeerDiscovered {
         peer_id: String,
     },
-    ProfileAcquired {
+    PeerInfoAcquired {
         peer_id: String,
-        profile: PeerProfile,
+        info: PeerInfo,
     },
     PeerExpired {
         peer_id: String,

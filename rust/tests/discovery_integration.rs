@@ -4,12 +4,13 @@ use crate::shared::test_engine::PeerCheckMode;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_connection_status::PeerConnectionStatus;
-use rust_lib_antenna::api::model::peer_profile::PeerProfile;
+use rust_lib_antenna::api::model::peer_info::PeerInfo;
 use serial_test::serial;
+use rust_lib_antenna::api::model::peer_profile::PeerProfile;
 use shared::test_engine;
 
 #[tokio::test]
-async fn discovery_exchanges_profile() {
+async fn discovery_exchanges_peer_info() {
     let (mut engine_a, tx_a, sink_a) = test_engine::setup_engine();
     let (mut engine_b, tx_b, sink_b) = test_engine::setup_engine();
 
@@ -18,15 +19,15 @@ async fn discovery_exchanges_profile() {
 
     let seconds = 20;
 
-    // Add profiles to the respective engines.
+    // Add peer infos to the respective engines.
     tx_a.send(AntennaDomainCommand::SyncProfile {
-        profile: PeerProfile {
+        info: PeerInfo {
             display_name: "Alice".to_string(),
         },
     })
     .unwrap();
     tx_b.send(AntennaDomainCommand::SyncProfile {
-        profile: PeerProfile {
+        info: PeerInfo {
             display_name: "Bob".to_string(),
         },
     })
@@ -36,7 +37,7 @@ async fn discovery_exchanges_profile() {
 
     // Handshake sequence on A:
     // 1. PeerDiscovered
-    // 2. ProfileAcquired
+    // 2. PeerInfoAcquired
 
     let alice_discovers_bob = test_engine::wait_for(&sink_a, seconds, |e| {
         if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
@@ -45,9 +46,9 @@ async fn discovery_exchanges_profile() {
             false
         }
     });
-    let alice_acquires_bob_profile = test_engine::wait_for(&sink_a, seconds, |e| {
-        if let AntennaDomainEvent::ProfileAcquired { peer_id, profile } = e {
-            peer_id == &peer_b_id && profile.display_name == "Bob"
+    let alice_acquires_bob_info = test_engine::wait_for(&sink_a, seconds, |e| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = e {
+            peer_id == &peer_b_id && info.display_name == "Bob"
         } else {
             false
         }
@@ -55,7 +56,7 @@ async fn discovery_exchanges_profile() {
 
     // Handshake sequence on B:
     // 1. PeerDiscovered
-    // 2. ProfileAcquired
+    // 2. PeerInfoAcquired
 
     let bob_discovers_alice = test_engine::wait_for(&sink_b, seconds, |e| {
         if let AntennaDomainEvent::PeerDiscovered { peer_id } = e {
@@ -64,9 +65,9 @@ async fn discovery_exchanges_profile() {
             false
         }
     });
-    let bob_acquires_alice_profile = test_engine::wait_for(&sink_b, seconds, |e| {
-        if let AntennaDomainEvent::ProfileAcquired { peer_id, profile } = e {
-            peer_id == &peer_a_id && profile.display_name == "Alice"
+    let bob_acquires_alice_info = test_engine::wait_for(&sink_b, seconds, |e| {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, info } = e {
+            peer_id == &peer_a_id && info.display_name == "Alice"
         } else {
             false
         }
@@ -82,9 +83,9 @@ async fn discovery_exchanges_profile() {
 
     tokio::try_join!(
         alice_discovers_bob,
-        alice_acquires_bob_profile,
+        alice_acquires_bob_info,
         bob_discovers_alice,
-        bob_acquires_alice_profile
+        bob_acquires_alice_info
     )
     .unwrap();
 
@@ -102,15 +103,15 @@ async fn disable_enable_local_discovery() {
     let seconds = 20;
     let negative_test_seconds = 10;
 
-    // Add profiles to the respective engines.
+    // Add peer infos to the respective engines.
     tx_a.send(AntennaDomainCommand::SyncProfile {
-        profile: PeerProfile {
+        info: PeerInfo {
             display_name: "Alice".to_string(),
         },
     })
     .unwrap();
     tx_b.send(AntennaDomainCommand::SyncProfile {
-        profile: PeerProfile {
+        info: PeerInfo {
             display_name: "Bob".to_string(),
         },
     })
@@ -186,15 +187,15 @@ async fn disable_enable_external_discovery() {
     let seconds = 60;
     let negative_test_seconds = 15;
 
-    // Add profiles to the respective engines.
+    // Add peer infos to the respective engines.
     tx_a.send(AntennaDomainCommand::SyncProfile {
-        profile: PeerProfile {
+        info: PeerInfo {
             display_name: "Alice".to_string(),
         },
     })
     .unwrap();
     tx_b.send(AntennaDomainCommand::SyncProfile {
-        profile: PeerProfile {
+        info: PeerInfo {
             display_name: "Bob".to_string(),
         },
     })
@@ -259,7 +260,7 @@ async fn disable_enable_external_discovery() {
 
 #[tokio::test]
 #[serial]
-async fn discovery_profile_10_people() {
+async fn discovery_peer_info_10_people() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
     let peer_names = [
@@ -277,9 +278,9 @@ async fn discovery_profile_10_people() {
         let (engine, tx, sink) = test_engine::setup_engine();
         peer_ids.push(engine.get_local_peer_id().to_string());
 
-        // Add profile to the engine.
+        // Add peer info to the engine.
         tx.send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: name.to_string(),
             },
         })
@@ -291,7 +292,7 @@ async fn discovery_profile_10_people() {
     }
 
     // Define wait_for checks
-    // Each peer waits for every other peer their PeerProfile.
+    // Each peer waits for every other peer their PeerInfo.
     let checks = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
@@ -299,7 +300,7 @@ async fn discovery_profile_10_people() {
         |e, peer| {
             matches!(
                 e,
-                AntennaDomainEvent::ProfileAcquired { peer_id, .. } if peer_id == peer
+                AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
             )
         },
         PeerCheckMode::AllPeers,
@@ -430,17 +431,17 @@ async fn kademlia_discovery() {
     // It waits for 3 minutes (just to be sure).
     let seconds = 180;
 
-    // Add profiles to the respective engines.
+    // Add peer infos to the respective engines.
     _tx_alice
         .send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: "Alice".to_string(),
             },
         })
         .unwrap();
     _tx_bob
         .send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: "Bob".to_string(),
             },
         })
@@ -448,14 +449,14 @@ async fn kademlia_discovery() {
 
     // Let them discover themselves
     let wait2 = test_engine::wait_for(&sink_alice, seconds, |e| {
-        if let AntennaDomainEvent::ProfileAcquired { peer_id, .. } = e {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
             *peer_id == peer_bob_id
         } else {
             false
         }
     });
     let wait1 = test_engine::wait_for(&sink_bob, seconds, |e| {
-        if let AntennaDomainEvent::ProfileAcquired { peer_id, .. } = e {
+        if let AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } = e {
             *peer_id == peer_alice_id
         } else {
             false
