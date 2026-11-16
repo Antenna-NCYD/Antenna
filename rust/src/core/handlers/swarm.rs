@@ -62,7 +62,7 @@ impl AntennaEngine {
         self.report_peer_status(peer_id);
         if num_established == 0 {
             self.peers.remove_relay_candidate(peer_id);
-            self.peers.reset_profile_requested(peer_id);
+            self.peers.reset_sent_ask_peer_info(peer_id);
             tracing::debug!(peer = %peer_id, cause, "peer disconnected");
         } else {
             tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
@@ -111,7 +111,7 @@ impl AntennaEngine {
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }
-
+        self.peers.reset_sent_ask_peer_info(&peer_id);
         tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
 
         let was_offline_check = self

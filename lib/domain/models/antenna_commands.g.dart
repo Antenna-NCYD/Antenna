@@ -13,7 +13,6 @@ typedef SendPrivateMessageCommand = AntennaDomainCommand_SendPrivateMessage;
 typedef StartCallCommand = AntennaDomainCommand_StartCall;
 typedef SubToTopicCommand = AntennaDomainCommand_SubToTopic;
 typedef SyncProfileCommand = AntennaDomainCommand_SyncProfile;
-typedef ToggleExternalDiscoveryCommand =
-    AntennaDomainCommand_ToggleExternalDiscovery;
+typedef ToggleExternalDiscoveryCommand = AntennaDomainCommand_ToggleExternalDiscovery;
 typedef ToggleListennersCommand = AntennaDomainCommand_ToggleListenners;
 typedef ToggleLocalDiscoveryCommand = AntennaDomainCommand_ToggleLocalDiscovery;

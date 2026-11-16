@@ -8,7 +8,7 @@ import 'antenna_config.dart';
 import 'antenna_domain_command.dart';
 import 'antenna_domain_event.dart';
 import 'model/peer_connection_status.dart';
-import 'model/peer_profile.dart';
+import 'model/peer_info.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `build_swarm`
@@ -27,7 +27,7 @@ abstract class AntennaEngineHandle implements RustOpaqueInterface {
 class AntennaEngineSetup {
   final AntennaConfig config;
   final String peerId;
-  final PeerProfile profile;
+  final PeerInfo profile;
   final RustStreamSink<AntennaDomainEvent> events;
 
   const AntennaEngineSetup({

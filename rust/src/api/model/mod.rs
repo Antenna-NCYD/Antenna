@@ -1,2 +1,2 @@
 pub mod peer_connection_status;
-pub mod peer_profile;
+pub mod peer_info;

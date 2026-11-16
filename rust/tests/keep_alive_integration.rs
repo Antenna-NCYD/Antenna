@@ -4,7 +4,7 @@ use crate::shared::test_engine::PeerCheckMode;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::model::peer_connection_status::PeerConnectionStatus;
-use rust_lib_antenna::api::model::peer_profile::PeerProfile;
+use rust_lib_antenna::api::model::peer_info::PeerInfo;
 use serial_test::serial;
 use shared::test_engine;
 
@@ -30,7 +30,7 @@ async fn disconnect_notification_when_connection_closed() {
 
         // Add profile to the engine.
         tx.send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: name.to_string(),
             },
         })
@@ -42,7 +42,7 @@ async fn disconnect_notification_when_connection_closed() {
     }
 
     // Define wait_for checks
-    // Each peer waits for every other peer their PeerProfile.
+    // Each peer waits for every other peer their PeerInfo.
     let checks_profiles = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
@@ -50,7 +50,7 @@ async fn disconnect_notification_when_connection_closed() {
         |e, peer| {
             matches!(
                 e,
-                AntennaDomainEvent::ProfileAcquired { peer_id, .. } if peer_id == peer
+                AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
             )
         },
         PeerCheckMode::AllPeers,
@@ -144,7 +144,7 @@ async fn offline_notification_when_connection_closed() {
 
         // Add profile to the engine.
         tx.send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: name.to_string(),
             },
         })
@@ -156,7 +156,7 @@ async fn offline_notification_when_connection_closed() {
     }
 
     // Define wait_for checks
-    // Each peer waits for every other peer their PeerProfile.
+    // Each peer waits for every other peer their PeerInfo.
     let checks_profiles = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
@@ -164,7 +164,7 @@ async fn offline_notification_when_connection_closed() {
         |e, peer| {
             matches!(
                 e,
-                AntennaDomainEvent::ProfileAcquired { peer_id, .. } if peer_id == peer
+                AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
             )
         },
         PeerCheckMode::AllPeers,
@@ -258,7 +258,7 @@ async fn direct_connection_notification_10_people() {
 
         // Add profile to the engine.
         tx.send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: name.to_string(),
             },
         })
@@ -270,7 +270,7 @@ async fn direct_connection_notification_10_people() {
     }
 
     // Define wait_for checks
-    // Each peer waits for every other peer their PeerProfile.
+    // Each peer waits for every other peer their PeerInfo.
     let checks_profiles = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
@@ -278,7 +278,7 @@ async fn direct_connection_notification_10_people() {
         |e, peer| {
             matches!(
                 e,
-                AntennaDomainEvent::ProfileAcquired { peer_id, .. } if peer_id == peer
+                AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
             )
         },
         PeerCheckMode::AllPeers,
@@ -330,13 +330,13 @@ async fn direct_connection_notification_for_each_peer() {
 
     // Add profiles to the respective engines.
     tx_a.send(AntennaDomainCommand::SyncProfile {
-        profile: PeerProfile {
+        info: PeerInfo {
             display_name: "Alice".to_string(),
         },
     })
     .unwrap();
     tx_b.send(AntennaDomainCommand::SyncProfile {
-        profile: PeerProfile {
+        info: PeerInfo {
             display_name: "Bob".to_string(),
         },
     })
@@ -416,7 +416,7 @@ async fn offline_notification_when_too_many_errors() {
 
         // Add profile to the engine.
         tx.send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: name.to_string(),
             },
         })
@@ -428,7 +428,7 @@ async fn offline_notification_when_too_many_errors() {
     }
 
     // Define wait_for checks
-    // Each peer waits for every other peer their PeerProfile.
+    // Each peer waits for every other peer their PeerInfo.
     let checks_profiles = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
@@ -436,7 +436,7 @@ async fn offline_notification_when_too_many_errors() {
         |e, peer| {
             matches!(
                 e,
-                AntennaDomainEvent::ProfileAcquired { peer_id, .. } if peer_id == peer
+                AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
             )
         },
         PeerCheckMode::AllPeers,
@@ -552,7 +552,7 @@ async fn offline_notification_with_errors_and_no_connection_close() {
 
         // Add profile to the engine.
         tx.send(AntennaDomainCommand::SyncProfile {
-            profile: PeerProfile {
+            info: PeerInfo {
                 display_name: name.to_string(),
             },
         })
@@ -564,7 +564,7 @@ async fn offline_notification_with_errors_and_no_connection_close() {
     }
 
     // Define wait_for checks
-    // Each peer waits for every other peer their PeerProfile.
+    // Each peer waits for every other peer their PeerInfo.
     let checks_profiles = test_engine::make_checks_for_each_peers(
         &sinks,
         &peer_ids,
@@ -572,7 +572,7 @@ async fn offline_notification_with_errors_and_no_connection_close() {
         |e, peer| {
             matches!(
                 e,
-                AntennaDomainEvent::ProfileAcquired { peer_id, .. } if peer_id == peer
+                AntennaDomainEvent::PeerInfoAcquired { peer_id, .. } if peer_id == peer
             )
         },
         PeerCheckMode::AllPeers,

@@ -5,7 +5,7 @@
 
 import '../frb_generated.dart';
 import 'model/peer_connection_status.dart';
-import 'model/peer_profile.dart';
+import 'model/peer_info.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'antenna_domain_event.freezed.dart';
@@ -44,10 +44,10 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
   }) = AntennaDomainEvent_ReceivedIceCandidate;
   const factory AntennaDomainEvent.peerDiscovered({required String peerId}) =
       AntennaDomainEvent_PeerDiscovered;
-  const factory AntennaDomainEvent.profileAcquired({
+  const factory AntennaDomainEvent.peerInfoAcquired({
     required String peerId,
-    required PeerProfile profile,
-  }) = AntennaDomainEvent_ProfileAcquired;
+    required PeerInfo info,
+  }) = AntennaDomainEvent_PeerInfoAcquired;
   const factory AntennaDomainEvent.peerExpired({required String peerId}) =
       AntennaDomainEvent_PeerExpired;
 

@@ -32,8 +32,8 @@ impl AntennaEngine {
             }
 
             // Discovery
-            AntennaDomainCommand::SyncProfile { profile } => {
-                self.profile.update(profile);
+            AntennaDomainCommand::SyncProfile { info } => {
+                self.profile.update(info);
                 Ok(())
             }
             AntennaDomainCommand::ToggleLocalDiscovery { toggle } => {
