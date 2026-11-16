@@ -46,7 +46,6 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
     ]
 };
 
-#[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]
 pub struct AntennaBehaviour {
     //pub connection_limits: connection_limits::Behaviour,

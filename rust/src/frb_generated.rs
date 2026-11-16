@@ -857,6 +857,7 @@ impl SseDecode for crate::api::model::peer_connection_status::PeerConnectionStat
             0 => crate::api::model::peer_connection_status::PeerConnectionStatus::Direct,
             1 => crate::api::model::peer_connection_status::PeerConnectionStatus::Relayed,
             2 => crate::api::model::peer_connection_status::PeerConnectionStatus::Disconnected,
+            3 => crate::api::model::peer_connection_status::PeerConnectionStatus::Offline,
             _ => unreachable!("Invalid variant for PeerConnectionStatus: {}", inner),
         };
     }
@@ -1345,6 +1346,7 @@ impl flutter_rust_bridge::IntoDart
             Self::Direct => 0.into_dart(),
             Self::Relayed => 1.into_dart(),
             Self::Disconnected => 2.into_dart(),
+            Self::Offline => 3.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -1822,6 +1824,7 @@ impl SseEncode for crate::api::model::peer_connection_status::PeerConnectionStat
                 crate::api::model::peer_connection_status::PeerConnectionStatus::Direct => 0,
                 crate::api::model::peer_connection_status::PeerConnectionStatus::Relayed => 1,
                 crate::api::model::peer_connection_status::PeerConnectionStatus::Disconnected => 2,
+                crate::api::model::peer_connection_status::PeerConnectionStatus::Offline => 3,
                 _ => {
                     unimplemented!("");
                 }

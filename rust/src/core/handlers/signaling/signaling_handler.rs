@@ -71,6 +71,7 @@ impl AntennaEngine {
             );
         }
 
+        // TODO : Right now, the emit is not used by Flutter, but it should be used to notify the user that the signaling failed.
         self.event_sink.emit(AntennaDomainEvent::OutboundFailure {
             peer_id: peer.to_string(),
             error: error.to_string(),

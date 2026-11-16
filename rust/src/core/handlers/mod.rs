@@ -4,6 +4,7 @@ mod dcutr;
 mod gossipsub;
 mod identify;
 mod kademlia;
+mod keep_alive;
 mod mdns;
 mod signaling;
 mod swarm;

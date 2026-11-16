@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use crate::shared::mock_event_sink::MockEventSink;
 use libp2p::identity;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
