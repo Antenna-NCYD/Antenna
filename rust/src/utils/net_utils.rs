@@ -3,6 +3,9 @@ use libp2p::Multiaddr;
 use std::net::{Ipv4Addr, Ipv6Addr};
 
 pub fn is_wan(addr: &Multiaddr) -> bool {
+    if cfg!(feature = "end_to_end_tests") {
+        return true;
+    }
     addr.iter().any(|p| -> bool {
         match p {
             Protocol::Dns(h) | Protocol::Dns4(h) | Protocol::Dns6(h) | Protocol::Dnsaddr(h) => {

@@ -1,7 +1,8 @@
 use crate::api::model::peer_connection_status::PeerConnectionStatus;
 use crate::api::model::peer_profile::PeerProfile;
+use serde::{Deserialize, Serialize};
 /// Events used to communicate from rust's side to the flutter's side
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum AntennaDomainEvent {
     // General
     Text(String),

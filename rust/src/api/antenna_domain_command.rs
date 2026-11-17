@@ -1,6 +1,8 @@
 use crate::api::model::peer_profile::PeerProfile;
+use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+#[derive(Debug, Serialize, Deserialize)]
 pub enum AntennaDomainCommand {
     // Meeting
     StartCall {
