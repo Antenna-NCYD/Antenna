@@ -19,6 +19,7 @@ class ConversationRepository {
     this._profileRepository,
   ) {
     _networkService.on<GroupJoinedEvent>(_onGroupJoined);
+    _networkService.on<ProfileAcquiredEvent>(_onProfileAcquired);
   }
 
   final AppDatabase _db;
@@ -112,6 +113,24 @@ class ConversationRepository {
       }
     } catch (error, stackTrace) {
       _logger.warning('Failed to store joined group', error, stackTrace);
+    }
+  }
+
+  Future<void> _onProfileAcquired(ProfileAcquiredEvent event) async {
+    final displayName = event.profile.displayName;
+    try {
+      await _db.managers.contacts
+          .filter((c) => c.peerId.equals(event.peerId))
+          .update((c) => c(displayName: Value(displayName)));
+      await _db.managers.conversations
+          .filter(
+            (c) =>
+                c.type.equals(ConversationType.private) &
+                c.destinationId.equals(event.peerId),
+          )
+          .update((c) => c(name: Value(displayName)));
+    } catch (error, stackTrace) {
+      _logger.warning('Failed to store peer profile name', error, stackTrace);
     }
   }
 

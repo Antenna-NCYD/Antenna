@@ -68,6 +68,7 @@ List<SingleChildWidget> providers({
     create: (context) => MessagesRepository(
       context.read<NetworkService>(),
       context.read<ProfileRepository>(),
+      context.read<ConversationRepository>(),
       context.read<MessageDispatcher>(),
       context.read<AppDatabase>(),
     ),

@@ -106,7 +106,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       Navigator.push(
                         context,
                         _createMeeting(
-                          conversation.name!,
+                          conversation.name ?? conversation.destinationId,
                           conversation.destinationId,
                         ),
                       );
@@ -152,6 +152,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   Widget buildMessage(Message message) {
     final isMine = message.senderId == widget.viewModel.currentUserId;
+    final isFailed = message.status == MessageStatus.failed;
 
     return Align(
       alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
@@ -171,9 +172,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 style: TextStyle(color: isMine ? Colors.white : Colors.black),
               ),
             ),
-            if (message.status == MessageStatus.failed) ...[
+            if (isFailed) ...[
               const SizedBox(width: 8),
-              const Icon(Icons.error_outline, size: 16, color: Colors.white),
+              IconButton(
+                onPressed: () => widget.viewModel.retry(message),
+                icon: const Icon(Icons.refresh, size: 16, color: Colors.white),
+                tooltip: 'Retry',
+                visualDensity: VisualDensity.compact,
+              ),
             ],
           ],
         ),
