@@ -5,6 +5,7 @@ static PANIC_LOGGING: Once = Once::new();
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
     flutter_rust_bridge::setup_backtrace();
+    crate::utils::log_forwarder::forward_tracing_to_log();
     if rustls::crypto::aws_lc_rs::default_provider()
         .install_default()
         .is_err()
