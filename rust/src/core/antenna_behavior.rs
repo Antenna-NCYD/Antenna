@@ -21,6 +21,9 @@ use std::time::{Duration, Instant};
 //     48
 // };
 
+const RELAY_CIRCUIT_MAX_DURATION: Duration = Duration::from_secs(60 * 60);
+const RELAY_CIRCUIT_MAX_BYTES: u64 = 64 * 1024 * 1024;
+
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
 pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
     &[
@@ -157,6 +160,8 @@ impl AntennaBehaviour {
             let mut relay_config = relay::Config {
                 max_reservations: 64,
                 max_circuits: 32,
+                max_circuit_duration: RELAY_CIRCUIT_MAX_DURATION,
+                max_circuit_bytes: RELAY_CIRCUIT_MAX_BYTES,
                 ..Default::default()
             };
             // Only Antenna peers may reserve a slot or open a circuit.

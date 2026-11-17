@@ -56,9 +56,39 @@ fn is_public_ipv4(ip: Ipv4Addr) -> bool {
         || ip.is_private()
         || ip.is_loopback()
         || ip.is_link_local()
-        || ip.is_multicast())
+        || ip.is_multicast()
+        || ip.is_unspecified())
 }
 
 fn is_public_ipv6(ip: Ipv6Addr) -> bool {
-    !(ip.is_multicast() || ip.is_loopback() || ip.is_multicast() || ip.is_unique_local())
+    !(ip.is_multicast()
+        || ip.is_loopback()
+        || ip.is_unique_local()
+        || ip.is_unicast_link_local()
+        || ip.is_unspecified())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn address(text: &str) -> Multiaddr {
+        text.parse().expect("test address should be valid")
+    }
+
+    #[test]
+    fn private_addresses_are_not_wan() {
+        assert!(!is_wan(&address("/ip4/10.0.0.230/tcp/4001")));
+        assert!(!is_wan(&address("/ip4/172.24.80.1/udp/4001/quic-v1")));
+        assert!(!is_wan(&address("/ip4/192.168.1.20/tcp/4001")));
+        assert!(!is_wan(&address("/ip6/fe80::1/tcp/4001")));
+        assert!(!is_wan(&address("/ip6/fd12:3456::1/tcp/4001")));
+    }
+
+    #[test]
+    fn public_addresses_are_wan() {
+        assert!(is_wan(&address("/ip4/203.0.113.7/tcp/4001")));
+        assert!(is_wan(&address("/ip6/2001:db8::1/udp/4001/quic-v1")));
+        assert!(is_wan(&address("/dns4/relay.example.org/tcp/4001")));
+    }
 }

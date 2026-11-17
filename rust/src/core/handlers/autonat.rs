@@ -1,7 +1,12 @@
 use crate::core::antenna_engine::AntennaEngine;
-use crate::utils::net_utils::is_relayed;
+use crate::utils::net_utils::{is_relayed, is_wan};
 use libp2p::autonat;
 use libp2p::autonat::NatStatus;
+use libp2p::Multiaddr;
+
+fn is_reachable_from_internet(address: &Multiaddr) -> bool {
+    !is_relayed(address) && is_wan(address)
+}
 
 impl AntennaEngine {
     /// A failed AutoNAT probe means the tested address isn't reachable from outside.
@@ -13,19 +18,21 @@ impl AntennaEngine {
     }
 
     pub(crate) fn on_external_addr_confirmed(&mut self, address: &libp2p::Multiaddr) {
-        // Relayed addresses say nothing about direct reachability, so they are ignored.
-        if !is_relayed(address) {
+        // Relayed and private addresses say nothing about reachability from the Internet, so they are ignored.
+        if is_reachable_from_internet(address) {
             tracing::trace!("External address confirmed - Now public: {:?}", address);
             self.set_nat_status(NatStatus::Public(address.clone()));
         }
     }
 
     pub(crate) fn on_external_addr_expired(&mut self, address: &libp2p::Multiaddr) {
-        // Relayed addresses say nothing about direct reachability, so they are ignored.
-        if is_relayed(address) {
+        if !is_reachable_from_internet(address) {
             return;
         }
-        let has_direct = self.swarm.external_addresses().any(|a| !is_relayed(a));
+        let has_direct = self
+            .swarm
+            .external_addresses()
+            .any(is_reachable_from_internet);
         if !has_direct {
             tracing::trace!("No direct addresses available - Now private");
             self.set_nat_status(NatStatus::Private);
