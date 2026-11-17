@@ -30,7 +30,10 @@ impl AntennaEngine {
         endpoint: ConnectedPoint,
         num_established: NonZeroU32,
     ) {
-        tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
+        if self.peers.is_antenna_peer(&peer_id) {
+            tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
+        }
+
         self.peers.connection_opened(
             *peer_id,
             connection_id,
@@ -45,7 +48,9 @@ impl AntennaEngine {
                 "peer connected"
             );
         } else {
-            tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
+            if self.peers.is_antenna_peer(peer_id) {
+                tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
+            }
         }
     }
 
@@ -76,33 +81,30 @@ impl AntennaEngine {
         connection_id: ConnectionId,
         send_back_addr: Multiaddr,
     ) {
-        tracing::debug!(
-            id = %connection_id,
-            address = %send_back_addr,
-            %error,
-            "incoming connection failed"
-        );
+
         let Some(peer_id) = peer_id else {
             return;
         };
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }
-        tracing::debug!(peer = %peer_id, %error, "incoming connection error");
+        else {
+            tracing::debug!(
+            id = %connection_id,
+            address = %send_back_addr,
+            %error,
+            "incoming connection failed"
+        );
+        }
+
     }
 
     pub(crate) fn handle_outgoing_connection_error(
         &mut self,
         peer_id: Option<PeerId>,
         error: DialError,
-        connection_id: ConnectionId,
+        _connection_id: ConnectionId,
     ) {
-        tracing::debug!(
-            id = %connection_id,
-            peer = peer_id.map(tracing::field::display),
-            %error,
-            "outgoing connection failed"
-        );
         let Some(peer_id) = peer_id else {
             return;
         };
@@ -111,8 +113,9 @@ impl AntennaEngine {
         if !self.peers.is_antenna_peer(&peer_id) {
             return;
         }
-
-        tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
+        else {
+            tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
+        }
 
         let was_offline_check = self
             .swarm
@@ -166,7 +169,7 @@ impl AntennaEngine {
 
     pub(crate) fn handle_new_external_addr_candidate(&mut self, address: Multiaddr) {
         // Not trusted until AutoNAT confirmed that it is reachable.
-        tracing::debug!(%address, "external address candidate");
+        //tracing::debug!(%address, "external address candidate");
 
         // The same-LAN integration tests bypass the confirmation from AutoNAT. The end-to-end lab
         // runs behind a real NAT: the address seen by the DHT (the router's) is not reachable, so
@@ -181,13 +184,13 @@ impl AntennaEngine {
     }
 
     pub(crate) fn handle_external_addr_confirmed(&mut self, address: &Multiaddr) {
-        tracing::debug!(%address, "external address confirmed");
+        //tracing::debug!(%address, "external address confirmed");
         self.on_external_addr_confirmed(address);
         self.providers_dirty = true;
     }
 
     pub(crate) fn handle_external_addr_expired(&mut self, address: &Multiaddr) {
-        tracing::debug!(%address, "external address expired");
+        //tracing::debug!(%address, "external address expired");
         self.on_external_addr_expired(address);
         self.providers_dirty = true;
     }
