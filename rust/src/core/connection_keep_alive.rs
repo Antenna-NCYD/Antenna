@@ -22,7 +22,7 @@ pub struct KeepAliveBehaviour {
     kept: VecDeque<PeerId>,
     connections: HashMap<PeerId, HashSet<ConnectionId>>,
     pending: VecDeque<ToSwarm<KeepAliveEvent, bool>>,
-    offline_check: HashSet<PeerId>,
+    offline_check: HashMap<PeerId, ConnectionId>,
 
     waker: Option<Waker>,
 }
@@ -41,7 +41,7 @@ impl KeepAliveBehaviour {
             kept: VecDeque::new(),
             connections: HashMap::new(),
             pending: VecDeque::new(),
-            offline_check: HashSet::new(),
+            offline_check: HashMap::new(),
 
             waker: None,
         }
@@ -55,8 +55,8 @@ impl KeepAliveBehaviour {
         self.kept.len()
     }
 
-    pub fn is_offline_check(&self, peer_id: &PeerId) -> bool {
-        self.offline_check.contains(peer_id)
+    pub fn is_offline_check(&self, peer_id: &PeerId, connection_id: &ConnectionId) -> bool {
+        self.offline_check.get(peer_id) == Some(connection_id)
     }
 
     /// Keeps the connections of a connected peer open. If there is no slot left,
@@ -84,12 +84,15 @@ impl KeepAliveBehaviour {
         evicted
     }
 
-    pub fn add_offline_check(&mut self, peer_id: PeerId) {
-        self.offline_check.insert(peer_id);
+    pub fn add_offline_check(&mut self, peer_id: PeerId, connection_id: ConnectionId) {
+        self.offline_check.insert(peer_id, connection_id);
     }
 
-    pub fn remove_offline_check(&mut self, peer_id: &PeerId) -> bool {
-        self.offline_check.remove(peer_id)
+    pub fn remove_offline_check(&mut self, peer_id: &PeerId, connection_id: &ConnectionId) -> bool {
+        if !self.is_offline_check(peer_id, connection_id) {
+            return false;
+        }
+        self.offline_check.remove(peer_id).is_some()
     }
 
     /// The connections of the peer are no longer kept open by this behavior.
@@ -118,14 +121,11 @@ impl KeepAliveBehaviour {
 
     fn common_connection_handle(
         &mut self,
+        connection_id: &ConnectionId,
         peer: &PeerId,
     ) -> Result<KeepAliveHandler, ConnectionDenied> {
         Ok(KeepAliveHandler {
-            keep_alive: if !self.is_offline_check(peer) {
-                self.is_kept_alive(peer)
-            } else {
-                false
-            },
+            keep_alive: !self.is_offline_check(peer, connection_id) && self.is_kept_alive(peer),
         })
     }
 }
@@ -141,30 +141,30 @@ impl NetworkBehaviour for KeepAliveBehaviour {
 
     fn handle_established_inbound_connection(
         &mut self,
-        _: ConnectionId,
+        connection_id: ConnectionId,
         peer: PeerId,
         _: &Multiaddr,
         _: &Multiaddr,
     ) -> Result<THandler<Self>, ConnectionDenied> {
-        self.common_connection_handle(&peer)
+        self.common_connection_handle(&connection_id, &peer)
     }
 
     fn handle_established_outbound_connection(
         &mut self,
-        _: ConnectionId,
+        connection_id: ConnectionId,
         peer: PeerId,
         _: &Multiaddr,
         _: Endpoint,
         _: PortUse,
     ) -> Result<THandler<Self>, ConnectionDenied> {
-        self.common_connection_handle(&peer)
+        self.common_connection_handle(&connection_id, &peer)
     }
 
     fn on_swarm_event(&mut self, event: FromSwarm) {
         match event {
             FromSwarm::ConnectionEstablished(e) => {
                 // If the established connection is from an offline check, it will immediately send a disconnect event.
-                if self.offline_check.remove(&e.peer_id) {
+                if self.remove_offline_check(&e.peer_id, &e.connection_id) {
                     self.pending.push_back(ToSwarm::GenerateEvent(
                         KeepAliveEvent::CloseConnection {
                             connection_id: e.connection_id,
@@ -334,11 +334,13 @@ mod tests {
         let a = PeerId::random();
         let b = PeerId::random();
 
+        let check_connection = ConnectionId::new_unchecked(1);
+
         connect(&mut behaviour, a, 0);
         behaviour.keep_alive(a);
-        behaviour.add_offline_check(b);
+        behaviour.add_offline_check(b, check_connection);
 
-        assert!(behaviour.offline_check.contains(&b));
+        assert!(behaviour.is_offline_check(&b, &check_connection));
         connect(&mut behaviour, b, 1);
 
         assert!(!behaviour.is_kept_alive(&b));
@@ -351,8 +353,24 @@ mod tests {
             )
         }));
         // The offline check should have been removed.
-        assert!(!behaviour.offline_check.contains(&b));
+        assert!(!behaviour.is_offline_check(&b, &check_connection));
         assert!(behaviour.is_kept_alive(&a));
+    }
+
+    #[test]
+    fn other_connection_of_the_peer_is_not_the_offline_check() {
+        let mut behaviour = KeepAliveBehaviour::new(2);
+        let a = PeerId::random();
+        let check_connection = ConnectionId::new_unchecked(1);
+        let other_connection = ConnectionId::new_unchecked(2);
+
+        behaviour.add_offline_check(a, check_connection);
+        connect(&mut behaviour, a, 2);
+
+        assert!(behaviour.pending.is_empty());
+        assert!(behaviour.is_offline_check(&a, &check_connection));
+        assert!(!behaviour.remove_offline_check(&a, &other_connection));
+        assert!(behaviour.remove_offline_check(&a, &check_connection));
     }
 
     #[test]
@@ -361,12 +379,14 @@ mod tests {
         let a = PeerId::random();
         let b = PeerId::random();
 
+        let check_connection = ConnectionId::new_unchecked(1);
+
         connect(&mut behaviour, a, 0);
         behaviour.keep_alive(a);
-        behaviour.add_offline_check(b);
+        behaviour.add_offline_check(b, check_connection);
 
-        assert!(behaviour.is_offline_check(&b));
-        assert!(behaviour.remove_offline_check(&b));
-        assert!(!behaviour.is_offline_check(&b));
+        assert!(behaviour.is_offline_check(&b, &check_connection));
+        assert!(behaviour.remove_offline_check(&b, &check_connection));
+        assert!(!behaviour.is_offline_check(&b, &check_connection));
     }
 }

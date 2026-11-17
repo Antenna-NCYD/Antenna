@@ -41,6 +41,17 @@ impl AntennaEngine {
         });
     }
 
+    pub(crate) fn request_missing_profiles(&mut self) {
+        for peer_id in self.peers.connected_antenna_peers_without_profile() {
+            self.request_peer_profile(&peer_id);
+        }
+    }
+
+    pub(super) fn handle_profile_unavailable(&mut self, peer_id: &PeerId) {
+        tracing::debug!(peer = %peer_id, "peer has no profile yet");
+        self.peers.reset_profile_requested(peer_id);
+    }
+
     pub(crate) fn request_peer_profile(&mut self, peer: &PeerId) {
         if self.peers.has_requested_profile(peer) {
             return;

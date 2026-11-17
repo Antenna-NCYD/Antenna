@@ -3,7 +3,8 @@ use crate::core::antenna_engine::AntennaEngine;
 use crate::utils::net_utils::{is_not_localhost, is_relayed, is_supported_protocol, is_wan};
 use libp2p::identify::Event;
 use libp2p::multiaddr::Protocol;
-use libp2p::{kad, relay};
+use libp2p::swarm::dial_opts::{DialOpts, PeerCondition};
+use libp2p::{kad, relay, Multiaddr, PeerId};
 
 impl AntennaEngine {
     pub(crate) fn handle_identify(&mut self, event: Event) {
@@ -17,20 +18,14 @@ impl AntennaEngine {
                 let is_discovery_candidate = self.peers.remove_discovery_candidate(&peer_id);
 
                 if is_antenna {
-                    if !self.peers.is_antenna_peer(&peer_id) && !is_discovery_candidate {
-                        // Haven't discovered this peer before, we'll set it as discovery candidate.
-                        self.peers.add_discovery_candidate(peer_id);
-
-                        for addr in info.listen_addrs.iter() {
-                            if is_not_localhost(addr) {
-                                if let Err(err) = self.swarm.dial(addr.clone()) {
-                                    tracing::debug!(peer = %peer_id, %addr, %err, "dial failed");
-                                }
-                            }
-                        }
+                    let is_new_antenna_peer = !self.peers.is_antenna_peer(&peer_id);
+                    if is_new_antenna_peer && !is_discovery_candidate {
+                        self.dial_back_for_direct_connection(peer_id, &info.listen_addrs);
                     }
 
-                    tracing::debug!("adding antenna peer={}", peer_id);
+                    if is_new_antenna_peer {
+                        tracing::debug!(peer = %peer_id, "antenna peer discovered");
+                    }
                     self.peers.add_antenna_peer(peer_id);
                     self.report_peer_status(&peer_id);
                     self.keep_antenna_peer_alive(&peer_id);
@@ -92,6 +87,32 @@ impl AntennaEngine {
             Event::Error { peer_id, error, .. } => {
                 tracing::debug!(peer = %peer_id, %error, "identify failed")
             }
+        }
+    }
+
+    fn dial_back_for_direct_connection(&mut self, peer_id: PeerId, listen_addrs: &[Multiaddr]) {
+        if self.peers.has_direct_connection(&peer_id) {
+            return;
+        }
+        let addresses: Vec<Multiaddr> = listen_addrs
+            .iter()
+            .filter(|addr| {
+                is_not_localhost(addr) && is_supported_protocol(addr) && !is_relayed(addr)
+            })
+            .cloned()
+            .collect();
+        if addresses.is_empty() {
+            return;
+        }
+
+        self.peers.add_discovery_candidate(peer_id);
+        let opts = DialOpts::peer_id(peer_id)
+            .addresses(addresses)
+            .condition(PeerCondition::Always)
+            .build();
+        if let Err(err) = self.swarm.dial(opts) {
+            tracing::debug!(peer = %peer_id, %err, "dial back failed");
+            self.peers.remove_discovery_candidate(&peer_id);
         }
     }
 }

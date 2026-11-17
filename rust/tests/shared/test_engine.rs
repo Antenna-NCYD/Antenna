@@ -5,6 +5,7 @@ use libp2p::identity;
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::antenna_engine::AntennaEngineHandle;
+use rust_lib_antenna::api::model::peer_connection_status::PeerConnectionStatus;
 use rust_lib_antenna::core::antenna_engine::{AntennaEngine, CommandReply};
 use std::sync::Arc;
 use std::time::Duration;
@@ -220,4 +221,35 @@ where
             })
         })
         .collect()
+}
+
+pub async fn wait_for_reconnection(
+    sink: &Arc<MockEventSink>,
+    seconds: u64,
+    peer: &str,
+) -> Result<(), String> {
+    let start = std::time::Instant::now();
+    while start.elapsed() < Duration::from_secs(seconds) {
+        {
+            let events = sink.events.lock().unwrap();
+            let statuses = events.iter().filter_map(|event| match event {
+                AntennaDomainEvent::PeerConnectionStatusChanged { peer_id, status }
+                    if peer_id == peer =>
+                {
+                    Some(*status)
+                }
+                _ => None,
+            });
+            let mut was_disconnected = false;
+            for status in statuses {
+                match status {
+                    PeerConnectionStatus::Disconnected => was_disconnected = true,
+                    PeerConnectionStatus::Direct if was_disconnected => return Ok(()),
+                    _ => {}
+                }
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    Err(format!("Timeout waiting for reconnection of peer {peer}"))
 }

@@ -1,32 +1,29 @@
 use crate::api::antenna_domain_event::AntennaDomainEvent;
 use crate::core::antenna_engine::AntennaEngine;
 use libp2p::{mdns::Event, Multiaddr, PeerId};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 impl AntennaEngine {
     pub(crate) fn handle_mdns(&mut self, event: Event) {
         match event {
             Event::Discovered(list) => {
-                for (peer_id, addr) in list {
-                    // Check if peer already have been discovered
-                    let is_antenna: bool = self.peers.is_antenna_peer(&peer_id);
-                    if is_antenna {
+                for (peer_id, addresses) in Self::addresses_by_peer(list) {
+                    if self.swarm.is_connected(&peer_id) {
                         continue;
                     }
                     tracing::trace!(peer = %peer_id, "peer discovered via mdns");
 
-                    self.peers.add_discovery_candidate(peer_id);
-
-                    // Triggers Identity exchange
-                    if let Err(err) = self.swarm.dial(addr) {
-                        tracing::debug!(peer = %peer_id, %err, "dial failed");
+                    if !self.peers.is_antenna_peer(&peer_id) {
+                        self.peers.add_discovery_candidate(peer_id);
                     }
+
+                    self.dial_peer(peer_id, addresses);
                 }
             }
 
             Event::Expired(list) => {
                 for peer_id in Self::unique_peers(&list) {
-                    if self.mdns_addr_count(&peer_id) == 0 {
+                    if self.mdns_addr_count(&peer_id) == 0 && !self.swarm.is_connected(&peer_id) {
                         tracing::trace!(peer = %peer_id, "peer expired");
 
                         // TODO : may have to rethink peer expiration; it doesn't work and we should probably keep it but have an indication of the connection status. see `report_peer_status` function
@@ -48,6 +45,14 @@ impl AntennaEngine {
         } else {
             0
         }
+    }
+
+    fn addresses_by_peer(list: Vec<(PeerId, Multiaddr)>) -> HashMap<PeerId, Vec<Multiaddr>> {
+        let mut addresses_by_peer: HashMap<PeerId, Vec<Multiaddr>> = HashMap::new();
+        for (peer_id, address) in list {
+            addresses_by_peer.entry(peer_id).or_default().push(address);
+        }
+        addresses_by_peer
     }
 
     fn unique_peers(list: &[(PeerId, Multiaddr)]) -> HashSet<PeerId> {

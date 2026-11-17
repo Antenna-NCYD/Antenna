@@ -17,6 +17,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::{mpsc, oneshot};
 
+const RECONNECT_INTERVAL: Duration = Duration::from_secs(30);
+const PROFILE_RETRY_INTERVAL: Duration = Duration::from_secs(30);
+
 #[flutter_rust_bridge::frb(ignore)]
 pub type CommandReply = oneshot::Sender<anyhow::Result<()>>;
 
@@ -202,6 +205,10 @@ impl AntennaEngine {
         publish_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         let mut reservation_tick = tokio::time::interval(Duration::from_secs(30));
         reservation_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        let mut reconnect_tick = tokio::time::interval(RECONNECT_INTERVAL);
+        reconnect_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        let mut profile_tick = tokio::time::interval(PROFILE_RETRY_INTERVAL);
+        profile_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
             tokio::select! {
                 command = self.domain_cmd_rx.recv() => match command {
@@ -224,6 +231,8 @@ impl AntennaEngine {
                     }
                 }
                 _ = reservation_tick.tick() => self.ensure_reservation(),
+                _ = reconnect_tick.tick() => self.reconnect_antenna_peers(),
+                _ = profile_tick.tick() => self.request_missing_profiles(),
             }
         }
     }
@@ -322,17 +331,14 @@ impl AntennaEngine {
                 ..
             } => self.handle_connection_closed(&peer_id, num_established, &connection_id, cause),
             SwarmEvent::IncomingConnection { send_back_addr, .. } => {
-                tracing::debug!("IncomingConnection: ${}", send_back_addr)
+                tracing::trace!(address = %send_back_addr, "incoming connection")
             }
             SwarmEvent::IncomingConnectionError {
-                peer_id,
                 error,
                 connection_id,
                 send_back_addr,
                 ..
-            } => {
-                self.handle_incoming_connection_error(peer_id, error, connection_id, send_back_addr)
-            }
+            } => self.handle_incoming_connection_error(error, connection_id, send_back_addr),
             SwarmEvent::OutgoingConnectionError {
                 peer_id,
                 error,

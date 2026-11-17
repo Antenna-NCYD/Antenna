@@ -6,5 +6,6 @@ mod identify;
 mod kademlia;
 mod keep_alive;
 mod mdns;
+mod ping;
 mod signaling;
 mod swarm;

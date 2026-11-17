@@ -15,6 +15,7 @@ const MAX_RELAY_RESERVATIONS: usize = 2;
 struct PeerInfo {
     exposed_profile: PeerProfile,
     has_requested_profile: bool,
+    is_profile_known: bool,
     is_confirmed_antenna: bool,
     is_discovery_candidate: bool,
     is_offline: bool,
@@ -60,6 +61,7 @@ impl Default for PeerInfo {
                 display_name: "".to_string(),
             },
             has_requested_profile: false,
+            is_profile_known: false,
             is_confirmed_antenna: true,
             is_discovery_candidate: false,
             is_offline: false,
@@ -157,6 +159,39 @@ impl AntennaPeers {
         });
         info.is_offline = false;
         info.connections.insert(connection_id, relayed);
+    }
+
+    pub(crate) fn has_direct_connection(&self, peer_id: &PeerId) -> bool {
+        let Some(peers) = self.peers_lock() else {
+            return false;
+        };
+        peers
+            .get(peer_id)
+            .is_some_and(|info| info.connections.values().any(|relayed| !relayed))
+    }
+
+    pub(crate) fn disconnected_antenna_peers(&self) -> Vec<PeerId> {
+        let Some(peers) = self.peers_lock() else {
+            return Vec::new();
+        };
+        peers
+            .iter()
+            .filter(|(_, info)| info.is_confirmed_antenna && info.connections.is_empty())
+            .map(|(peer_id, _)| *peer_id)
+            .collect()
+    }
+
+    pub(crate) fn connected_antenna_peers_without_profile(&self) -> Vec<PeerId> {
+        let Some(peers) = self.peers_lock() else {
+            return Vec::new();
+        };
+        peers
+            .iter()
+            .filter(|(_, info)| {
+                info.is_confirmed_antenna && !info.connections.is_empty() && !info.is_profile_known
+            })
+            .map(|(peer_id, _)| *peer_id)
+            .collect()
     }
 
     pub(crate) fn connection_closed(&self, peer_id: &PeerId, connection_id: &ConnectionId) {
@@ -388,10 +423,11 @@ impl AntennaPeers {
         let Some(mut peers) = self.peers_lock() else {
             anyhow::bail!("Could not access the peers");
         };
-        peers
+        let info = peers
             .get_mut(peer_id)
-            .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?
-            .exposed_profile = profile;
+            .ok_or_else(|| anyhow::anyhow!("Peer is not contained in data structure"))?;
+        info.exposed_profile = profile;
+        info.is_profile_known = true;
         Ok(())
     }
 }
@@ -417,6 +453,58 @@ mod tests {
         peers.add_antenna_peer(antenna);
         assert!(peers.is_antenna_peer(&antenna));
         assert!(!peers.is_antenna_peer(&stranger));
+    }
+
+    #[test]
+    fn disconnected_antenna_peers_are_listed_until_connected() {
+        let peers = AntennaPeers::default();
+        let antenna = PeerId::random();
+        let stranger = PeerId::random();
+        peers.add_antenna_peer(antenna);
+        peers.add_discovery_candidate(stranger);
+
+        assert_eq!(peers.disconnected_antenna_peers(), vec![antenna]);
+
+        peers.connection_opened(antenna, ConnectionId::new_unchecked(1), false);
+        assert!(peers.disconnected_antenna_peers().is_empty());
+    }
+
+    #[test]
+    fn direct_connection_ignores_relayed_ones() {
+        let peers = AntennaPeers::default();
+        let antenna = PeerId::random();
+        peers.add_antenna_peer(antenna);
+
+        peers.connection_opened(antenna, ConnectionId::new_unchecked(1), true);
+        assert!(!peers.has_direct_connection(&antenna));
+
+        peers.connection_opened(antenna, ConnectionId::new_unchecked(2), false);
+        assert!(peers.has_direct_connection(&antenna));
+    }
+
+    #[test]
+    fn connected_peer_is_listed_until_its_profile_is_known() {
+        let peers = AntennaPeers::default();
+        let antenna = PeerId::random();
+        peers.add_antenna_peer(antenna);
+
+        assert!(peers.connected_antenna_peers_without_profile().is_empty());
+
+        peers.connection_opened(antenna, ConnectionId::new_unchecked(1), false);
+        assert_eq!(
+            peers.connected_antenna_peers_without_profile(),
+            vec![antenna]
+        );
+
+        peers
+            .update_peer_profile(
+                &antenna,
+                PeerProfile {
+                    display_name: "Alice".to_string(),
+                },
+            )
+            .unwrap();
+        assert!(peers.connected_antenna_peers_without_profile().is_empty());
     }
 
     #[test]

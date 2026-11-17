@@ -3,6 +3,7 @@ use crate::core::antenna_engine::AntennaEngine;
 use crate::utils::net_utils::is_relayed;
 use libp2p::core::transport::ListenerId;
 use libp2p::core::ConnectedPoint;
+use libp2p::swarm::dial_opts::DialOpts;
 use libp2p::swarm::{ConnectionError, ConnectionId, DialError, ListenError};
 use libp2p::{Multiaddr, PeerId};
 use std::io::Error;
@@ -19,6 +20,7 @@ impl AntennaEngine {
             AntennaBehaviourEvent::Dcutr(e) => self.handle_dcutr(e),
             AntennaBehaviourEvent::AutonatClient(e) => self.handle_autonat_client(e),
             AntennaBehaviourEvent::KeepAlive(e) => self.handle_keep_alive(e),
+            AntennaBehaviourEvent::Ping(e) => self.handle_ping(e),
             _ => {}
         }
     }
@@ -30,7 +32,6 @@ impl AntennaEngine {
         endpoint: ConnectedPoint,
         num_established: NonZeroU32,
     ) {
-        tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
         self.peers.connection_opened(
             *peer_id,
             connection_id,
@@ -71,24 +72,16 @@ impl AntennaEngine {
 
     pub(crate) fn handle_incoming_connection_error(
         &mut self,
-        peer_id: Option<PeerId>,
         error: ListenError,
         connection_id: ConnectionId,
         send_back_addr: Multiaddr,
     ) {
-        tracing::debug!(
+        tracing::trace!(
             id = %connection_id,
             address = %send_back_addr,
             %error,
             "incoming connection failed"
         );
-        let Some(peer_id) = peer_id else {
-            return;
-        };
-        if !self.peers.is_antenna_peer(&peer_id) {
-            return;
-        }
-        tracing::debug!(peer = %peer_id, %error, "incoming connection error");
     }
 
     pub(crate) fn handle_outgoing_connection_error(
@@ -112,35 +105,65 @@ impl AntennaEngine {
             return;
         }
 
-        tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
-
         let was_offline_check = self
             .swarm
             .behaviour_mut()
             .keep_alive
-            .remove_offline_check(&peer_id);
+            .remove_offline_check(&peer_id, &connection_id);
+
+        if self.swarm.is_connected(&peer_id) {
+            return;
+        }
 
         if was_offline_check {
-            // Confirmation that the peer is offline
             self.trigger_peer_offline(&peer_id);
         } else if matches!(error, DialError::Transport(..)) && !self.peers.is_peer_offline(&peer_id)
         {
-            // Peer might be offline. To check, we dial without keeping its connection.
-            self.swarm
-                .behaviour_mut()
-                .keep_alive
-                .add_offline_check(peer_id);
+            self.check_peer_offline(peer_id);
+        }
+    }
 
-            if let Err(err) = self.swarm.dial(peer_id) {
-                // Dial has failed, let's assume that the peer is offline.
+    fn check_peer_offline(&mut self, peer_id: PeerId) {
+        let opts = DialOpts::peer_id(peer_id).build();
+        let connection_id = opts.connection_id();
+        self.swarm
+            .behaviour_mut()
+            .keep_alive
+            .add_offline_check(peer_id, connection_id);
+
+        match self.swarm.dial(opts) {
+            Ok(()) => {}
+            Err(DialError::DialPeerConditionFalse(_)) => {
+                self.swarm
+                    .behaviour_mut()
+                    .keep_alive
+                    .remove_offline_check(&peer_id, &connection_id);
+            }
+            Err(err) => {
                 tracing::debug!(peer = %peer_id, %err, "offline check dial failed");
                 self.swarm
                     .behaviour_mut()
                     .keep_alive
-                    .remove_offline_check(&peer_id);
-
+                    .remove_offline_check(&peer_id, &connection_id);
                 self.trigger_peer_offline(&peer_id);
             }
+        }
+    }
+
+    pub(crate) fn dial_peer(&mut self, peer_id: PeerId, addresses: Vec<Multiaddr>) {
+        let opts = DialOpts::peer_id(peer_id)
+            .addresses(addresses)
+            .extend_addresses_through_behaviour()
+            .build();
+        match self.swarm.dial(opts) {
+            Ok(()) | Err(DialError::DialPeerConditionFalse(_)) => {}
+            Err(err) => tracing::debug!(peer = %peer_id, %err, "dial failed"),
+        }
+    }
+
+    pub(crate) fn reconnect_antenna_peers(&mut self) {
+        for peer_id in self.peers.disconnected_antenna_peers() {
+            self.dial_peer(peer_id, Vec::new());
         }
     }
 
@@ -166,7 +189,7 @@ impl AntennaEngine {
 
     pub(crate) fn handle_new_external_addr_candidate(&mut self, address: Multiaddr) {
         // Not trusted until AutoNAT confirmed that it is reachable.
-        tracing::debug!(%address, "external address candidate");
+        tracing::trace!(%address, "external address candidate");
 
         // During integration tests, bypass the confirmation from AutoNAT.
         if cfg!(feature = "dht_integration_tests") {
