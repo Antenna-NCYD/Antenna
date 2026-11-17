@@ -11,24 +11,49 @@ import '../service/network_service.dart';
 typedef PeerId = String;
 
 class MeetingRepository {
+  static const Duration unansweredCallTimeout = Duration(seconds: 45);
+
   final NetworkService _networkService;
   final WebRTCService _webRTCService;
+  Timer? _unansweredCallTimer;
+  bool _isCalling = false;
 
   MeetingRepository(this._networkService, this._webRTCService) {
     _networkService.on<ReceivedCallOfferEvent>(_handleReceivedCall);
     _networkService.on<CallAcceptedEvent>(_handleAcceptedCall);
     _networkService.on<ReceivedIceCandidateEvent>(_handleReceivedIceCandidate);
     _networkService.on<CallEndedEvent>(_handleEndCall);
+    _networkService.on<OutboundFailureEvent>(_handleOutboundFailure);
   }
 
   Stream<CallState> get callState => _webRTCService.callState;
 
   void _handleReceivedCall(ReceivedCallOfferEvent event) {
-    _webRTCService.receiveCall(event);
+    if (_webRTCService.receiveCall(event)) {
+      _startUnansweredCallTimer();
+    }
   }
 
   void _handleAcceptedCall(CallAcceptedEvent event) {
+    _stopUnansweredCallTimer();
     _webRTCService.receivedAcceptedCall(event);
+  }
+
+  void _handleOutboundFailure(OutboundFailureEvent event) {
+    if (_isCalling && event.peerId == _webRTCService.remotePeerId) {
+      endCall();
+    }
+  }
+
+  void _startUnansweredCallTimer() {
+    _unansweredCallTimer?.cancel();
+    _unansweredCallTimer = Timer(unansweredCallTimeout, endCall);
+  }
+
+  void _stopUnansweredCallTimer() {
+    _unansweredCallTimer?.cancel();
+    _unansweredCallTimer = null;
+    _isCalling = false;
   }
 
   void _handleReceivedIceCandidate(ReceivedIceCandidateEvent event) {
@@ -46,6 +71,7 @@ class MeetingRepository {
     }
 
     if (peerId == _webRTCService.remotePeerId) {
+      _stopUnansweredCallTimer();
       _webRTCService.endCall();
     }
   }
@@ -53,9 +79,12 @@ class MeetingRepository {
   Future<void> startCall(String peerId) async {
     String sdp = await _webRTCService.initializeCall(peerId, _sendIceCandidate);
     _sendCallOffer(peerId: peerId, sdp: sdp);
+    _isCalling = true;
+    _startUnansweredCallTimer();
   }
 
   Future<void> acceptCall() async {
+    _stopUnansweredCallTimer();
     RTCSessionDescription? answer = await _webRTCService.acceptCall(
       _sendIceCandidate,
     );
@@ -68,6 +97,7 @@ class MeetingRepository {
   }
 
   void endCall() {
+    _stopUnansweredCallTimer();
     if (_webRTCService.remotePeerId == null) return;
 
     // It should provoke a callback to _handleEndCall function

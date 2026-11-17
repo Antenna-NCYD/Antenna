@@ -143,6 +143,8 @@ class _MeetingState extends State<Meeting> {
       case CallState.ringing:
         return 'Receiving call';
       case CallState.accepted:
+        return 'Connecting...';
+      case CallState.connected:
         return 'Connected';
       case CallState.ended:
         return 'Call terminated';

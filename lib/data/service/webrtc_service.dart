@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:logging/logging.dart';
 
 import '../../domain/models/antenna_events.g.dart';
 
@@ -9,9 +10,10 @@ typedef SDP = String;
 
 /// CallState enum is store in `webrtc_service.dart` file to indicate clearly
 /// that it is only changed from there.
-enum CallState { calling, ringing, accepted, ended }
+enum CallState { calling, ringing, accepted, connected, ended }
 
 class WebRTCService {
+  final Logger _logger = Logger('antenna.webrtc.service');
   final StreamController<CallState> _callStateController =
       StreamController.broadcast();
 
@@ -36,14 +38,21 @@ class WebRTCService {
 
   WebRTCService();
 
-  void receiveCall(ReceivedCallOfferEvent event) {
+  bool receiveCall(ReceivedCallOfferEvent event) {
+    if (_remotePeerId != null) {
+      _logger.warning(
+        'Ignored call offer from ${event.peerId}: already in a call with $_remotePeerId',
+      );
+      return false;
+    }
     _remotePeerId = event.peerId;
     _pendingSdpOffer = event.sdp;
     _callStateController.add(CallState.ringing);
+    return true;
   }
 
   Future<void> receivedAcceptedCall(CallAcceptedEvent event) async {
-    if (_peerConnection == null && _remotePeerId == null) return;
+    if (_peerConnection == null || _remotePeerId == null) return;
 
     // Reject unexpected peerId // TODO : Add logger warning message
     if (event.peerId != _remotePeerId!) return;
@@ -134,10 +143,13 @@ class WebRTCService {
     _peerConnection = await createPeerConnection(config);
 
     _peerConnection!.onIceCandidate = (candidate) {
+      _logger.fine('Local ICE candidate: ${candidate.candidate}');
       if (_remotePeerId != null) {
         sendIceCallback(_remotePeerId!, candidate);
       }
     };
+    _peerConnection!.onIceGatheringState = _handleIceGatheringState;
+    _peerConnection!.onIceConnectionState = _handleIceConnectionState;
 
     _localStream = await navigator.mediaDevices.getUserMedia({
       'audio': {
@@ -155,6 +167,23 @@ class WebRTCService {
 
     for (final track in _localStream!.getTracks()) {
       await _peerConnection!.addTrack(track, _localStream!);
+    }
+  }
+
+  void _handleIceGatheringState(RTCIceGatheringState state) {
+    _logger.info('ICE gathering state: ${state.name}');
+  }
+
+  void _handleIceConnectionState(RTCIceConnectionState state) {
+    _logger.info('ICE connection state: ${state.name}');
+    switch (state) {
+      case RTCIceConnectionState.RTCIceConnectionStateConnected:
+      case RTCIceConnectionState.RTCIceConnectionStateCompleted:
+        _callStateController.add(CallState.connected);
+      case RTCIceConnectionState.RTCIceConnectionStateFailed:
+        _logger.warning('ICE connection failed with $_remotePeerId');
+        endCall();
+      default:
     }
   }
 
