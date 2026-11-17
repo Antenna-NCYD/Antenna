@@ -1,3 +1,4 @@
+use libp2p::core::ConnectedPoint;
 use libp2p::multiaddr::Protocol;
 use libp2p::Multiaddr;
 use std::net::{Ipv4Addr, Ipv6Addr};
@@ -52,6 +53,16 @@ pub fn is_supported_protocol(addr: &Multiaddr) -> bool {
 
 pub fn is_relayed(addr: &Multiaddr) -> bool {
     addr.iter().any(|p| matches!(p, Protocol::P2pCircuit))
+}
+
+pub fn is_relayed_endpoint(endpoint: &ConnectedPoint) -> bool {
+    match endpoint {
+        ConnectedPoint::Dialer { address, .. } => is_relayed(address),
+        ConnectedPoint::Listener {
+            local_addr,
+            send_back_addr,
+        } => is_relayed(local_addr) || is_relayed(send_back_addr),
+    }
 }
 
 fn is_public_ipv4(ip: Ipv4Addr) -> bool {
