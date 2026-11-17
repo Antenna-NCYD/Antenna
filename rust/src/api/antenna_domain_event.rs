@@ -78,4 +78,8 @@ pub enum AntennaDomainEvent {
         peer_id: String,
         message_id: String,
     },
+    PrivateMessageFailed {
+        peer_id: String,
+        message_id: String,
+    },
 }

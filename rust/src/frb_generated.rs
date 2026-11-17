@@ -735,6 +735,11 @@ impl SseDecode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 let mut var_messageId = <String>::sse_decode(deserializer);
                 return crate::api::antenna_domain_event::AntennaDomainEvent::PrivateMessageAcknowledged{peer_id: var_peerId, message_id: var_messageId};
             }
+            16 => {
+                let mut var_peerId = <String>::sse_decode(deserializer);
+                let mut var_messageId = <String>::sse_decode(deserializer);
+                return crate::api::antenna_domain_event::AntennaDomainEvent::PrivateMessageFailed{peer_id: var_peerId, message_id: var_messageId};
+            }
             _ => {
                 unimplemented!("");
             }
@@ -1272,6 +1277,15 @@ impl flutter_rust_bridge::IntoDart for crate::api::antenna_domain_event::Antenna
                 message_id.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::api::antenna_domain_event::AntennaDomainEvent::PrivateMessageFailed {
+                peer_id,
+                message_id,
+            } => [
+                16.into_dart(),
+                peer_id.into_into_dart().into_dart(),
+                message_id.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -1720,6 +1734,14 @@ impl SseEncode for crate::api::antenna_domain_event::AntennaDomainEvent {
                 message_id,
             } => {
                 <i32>::sse_encode(15, serializer);
+                <String>::sse_encode(peer_id, serializer);
+                <String>::sse_encode(message_id, serializer);
+            }
+            crate::api::antenna_domain_event::AntennaDomainEvent::PrivateMessageFailed {
+                peer_id,
+                message_id,
+            } => {
+                <i32>::sse_encode(16, serializer);
                 <String>::sse_encode(peer_id, serializer);
                 <String>::sse_encode(message_id, serializer);
             }

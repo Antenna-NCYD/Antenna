@@ -13,6 +13,7 @@ typedef PeerExpiredEvent = AntennaDomainEvent_PeerExpired;
 typedef PeerIsRingingEvent = AntennaDomainEvent_PeerIsRinging;
 typedef PrivateMessageAcknowledgedEvent =
     AntennaDomainEvent_PrivateMessageAcknowledged;
+typedef PrivateMessageFailedEvent = AntennaDomainEvent_PrivateMessageFailed;
 typedef PrivateMessageReceivedEvent = AntennaDomainEvent_PrivateMessageReceived;
 typedef ProfileAcquiredEvent = AntennaDomainEvent_ProfileAcquired;
 typedef ReceivedCallOfferEvent = AntennaDomainEvent_ReceivedCallOffer;

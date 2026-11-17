@@ -52,6 +52,8 @@ impl AntennaEngine {
         _request_id: OutboundRequestId,
         error: OutboundFailure,
     ) {
+        self.peers.reset_profile_requested(&peer);
+
         if let Some((target_peer_id, message_id)) =
             self.pending_direct_messages.remove(&_request_id)
         {
@@ -62,6 +64,11 @@ impl AntennaEngine {
                 %error,
                 "direct message delivery not confirmed"
             );
+            self.event_sink
+                .emit(AntennaDomainEvent::PrivateMessageFailed {
+                    peer_id: target_peer_id.to_string(),
+                    message_id,
+                });
         } else {
             tracing::debug!(
                 %peer,
@@ -71,11 +78,22 @@ impl AntennaEngine {
             );
         }
 
-        // TODO : Right now, the emit is not used by Flutter, but it should be used to notify the user that the signaling failed.
         self.event_sink.emit(AntennaDomainEvent::OutboundFailure {
             peer_id: peer.to_string(),
             error: error.to_string(),
         })
+    }
+
+    pub(super) fn acknowledge(&mut self, channel: ResponseChannel<AntennaSignalingResponse>) {
+        if self
+            .swarm
+            .behaviour_mut()
+            .signaling
+            .send_response(channel, AntennaSignalingResponse::Acknowledged)
+            .is_err()
+        {
+            tracing::debug!("signaling acknowledgement not sent");
+        }
     }
 
     fn handle_request(
@@ -93,12 +111,15 @@ impl AntennaEngine {
             AntennaSignalingRequest::CallAccepted { sdp } => {
                 self.handle_meeting_call_accepted(channel, from_peer_id, sdp)
             }
-            AntennaSignalingRequest::CallEnded => self.handle_meeting_call_ended(from_peer_id),
+            AntennaSignalingRequest::CallEnded => {
+                self.handle_meeting_call_ended(channel, from_peer_id)
+            }
             AntennaSignalingRequest::IceCandidate {
                 candidate,
                 sdp_m_line_index,
                 sdp_m_id,
             } => self.handle_meeting_received_ice_candidate(
+                channel,
                 from_peer_id,
                 candidate,
                 sdp_m_line_index,
@@ -166,13 +187,21 @@ impl AntennaEngine {
                         "unexpected response to direct message request"
                     );
 
-                    // TODO: need to emit a specific failure event to Flutter in Message status ticket.
+                    self.event_sink
+                        .emit(AntennaDomainEvent::PrivateMessageFailed {
+                            peer_id: expected_peer.to_string(),
+                            message_id: expected_message_id,
+                        });
                 }
             }
 
             return;
         }
         match response {
+            AntennaSignalingResponse::Acknowledged => {
+                tracing::trace!(peer = %from_peer_id, "signaling request acknowledged");
+            }
+
             // Meeting
             AntennaSignalingResponse::ReceivedCallAndRinging => {
                 self.handle_meeting_received_call_and_ringing(from_peer_id);
@@ -183,7 +212,7 @@ impl AntennaEngine {
                 self.handle_profile_response(from_peer_id, profile)
             }
             AntennaSignalingResponse::ProfileUnavailable => {
-                tracing::debug!(peer = %from_peer_id, "peer has no profile yet");
+                self.handle_profile_unavailable(&from_peer_id)
             }
 
             AntennaSignalingResponse::GroupInviteReceived => {

@@ -29,7 +29,7 @@ impl AntennaEngine {
 
     pub(super) fn handle_meeting_call_accepted(
         &mut self,
-        _channel: ResponseChannel<AntennaSignalingResponse>,
+        channel: ResponseChannel<AntennaSignalingResponse>,
         from_peer_id: PeerId,
         sdp: String,
     ) {
@@ -38,6 +38,7 @@ impl AntennaEngine {
             peer_id: from_peer_id.to_string(),
             sdp,
         });
+        self.acknowledge(channel);
     }
 
     pub(super) fn handle_meeting_received_call_and_ringing(&mut self, from_peer_id: PeerId) {
@@ -47,15 +48,21 @@ impl AntennaEngine {
         });
     }
 
-    pub(super) fn handle_meeting_call_ended(&mut self, from_peer_id: PeerId) {
+    pub(super) fn handle_meeting_call_ended(
+        &mut self,
+        channel: ResponseChannel<AntennaSignalingResponse>,
+        from_peer_id: PeerId,
+    ) {
         tracing::info!(peer = %from_peer_id, "call ended by peer");
         self.event_sink.emit(AntennaDomainEvent::CallEnded {
             peer_id: from_peer_id.to_string(),
         });
+        self.acknowledge(channel);
     }
 
     pub(super) fn handle_meeting_received_ice_candidate(
         &mut self,
+        channel: ResponseChannel<AntennaSignalingResponse>,
         from_peer_id: PeerId,
         candidate: String,
         sdp_m_line_index: i32,
@@ -68,5 +75,6 @@ impl AntennaEngine {
                 sdp_m_line_index,
                 sdp_m_id,
             });
+        self.acknowledge(channel);
     }
 }

@@ -696,6 +696,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           peerId: dco_decode_String(raw[1]),
           messageId: dco_decode_String(raw[2]),
         );
+      case 16:
+        return AntennaDomainEvent_PrivateMessageFailed(
+          peerId: dco_decode_String(raw[1]),
+          messageId: dco_decode_String(raw[2]),
+        );
       default:
         throw Exception("unreachable");
     }
@@ -1142,6 +1147,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_peerId = sse_decode_String(deserializer);
         var var_messageId = sse_decode_String(deserializer);
         return AntennaDomainEvent_PrivateMessageAcknowledged(
+          peerId: var_peerId,
+          messageId: var_messageId,
+        );
+      case 16:
+        var var_peerId = sse_decode_String(deserializer);
+        var var_messageId = sse_decode_String(deserializer);
+        return AntennaDomainEvent_PrivateMessageFailed(
           peerId: var_peerId,
           messageId: var_messageId,
         );
@@ -1639,6 +1651,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         messageId: final messageId,
       ):
         sse_encode_i_32(15, serializer);
+        sse_encode_String(peerId, serializer);
+        sse_encode_String(messageId, serializer);
+      case AntennaDomainEvent_PrivateMessageFailed(
+        peerId: final peerId,
+        messageId: final messageId,
+      ):
+        sse_encode_i_32(16, serializer);
         sse_encode_String(peerId, serializer);
         sse_encode_String(messageId, serializer);
     }

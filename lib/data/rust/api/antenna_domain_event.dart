@@ -78,4 +78,8 @@ sealed class AntennaDomainEvent with _$AntennaDomainEvent {
     required String peerId,
     required String messageId,
   }) = AntennaDomainEvent_PrivateMessageAcknowledged;
+  const factory AntennaDomainEvent.privateMessageFailed({
+    required String peerId,
+    required String messageId,
+  }) = AntennaDomainEvent_PrivateMessageFailed;
 }
