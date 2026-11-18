@@ -1,7 +1,7 @@
-use crate::steps::{call_and_accept, discover_each_other, end_call, stay_connected, TWO_MINUTES};
-use anyhow::Result;
 use crate::orchestrator::test_env::TestEnv;
 use crate::orchestrator::test_machines::{ALPHA, EPSILON};
+use crate::steps::{call_and_accept, discover_each_other, end_call, stay_connected, TWO_MINUTES};
+use anyhow::Result;
 
 /// Alpha and beta find each other, stay connected, then call each other one after the other.
 pub async fn alpha_and_beta_call_each_other(network: &TestEnv) -> Result<()> {

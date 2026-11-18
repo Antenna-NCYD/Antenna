@@ -30,18 +30,15 @@ impl AntennaEngine {
         endpoint: ConnectedPoint,
         num_established: NonZeroU32,
     ) {
-        let is_antenna: bool = self.peers.is_antenna_peer(&peer_id);
+        let is_antenna: bool = self.peers.is_antenna_peer(peer_id);
         if is_antenna {
             tracing::trace!("ConnectionEstablished: peer_id: ${},", peer_id);
         } else {
             tracing::debug!("ConnectionEstablished: peer_id: ${},", peer_id);
         }
 
-        self.peers.connection_opened(
-            *peer_id,
-            connection_id,
-            is_relayed_endpoint(&endpoint),
-        );
+        self.peers
+            .connection_opened(*peer_id, connection_id, is_relayed_endpoint(&endpoint));
         self.report_peer_status(peer_id);
         self.keep_antenna_peer_alive(peer_id);
         if num_established.get() == 1 {
@@ -97,7 +94,6 @@ impl AntennaEngine {
         connection_id: ConnectionId,
         send_back_addr: Multiaddr,
     ) {
-
         let Some(peer_id) = peer_id else {
             return;
         };
@@ -132,8 +128,7 @@ impl AntennaEngine {
         if !self.peers.is_antenna_peer(&peer_id) {
             tracing::debug!(peer = %peer_id, %error, "outgoing connection error");
             return;
-        }
-        else {
+        } else {
             tracing::trace!(peer = %peer_id, %error, "outgoing connection error");
         }
 

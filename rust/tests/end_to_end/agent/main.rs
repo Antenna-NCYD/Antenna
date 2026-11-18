@@ -8,8 +8,11 @@ mod protocol;
 
 use anyhow::{bail, Context, Error};
 use libp2p::identity;
-use protocol::{receive_line, send_line, TestAgentMessage, OrchestratorMessage, DEFAULT_AGENT_PORT};
+use protocol::{
+    receive_line, send_line, OrchestratorMessage, TestAgentMessage, DEFAULT_AGENT_PORT,
+};
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
+use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
 use rust_lib_antenna::api::antenna_engine::AntennaEngineHandle;
 use rust_lib_antenna::api::model::peer_profile::PeerProfile;
 use rust_lib_antenna::core::antenna_engine::{AntennaEngine, CommandReply};
@@ -18,9 +21,8 @@ use std::sync::Arc;
 use tokio::io::BufReader;
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 use tokio::net::TcpListener;
-use tokio::sync::{mpsc, oneshot};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
-use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
+use tokio::sync::{mpsc, oneshot};
 
 /// Forwards every engine event to the orchestrator.
 struct ForwardingSink(mpsc::UnboundedSender<TestAgentMessage>);
@@ -86,7 +88,8 @@ async fn main() -> anyhow::Result<()> {
         write_to_orchestrator(&mut write_half, out_rx).await;
     });
 
-    let (display_name, local_discovery, external_discovery) = wait_for_orchestrator(&mut reader).await?;
+    let (display_name, local_discovery, external_discovery) =
+        wait_for_orchestrator(&mut reader).await?;
 
     let (cmd_tx, mut engine, peer_id) = setup_engine(&out_tx)?;
 
@@ -150,7 +153,16 @@ async fn main() -> anyhow::Result<()> {
     std::process::exit(0);
 }
 
-fn setup_engine(out_tx: &UnboundedSender<TestAgentMessage>) -> Result<(UnboundedSender<(AntennaDomainCommand, CommandReply)>, AntennaEngine, String), Error> {
+fn setup_engine(
+    out_tx: &UnboundedSender<TestAgentMessage>,
+) -> Result<
+    (
+        UnboundedSender<(AntennaDomainCommand, CommandReply)>,
+        AntennaEngine,
+        String,
+    ),
+    Error,
+> {
     let (swarm, peers) = AntennaEngineHandle::build_swarm(identity::Keypair::generate_ed25519())?;
     let (cmd_tx, cmd_rx) = mpsc::unbounded_channel();
     let mut engine = AntennaEngine::new(
@@ -163,19 +175,24 @@ fn setup_engine(out_tx: &UnboundedSender<TestAgentMessage>) -> Result<(Unbounded
     Ok((cmd_tx, engine, peer_id))
 }
 
-async fn wait_for_orchestrator(mut reader: &mut BufReader<OwnedReadHalf>) -> Result<(String, bool, bool), Error> {
+async fn wait_for_orchestrator(
+    mut reader: &mut BufReader<OwnedReadHalf>,
+) -> Result<(String, bool, bool), Error> {
     let Some(OrchestratorMessage::Setup {
-                 display_name,
-                 local_discovery,
-                 external_discovery,
-             }) = receive_line::<OrchestratorMessage>(&mut reader).await?
+        display_name,
+        local_discovery,
+        external_discovery,
+    }) = receive_line::<OrchestratorMessage>(&mut reader).await?
     else {
         bail!("the first message must be Setup");
     };
     Ok((display_name, local_discovery, external_discovery))
 }
 
-async fn write_to_orchestrator(mut write_half: &mut OwnedWriteHalf, mut out_rx: UnboundedReceiver<TestAgentMessage>) {
+async fn write_to_orchestrator(
+    mut write_half: &mut OwnedWriteHalf,
+    mut out_rx: UnboundedReceiver<TestAgentMessage>,
+) {
     while let Some(message) = out_rx.recv().await {
         if let Err(error) = send_line(&mut write_half, &message).await {
             eprintln!("[agent] could not write to the orchestrator: {error:#}");

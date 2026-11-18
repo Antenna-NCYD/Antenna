@@ -1,6 +1,7 @@
 //! Orchestrator-side handle of one agent: sends commands, collects events, asserts on them.
 
-use crate::protocol::{receive_line, send_line, TestAgentMessage, OrchestratorMessage};
+use crate::orchestrator::test_machines::TestMachineInfo;
+use crate::protocol::{receive_line, send_line, OrchestratorMessage, TestAgentMessage};
 use anyhow::{anyhow, bail, Context};
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
@@ -12,7 +13,6 @@ use tokio::io::BufReader;
 use tokio::net::tcp::OwnedWriteHalf;
 use tokio::net::TcpStream;
 use tokio::sync::oneshot;
-use crate::orchestrator::test_machines::TestMachineInfo;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 const SETUP_TIMEOUT: Duration = Duration::from_secs(30);
@@ -65,7 +65,9 @@ impl TestAgent {
             loop {
                 match receive_line::<TestAgentMessage>(&mut reader).await? {
                     Some(TestAgentMessage::Ready { peer_id }) => return Ok(peer_id),
-                    Some(TestAgentMessage::Event(event)) => domain_events.lock().unwrap().push(event),
+                    Some(TestAgentMessage::Event(event)) => {
+                        domain_events.lock().unwrap().push(event)
+                    }
                     Some(TestAgentMessage::CommandResult { .. }) => {}
                     None => bail!("connection closed before the agent was ready"),
                 }
@@ -80,7 +82,6 @@ impl TestAgent {
 
         let pending: PendingResults = Arc::default();
         let connection_closed = Arc::new(AtomicBool::new(false));
-
 
         tokio::spawn(Self::listen_incoming_messages(
             machine.name,
@@ -114,7 +115,6 @@ impl TestAgent {
             }
         }
     }
-
 
     async fn listen_incoming_messages(
         name: &'static str,

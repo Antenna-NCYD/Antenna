@@ -1,7 +1,7 @@
-use anyhow::bail;
 use crate::orchestrator::ssh;
 use crate::orchestrator::test_agent::TestAgent;
 use crate::orchestrator::test_machines::TestMachineInfo;
+use anyhow::bail;
 
 struct Deployment {
     host: String,
@@ -23,7 +23,7 @@ impl TestEnv {
     pub async fn deploy(machines: &[TestMachineInfo]) -> anyhow::Result<TestEnv> {
         let dir: String = ssh::remote_dir();
         let port: u16 = ssh::agent_port();
-        
+
         let mut test_env = TestEnv {
             agents: Vec::new(),
             // Registered before deploying, so a half-done deployment is cleaned too.
@@ -44,7 +44,7 @@ impl TestEnv {
             ssh::deploy(&host, &dir, port).await?;
             TestAgent::connect(machine, port).await
         }))
-            .await;
+        .await;
 
         // Collect errors
         let mut errors = Vec::new();
@@ -58,10 +58,10 @@ impl TestEnv {
             test_env.teardown().await;
             bail!("deployment failed:\n{}", errors.join("\n"));
         }
-        
+
         Ok(test_env)
     }
-    
+
     pub fn agent(&self, machine: TestMachineInfo) -> &TestAgent {
         self.agents
             .iter()
@@ -80,7 +80,7 @@ impl TestEnv {
                 .iter()
                 .map(|deployment| ssh::cleanup(&deployment.host, &deployment.dir)),
         )
-            .await;
+        .await;
         self.cleaned_up = true;
     }
 }
