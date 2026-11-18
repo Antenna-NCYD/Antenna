@@ -1,14 +1,14 @@
-import 'package:antenna/data/repositories/group_repository.dart';
 import 'package:antenna/l10n/app_localizations.dart';
+import 'package:antenna/ui/features/discovery/view/discovery.dart';
 import 'package:antenna/ui/features/settings/view/settings.dart';
+import 'package:antenna/data/repositories/contacts_repository.dart';
+import 'package:antenna/data/repositories/conversation_repository.dart';
+import 'package:antenna/data/repositories/discovery_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../data/repositories/contacts_repository.dart';
-import '../../../data/repositories/discovery_repository.dart';
-import '../../features/discovery/view/discovery.dart';
 import '../../features/discovery/view_models/discovery_vm.dart';
 import '../../features/home/view/home.dart';
-import '../../features/home/view_models/contacts_vm.dart';
+import '../../features/home/view_models/conversations_vm.dart';
 
 class NavBar extends StatefulWidget {
   const NavBar({super.key});
@@ -20,33 +20,36 @@ class NavBar extends StatefulWidget {
 class _NavBar extends State<NavBar> {
   late final List<Widget> pages;
 
-  late final DiscoveryViewModel _discoveryRepository;
-  late final ContactsViewModel _contactsViewModel;
+  late final DiscoveryViewModel _discoveryViewModel;
+  late final ConversationsViewModel _conversationsViewModel;
 
   int currentPage = 0;
 
   @override
   void dispose() {
-    _discoveryRepository.dispose();
-    _contactsViewModel.dispose();
+    _discoveryViewModel.dispose();
     super.dispose();
   }
 
   @override
   void initState() {
     super.initState();
-    _discoveryRepository = DiscoveryViewModel(
+    final conversationRepository = context.read<ConversationRepository>();
+    final contactsRepository = context.read<ContactsRepository>();
+
+    _discoveryViewModel = DiscoveryViewModel(
       context.read<DiscoveryRepository>(),
-      context.read<GroupRepository>(),
+      conversationRepository,
+      contactsRepository,
     );
-    _contactsViewModel = ContactsViewModel(
-      context.read<ContactsRepository>(),
-      context.read<GroupRepository>(),
+    _conversationsViewModel = ConversationsViewModel(
+      conversationRepository,
+      contactsRepository,
     );
 
     pages = [
-      Home(contactsViewModel: _contactsViewModel),
-      Discovery(discoveryViewModel: _discoveryRepository),
+      Home(conversationsViewModel: _conversationsViewModel),
+      Discovery(discoveryViewModel: _discoveryViewModel),
       const Settings(),
     ];
   }

@@ -53,25 +53,28 @@ pub enum AntennaDomainEvent {
     },
 
     // Chat Room
-    GroupChatJoined {
-        chat_id: String,
+    GroupJoined {
+        conversation_id: String,
         name: String,
     },
 
-    GroupChatMessageReceived {
+    GroupMessageReceived {
+        conversation_id: String,
         message_id: String,
-        chat_id: String,
         peer_id: String,
         content: String,
+        sent_at: i64, // UTC
     },
 
     // Direct Message
-    DirectMessageReceived {
-        peer_id: String,
+    PrivateMessageReceived {
+        conversation_id: String,
         message_id: String,
+        peer_id: String,
         content: String,
+        sent_at: i64, // UTC
     },
-    DirectMessageAcknowledged {
+    PrivateMessageAcknowledged {
         peer_id: String,
         message_id: String,
     },

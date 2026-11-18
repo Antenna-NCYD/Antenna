@@ -17,6 +17,7 @@ struct PeerInfo {
     has_requested_profile: bool,
     is_confirmed_antenna: bool,
     is_discovery_candidate: bool,
+    is_offline: bool,
     /// Open connections to the peer. The value tells if the connection is relayed.
     connections: HashMap<ConnectionId, bool>,
     reported_status: PeerConnectionStatus,
@@ -29,7 +30,11 @@ struct PeerInfo {
 impl PeerInfo {
     fn status(&self) -> PeerConnectionStatus {
         if self.connections.is_empty() {
-            PeerConnectionStatus::Disconnected
+            if self.is_offline {
+                PeerConnectionStatus::Offline
+            } else {
+                PeerConnectionStatus::Disconnected
+            }
         } else if self.connections.values().any(|relayed| !relayed) {
             // A single direct connection is enough, e.g. after a hole punch.
             PeerConnectionStatus::Direct
@@ -57,6 +62,7 @@ impl Default for PeerInfo {
             has_requested_profile: false,
             is_confirmed_antenna: true,
             is_discovery_candidate: false,
+            is_offline: false,
             connections: HashMap::new(),
             reported_status: PeerConnectionStatus::Disconnected,
             relay_addr: None,
@@ -145,13 +151,12 @@ impl AntennaPeers {
             return;
         };
         let info = peers.entry(peer_id).or_insert_with(|| PeerInfo {
+            is_offline: false,
             is_confirmed_antenna: false,
             ..PeerInfo::default()
         });
+        info.is_offline = false;
         info.connections.insert(connection_id, relayed);
-        // TODO : En attendant le mode offline on redemande le profil a chaque nouvelle connexion
-        // Le remettre a false seulement quand le pair devient offline
-        info.has_requested_profile = false;
     }
 
     pub(crate) fn connection_closed(&self, peer_id: &PeerId, connection_id: &ConnectionId) {
@@ -166,7 +171,10 @@ impl AntennaPeers {
         }
     }
 
-    pub(crate) fn connection_status_change(
+    /// Get the connection status for a peer id that is specifically antenna's.
+    /// If it's not antenna, it will return None.
+    /// If there's no change, it will return None.
+    pub(crate) fn antenna_connection_status_change(
         &self,
         peer_id: &PeerId,
     ) -> Option<PeerConnectionStatus> {
@@ -278,7 +286,7 @@ impl AntennaPeers {
     }
 
     /// Registers the peer as an antenna peer (also confirms a DHT candidate).
-    pub(crate) fn add_peer(&self, peer_id: PeerId) {
+    pub(crate) fn add_antenna_peer(&self, peer_id: PeerId) {
         let Some(mut peers) = self.peers_lock() else {
             return;
         };
@@ -352,6 +360,26 @@ impl AntennaPeers {
         }
     }
 
+    pub(crate) fn set_peer_offline(&self, peer_id: &PeerId) {
+        let Some(mut peers) = self.peers_lock() else {
+            return;
+        };
+        if let Some(info) = peers.get_mut(peer_id) {
+            info.is_offline = true;
+            info.has_requested_profile = false;
+        }
+    }
+
+    pub(crate) fn is_peer_offline(&self, peer_id: &PeerId) -> bool {
+        let Some(peers) = self.peers_lock() else {
+            return false;
+        };
+        if let Some(info) = peers.get(peer_id) {
+            return info.is_offline;
+        }
+        false
+    }
+
     pub(crate) fn update_peer_profile(
         &self,
         peer_id: &PeerId,
@@ -386,8 +414,44 @@ mod tests {
         let antenna = PeerId::random();
         let stranger = PeerId::random();
 
-        peers.add_peer(antenna);
+        peers.add_antenna_peer(antenna);
         assert!(peers.is_antenna_peer(&antenna));
         assert!(!peers.is_antenna_peer(&stranger));
+    }
+
+    #[test]
+    fn peer_offline_status_lifecycle() {
+        let peers = AntennaPeers::default();
+        let antenna = PeerId::random();
+        peers.add_antenna_peer(antenna);
+
+        let conn_id = ConnectionId::new_unchecked(1);
+        peers.connection_opened(antenna, conn_id, false);
+        assert_eq!(
+            peers.antenna_connection_status_change(&antenna),
+            Some(PeerConnectionStatus::Direct)
+        );
+
+        peers.connection_closed(&antenna, &conn_id);
+        assert_eq!(
+            peers.antenna_connection_status_change(&antenna),
+            Some(PeerConnectionStatus::Disconnected)
+        );
+
+        peers.set_peer_offline(&antenna);
+        assert!(peers.is_peer_offline(&antenna));
+        assert_eq!(
+            peers.antenna_connection_status_change(&antenna),
+            Some(PeerConnectionStatus::Offline)
+        );
+
+        // Reconnection resets is_offline and changes status back to Direct
+        let new_conn_id = ConnectionId::new_unchecked(2);
+        peers.connection_opened(antenna, new_conn_id, false);
+        assert!(!peers.is_peer_offline(&antenna));
+        assert_eq!(
+            peers.antenna_connection_status_change(&antenna),
+            Some(PeerConnectionStatus::Direct)
+        );
     }
 }

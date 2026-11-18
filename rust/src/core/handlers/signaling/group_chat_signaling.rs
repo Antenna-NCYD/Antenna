@@ -19,8 +19,10 @@ impl AntennaEngine {
         {
             Ok(true) => {
                 tracing::debug!(%chat_id, "group chat joined");
-                self.event_sink
-                    .emit(AntennaDomainEvent::GroupChatJoined { chat_id, name })
+                self.event_sink.emit(AntennaDomainEvent::GroupJoined {
+                    conversation_id: chat_id,
+                    name,
+                })
             }
             Ok(false) => {}
             Err(error) => {
@@ -32,7 +34,7 @@ impl AntennaEngine {
             .swarm
             .behaviour_mut()
             .signaling
-            .send_response(channel, AntennaSignalingResponse::GroupChatInviteReceived)
+            .send_response(channel, AntennaSignalingResponse::GroupInviteReceived)
             .is_err()
         {
             tracing::debug!("group chat invite acknowledgement not sent");

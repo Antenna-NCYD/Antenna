@@ -31,7 +31,7 @@ impl AntennaEngine {
                     }
 
                     tracing::debug!("adding antenna peer={}", peer_id);
-                    self.peers.add_peer(peer_id);
+                    self.peers.add_antenna_peer(peer_id);
                     self.report_peer_status(&peer_id);
                     self.keep_antenna_peer_alive(&peer_id);
                 }

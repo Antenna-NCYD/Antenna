@@ -24,17 +24,17 @@ impl AntennaEngine {
 
     pub(super) fn handle_command_group_chat_invite(
         &mut self,
-        chat_id: String,
+        conversation_id: String,
         peer_ids: HashSet<String>,
-        chat_name: String,
+        name: String,
     ) -> anyhow::Result<()> {
         for string_peer_id in peer_ids {
             let peer_id: PeerId = string_peer_id.parse().context("invalid peer id")?;
             let _ = self.swarm.behaviour_mut().signaling.send_request(
                 &peer_id,
-                AntennaSignalingRequest::GroupChatInvite {
-                    chat_id: chat_id.clone(),
-                    chat_name: chat_name.clone(),
+                AntennaSignalingRequest::GroupInvite {
+                    conversation_id: conversation_id.clone(),
+                    name: name.clone(),
                 },
             );
         }
@@ -65,16 +65,20 @@ impl AntennaEngine {
         Ok(())
     }
 
-    pub(super) fn handle_send_group_chat_message(
+    pub(super) fn handle_send_group_message(
         &mut self,
         chat_id: String,
         content: String,
+        sent_at: i64,
     ) -> anyhow::Result<()> {
+        let mut payload = Vec::with_capacity(content.len() + 8);
+        payload.extend_from_slice(&sent_at.to_be_bytes());
+        payload.extend_from_slice(content.as_bytes());
         let topic = gossipsub::IdentTopic::new(&chat_id);
         self.swarm
             .behaviour_mut()
             .gossipsub
-            .publish(topic, content.as_bytes())
+            .publish(topic, payload)
             .context("publishing group chat message")?;
 
         tracing::debug!(%chat_id, bytes = content.len(), "group chat message sent");

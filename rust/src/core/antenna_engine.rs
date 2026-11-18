@@ -108,6 +108,7 @@ impl AntennaEngine {
         let peers = self.swarm.connected_peers().cloned().collect::<Vec<_>>();
 
         for peer in peers {
+            self.swarm.behaviour_mut().keep_alive.release(&peer);
             self.swarm.disconnect_peer_id(peer).unwrap_or_else(|_| {
                 tracing::warn!("could not disconnect peer");
             });
@@ -277,7 +278,7 @@ impl AntennaEngine {
 
     /// Reports to the app how an antenna peer is connected, only when it changed.
     pub(crate) fn report_peer_status(&mut self, peer_id: &PeerId) {
-        if let Some(status) = self.peers.connection_status_change(peer_id) {
+        if let Some(status) = self.peers.antenna_connection_status_change(peer_id) {
             tracing::debug!(
                 "PeerConnectionStatusChanged: peer_id: ${}, status: {:?}",
                 peer_id,
@@ -346,7 +347,7 @@ impl AntennaEngine {
                 reason,
                 listener_id,
                 ..
-            } => self.hande_listener_closed(reason, listener_id),
+            } => self.handle_listener_closed(reason, listener_id),
             SwarmEvent::ListenerError { error, .. } => tracing::warn!(%error, "listener error"),
             SwarmEvent::Dialing { .. } => {}
             SwarmEvent::NewExternalAddrCandidate { address } => {

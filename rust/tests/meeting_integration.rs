@@ -67,14 +67,6 @@ async fn meeting_calling() {
     // 6. Alice ends the call.
     // 7. Both receives event that the call has ended.
 
-    // Alice is calling Bob
-    _tx_alice
-        .send(AntennaDomainCommand::StartCall {
-            peer_id: peer_bob_id.to_string(),
-            sdp: "".to_string(),
-        })
-        .unwrap();
-
     let wait3 = test_engine::wait_for(&sink_alice, seconds, |e| {
         if let AntennaDomainEvent::CallingPeer { peer_id } = e {
             peer_id == &peer_bob_id
@@ -97,6 +89,14 @@ async fn meeting_calling() {
         }
     });
 
+    // Alice is calling Bob
+    _tx_alice
+        .send(AntennaDomainCommand::StartCall {
+            peer_id: peer_bob_id.to_string(),
+            sdp: "".to_string(),
+        })
+        .unwrap();
+
     tokio::try_join!(wait3, wait4, wait5).unwrap();
 
     _tx_bob
@@ -106,15 +106,15 @@ async fn meeting_calling() {
         })
         .unwrap();
 
-    test_engine::wait_for(&sink_alice, seconds, |e| {
+    let bob_accepts_call = test_engine::wait_for(&sink_alice, seconds, |e| {
         if let AntennaDomainEvent::CallAccepted { peer_id, .. } = e {
             peer_id == &peer_bob_id
         } else {
             false
         }
-    })
-    .await
-    .unwrap();
+    });
+
+    tokio::try_join!(bob_accepts_call).unwrap();
 
     _tx_alice
         .send(AntennaDomainCommand::EndCall {

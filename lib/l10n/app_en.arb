@@ -127,6 +127,11 @@
   "@closeButtonLabel": {
     "description": "Label for the button that closes the contact pop-up window."
   },
+  "newGroupTooltip": "New Group",
+  "@newGroupTooltip": {
+    "description": "Tooltip for the new group button."
+  },
+
 
 
   "discoveryPageTitle": "Discovery",
