@@ -44,8 +44,7 @@ zbus-secret-service-keyring-store = { version = "1.0.1", features = ["crypto-rus
 
 [features]
 multiplatform-tests = []
-dht_integration_tests = []
-end_to_end_tests = ["dht_integration_tests", "dep:serde_json", "dep:tracing-subscriber"]
+end_to_end_tests = ["dep:serde_json", "dep:tracing-subscriber"]
 
 [[test]]
 name = "discovery_integration"

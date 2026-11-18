@@ -180,18 +180,7 @@ impl AntennaEngine {
 
     pub(crate) fn handle_new_external_addr_candidate(&mut self, address: Multiaddr) {
         // Not trusted until AutoNAT confirmed that it is reachable.
-        //tracing::debug!(%address, "external address candidate");
-
-        // The same-LAN integration tests bypass the confirmation from AutoNAT. The end-to-end lab
-        // runs behind a real NAT: the address seen by the DHT (the router's) is not reachable, so
-        // it must be confirmed by AutoNAT. Otherwise the engine thinks it is public and never
-        // reserves a relay slot.
-        if cfg!(all(
-            feature = "dht_integration_tests",
-            not(feature = "end_to_end_tests")
-        )) {
-            self.swarm.add_external_address(address);
-        }
+        tracing::debug!(%address, "external address candidate");
     }
 
     pub(crate) fn handle_external_addr_confirmed(&mut self, address: &Multiaddr) {
