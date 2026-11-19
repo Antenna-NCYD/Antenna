@@ -278,6 +278,54 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get closeButtonLabel;
 
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get homeTitle;
+
+  /// No description provided for @newGroupTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get newGroupTooltip;
+
+  /// No description provided for @addPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people'**
+  String get addPeople;
+
+  /// No description provided for @groupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupName;
+
+  /// No description provided for @noContactsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts yet. Add people from Discovery.'**
+  String get noContactsYet;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
   /// Title of the Discovery page.
   ///
   /// In en, this message translates to:
@@ -325,6 +373,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to open the conversation : local identity not found.'**
   String get openConversationError;
+
+  /// No description provided for @contactAddedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to your contacts'**
+  String contactAddedMessage(String name);
 
   /// Title of the profile creation page.
   ///

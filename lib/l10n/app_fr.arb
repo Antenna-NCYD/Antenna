@@ -40,6 +40,14 @@
   "selectGroupsLabel": "Sélectionner un ou plusieurs groupes",
   "groupNameLabel": "Nom du groupe",
   "openConversationError": "Impossible d’ouvrir la conversation : identité locale introuvable.",
+  "contactAddedMessage": "{name} a été ajouté à vos contacts",
+  "@contactAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
 
   "createProfilePageTitle": "Créez votre profil",
   "displayNameLabel": "Nom affiché",
@@ -64,5 +72,13 @@
   "messageInputHint": "Écrivez votre message...",
   "sendMessageTooltip": "Envoyer",
 
-  "unexpectedErrorMessage": "Une erreur est survenue."
+  "unexpectedErrorMessage": "Une erreur est survenue.",
+  "homeTitle": "Conversation",
+  "newGroupTooltip": "Nouveau groupe",
+  "addPeople": "Ajouter des personnes",
+  "groupName": "Nom du groupe",
+  "noContactsYet": "Aucun contact pour l’instant. Ajoutez des personnes depuis Découverte.",
+  "cancel": "Annuler",
+  "create": "Créer",
+  "add": "Ajouter"
 }

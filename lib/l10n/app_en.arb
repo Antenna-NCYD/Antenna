@@ -127,10 +127,14 @@
   "@closeButtonLabel": {
     "description": "Label for the button that closes the contact pop-up window."
   },
-  "newGroupTooltip": "New Group",
-  "@newGroupTooltip": {
-    "description": "Tooltip for the new group button."
-  },
+  "homeTitle": "Conversation",
+  "newGroupTooltip": "New group",
+  "addPeople": "Add people",
+  "groupName": "Group name",
+  "noContactsYet": "No contacts yet. Add people from Discovery.",
+  "cancel": "Cancel",
+  "create": "Create",
+  "add": "Add",
 
 
 
@@ -165,6 +169,14 @@
   "openConversationError": "Unable to open the conversation : local identity not found.",
   "@openConversationError": {
     "description": "Error shown when the local identity cannot be found before opening a conversation."
+  },
+  "contactAddedMessage": "{name} added to your contacts",
+  "@contactAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
 
 

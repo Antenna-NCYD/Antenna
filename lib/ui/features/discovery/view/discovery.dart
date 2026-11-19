@@ -4,7 +4,6 @@ import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
 import 'package:similarity/similarity.dart';
 
-
 class Discovery extends StatefulWidget {
   const Discovery({super.key, required this.discoveryViewModel});
   final DiscoveryViewModel discoveryViewModel;
@@ -36,13 +35,14 @@ class _Discovery extends State<Discovery> {
   }
 
   Future<void> _addContact(DiscoveredPeer peer) async {
+    final l10n = AppLocalizations.of(context);
     await widget.discoveryViewModel.addContact(
       peerId: peer.peerId,
       name: peer.label,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${peer.label} added to your contacts')),
+      SnackBar(content: Text(l10n.contactAddedMessage(peer.label))),
     );
   }
 

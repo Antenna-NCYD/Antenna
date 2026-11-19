@@ -100,6 +100,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeButtonLabel => 'Close';
 
   @override
+  String get homeTitle => 'Conversation';
+
+  @override
+  String get newGroupTooltip => 'New group';
+
+  @override
+  String get addPeople => 'Add people';
+
+  @override
+  String get groupName => 'Group name';
+
+  @override
+  String get noContactsYet => 'No contacts yet. Add people from Discovery.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get add => 'Add';
+
+  @override
   String get discoveryPageTitle => 'Discovery';
 
   @override
@@ -123,6 +147,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get openConversationError =>
       'Unable to open the conversation : local identity not found.';
+
+  @override
+  String contactAddedMessage(String name) {
+    return '$name added to your contacts';
+  }
 
   @override
   String get createProfilePageTitle => 'Create your profile';

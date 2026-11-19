@@ -101,6 +101,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get closeButtonLabel => 'Fermer';
 
   @override
+  String get homeTitle => 'Conversation';
+
+  @override
+  String get newGroupTooltip => 'Nouveau groupe';
+
+  @override
+  String get addPeople => 'Ajouter des personnes';
+
+  @override
+  String get groupName => 'Nom du groupe';
+
+  @override
+  String get noContactsYet =>
+      'Aucun contact pour l’instant. Ajoutez des personnes depuis Découverte.';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get create => 'Créer';
+
+  @override
+  String get add => 'Ajouter';
+
+  @override
   String get discoveryPageTitle => 'Découverte';
 
   @override
@@ -124,6 +149,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get openConversationError =>
       'Impossible d’ouvrir la conversation : identité locale introuvable.';
+
+  @override
+  String contactAddedMessage(String name) {
+    return '$name a été ajouté à vos contacts';
+  }
 
   @override
   String get createProfilePageTitle => 'Créez votre profil';
