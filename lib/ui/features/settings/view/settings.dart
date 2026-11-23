@@ -1,8 +1,11 @@
+import 'package:antenna/ui/features/profile/view_models/edit_profile_vm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:antenna/domain/models/profile.dart';
+
+import '../../profile/view/edit_profile.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -35,6 +38,23 @@ class _Settings extends State<Settings> {
   String microphone = _microphones.first;
   String speaker = _speakers.first;
   String language = _languages.first;
+
+  Future<void> _openEditProfile(
+      BuildContext context,
+      ) async {
+    final profileRepository = context.read<ProfileRepository>();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProfile(
+          editProfileViewModel: EditProfileViewModel(
+              profileRepository,
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +109,8 @@ class _Settings extends State<Settings> {
                         ),
                         title: const Text('Username'),
                         subtitle: Text(profile.displayName),
+                        trailing: Icon(Icons.arrow_forward_ios_rounded),
+                        onTap: () => _openEditProfile(context),
                       ),
                       const Divider(height: 1),
                       ListTile(
