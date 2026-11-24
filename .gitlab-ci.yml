@@ -126,7 +126,7 @@ test:rust-multiplatform:
   extends: .rust_test
   parallel:
     matrix:
-      - PLATFORM: [windows, linux, macos]
+      - PLATFORM: [windows, linux] # TODO : Bring back macos once its version is upgraded
   tags:
     - $PLATFORM
   script:
@@ -168,28 +168,29 @@ build:windows:
       - build/windows/x64/runner/Release
     expire_in: 1 week
 
-build:macos:
- extends: .build_base
- needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
- tags:
-   - macos
- script:
-   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
-   - flutter build macos --release
- artifacts:
-   paths:
-     - build/macos/Build/Products/Release/*.app/
-   expire_in: 2 day
+## TODO : Bring back macos once its version is upgraded
+#build:macos:
+# extends: .build_base
+# needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
+# tags:
+#   - macos
+# script:
+#   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+#   - flutter build macos --release
+# artifacts:
+#   paths:
+#     - build/macos/Build/Products/Release/*.app/
+#   expire_in: 2 day
 
-build:ios:
- extends: .build_base
- needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
- tags:
-   - ios
- script:
-   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
-   - flutter build ios --release --no-codesign
- artifacts:
-   paths:
-     - build/ios/iphoneos
-   expire_in: 2 day
+#build:ios:
+# extends: .build_base
+# needs: ["quality:dart-analyze", "test:flutter", "test:rust-unit"]
+# tags:
+#   - ios
+# script:
+#   - export CARGO_BUILD_JOBS=$(sysctl -n hw.ncpu)
+#   - flutter build ios --release --no-codesign
+# artifacts:
+#   paths:
+#     - build/ios/iphoneos
+#   expire_in: 2 day
