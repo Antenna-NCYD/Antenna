@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/profile_repository.dart';
@@ -31,12 +32,21 @@ class _EditProfile extends State<EditProfile> {
     _profileFuture = context.read<ProfileRepository>().getProfile();
   }
 
-  void _saveChanges() {
+  Future<void> _saveChanges(Profile profile, String newDisplayName) async {
     final newName = _controller.text.trim();
 
     if (newName.isEmpty) return;
 
-    // Command Rust
+    await widget.editProfileViewModel.updateProfileName(profile, newDisplayName);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Profile updated')),
+    );
+
+    if (mounted) {
+      Navigator.pop(context, true);
+    }
   }
 
   @override
@@ -100,7 +110,6 @@ class _EditProfile extends State<EditProfile> {
                     controller: _controller,
                     style: textStyle,
                     textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _saveChanges(),
                     decoration: const InputDecoration(
                       labelText: 'Username',
                       border: OutlineInputBorder(),
@@ -108,7 +117,7 @@ class _EditProfile extends State<EditProfile> {
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
-                    onPressed: _saveChanges,
+                    onPressed: () => _saveChanges(profile, _controller.text),
                     child: const Text('Save changes'),
                   ),
                 ],

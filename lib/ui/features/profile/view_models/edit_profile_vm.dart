@@ -10,4 +10,8 @@ class EditProfileViewModel extends ChangeNotifier {
   Future<Profile?> getProfile() {
     return _profileRepository.getProfile();
   }
+
+  Future<void> updateProfileName(Profile profile, String newDisplayName) async {
+    await _profileRepository.editProfileName(profile, newDisplayName);
+  }
 }

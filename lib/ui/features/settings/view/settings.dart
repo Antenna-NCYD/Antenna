@@ -24,6 +24,12 @@ class _Settings extends State<Settings> {
     _profileFuture = context.read<ProfileRepository>().getProfile();
   }
 
+  void _refresh() {
+    setState(() {
+      _profileFuture = context.read<ProfileRepository>().getProfile();
+    });
+  }
+
   bool localDiscovery = true;
   bool externalDiscovery = false;
 
@@ -39,21 +45,21 @@ class _Settings extends State<Settings> {
   String speaker = _speakers.first;
   String language = _languages.first;
 
-  Future<void> _openEditProfile(
-      BuildContext context,
-      ) async {
+  Future<void> _openEditProfile(BuildContext context) async {
     final profileRepository = context.read<ProfileRepository>();
 
-    Navigator.push(
+    final updated = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => EditProfile(
-          editProfileViewModel: EditProfileViewModel(
-              profileRepository,
-          ),
+          editProfileViewModel: EditProfileViewModel(profileRepository),
         ),
       ),
     );
+
+    if (updated == true && mounted) {
+      _refresh();
+    }
   }
 
   @override
