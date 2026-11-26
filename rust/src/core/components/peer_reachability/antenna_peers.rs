@@ -317,9 +317,8 @@ impl AntennaPeers {
         peers.contains_key(peer_id)
     }
 
-    /// Rate limiter used as an access check by the relay server. // TODO : Use for relay servers
-    /// Returning false makes the relay deny the reservation or the circuit.
-    /// Returning true if peer is truly an antenna peer.
+    /// Rate limiter used as an access check by the relay server.
+    /// Access accepted if peer is an antenna peer.
     pub(crate) fn relay_access_check(
         &self,
         peer_id: PeerId,
