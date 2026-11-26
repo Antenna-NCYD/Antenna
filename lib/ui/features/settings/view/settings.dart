@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:antenna/domain/models/profile.dart';
 
+import '../../../core/themes/theme_modifier.dart';
 import '../../profile/view/edit_profile.dart';
 
 class Settings extends StatefulWidget {
@@ -17,7 +18,7 @@ class Settings extends StatefulWidget {
 class _Settings extends State<Settings> {
   // TODO: temporary values will be replaced when the page is connected.
   Future<Profile?>? _profileFuture;
-
+  late final themeNotifier = context.watch<ThemeNotifier>();
   @override
   void initState() {
     super.initState();
@@ -32,6 +33,7 @@ class _Settings extends State<Settings> {
 
   bool localDiscovery = true;
   bool externalDiscovery = false;
+
 
   static const List<String> _microphones = [
     'Default microphone',
@@ -170,6 +172,17 @@ class _Settings extends State<Settings> {
                 ],
               ),
               _SectionCard(
+                title: 'Color Theme',
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.nightlight_outlined),
+                    title: const Text('Dark Mode'),
+                    value: themeNotifier.isDarkMode,
+                    onChanged: (_) => themeNotifier.toggleTheme(),
+                  ),
+                ],
+              ),
+              _SectionCard(
                 title: 'Input / Output',
                 children: [
                   ListTile(
@@ -262,3 +275,4 @@ class _SectionCard extends StatelessWidget {
     );
   }
 }
+
