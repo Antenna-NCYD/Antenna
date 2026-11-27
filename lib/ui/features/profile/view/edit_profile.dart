@@ -1,6 +1,4 @@
-
 import 'package:flutter/material.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/profile_repository.dart';
@@ -8,17 +6,13 @@ import '../../../../domain/models/profile.dart';
 import '../view_models/edit_profile_vm.dart';
 
 class EditProfile extends StatefulWidget {
-  const EditProfile({
-    super.key,
-    required this.editProfileViewModel,
-  });
+  const EditProfile({super.key, required this.editProfileViewModel});
 
   final EditProfileViewModel editProfileViewModel;
 
   @override
   State<EditProfile> createState() => _EditProfile();
 }
-
 
 class _EditProfile extends State<EditProfile> {
   late Future<Profile?> _profileFuture;
@@ -37,12 +31,15 @@ class _EditProfile extends State<EditProfile> {
 
     if (newName.isEmpty) return;
 
-    await widget.editProfileViewModel.updateProfileName(profile, newDisplayName);
+    await widget.editProfileViewModel.updateProfileName(
+      profile,
+      newDisplayName,
+    );
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Profile updated')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Profile updated')));
 
     if (mounted) {
       Navigator.pop(context, true);
@@ -61,9 +58,7 @@ class _EditProfile extends State<EditProfile> {
     final textStyle = Theme.of(context).textTheme.titleLarge;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit your profile'),
-      ),
+      appBar: AppBar(title: const Text('Edit your profile')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -71,23 +66,17 @@ class _EditProfile extends State<EditProfile> {
             future: _profileFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
+                return const Center(child: CircularProgressIndicator());
               }
 
               if (snapshot.hasError) {
-                return Center(
-                  child: Text('Error: ${snapshot.error}'),
-                );
+                return Center(child: Text('Error: ${snapshot.error}'));
               }
 
               final profile = snapshot.data;
 
               if (profile == null) {
-                return const Center(
-                  child: Text('No profile found.'),
-                );
+                return const Center(child: Text('No profile found.'));
               }
 
               if (_controller.text.isEmpty) {
@@ -102,9 +91,9 @@ class _EditProfile extends State<EditProfile> {
                     radius: 58,
                     child: Text(
                       profile.displayName.isEmpty
-                        ? '?'
-                        : profile.displayName.characters.first.toUpperCase(),
-                    )
+                          ? '?'
+                          : profile.displayName.characters.first.toUpperCase(),
+                    ),
                   ),
                   TextField(
                     controller: _controller,

@@ -16,7 +16,6 @@ import 'ui/core/ui/app_start.dart';
 const Color _darkBg = Color(0xFF121212);
 const Color _darkCard = Color(0xFF1E1E1E);
 const Color _m3LightPurple = Color(0xFF6750A4);
-const Color _m3DarkPurple = Color(0xFFD0BCFF);
 
 final ThemeData lightTheme = ThemeData(
   useMaterial3: true,
@@ -43,16 +42,11 @@ final ThemeData lightTheme = ThemeData(
     backgroundColor: Colors.white,
     foregroundColor: Colors.black,
     surfaceTintColor: Colors.transparent,
-    titleTextStyle: TextStyle(
-      color: Colors.black,
-      fontSize: 18,
-    ),
+    titleTextStyle: TextStyle(color: Colors.black, fontSize: 18),
     iconTheme: IconThemeData(color: Colors.black87),
   ),
   iconTheme: const IconThemeData(color: Colors.black54),
-  listTileTheme: const ListTileThemeData(
-    iconColor: Colors.black54,
-  ),
+  listTileTheme: const ListTileThemeData(iconColor: Colors.black54),
   textTheme: const TextTheme().apply(
     bodyColor: Colors.black,
     displayColor: Colors.black,
@@ -96,9 +90,7 @@ final ThemeData darkTheme = ThemeData(
     iconTheme: IconThemeData(color: Colors.white),
   ),
   iconTheme: const IconThemeData(color: Colors.white70),
-  listTileTheme: const ListTileThemeData(
-    iconColor: Colors.white70,
-  ),
+  listTileTheme: const ListTileThemeData(iconColor: Colors.white70),
   textTheme: const TextTheme().apply(
     bodyColor: Colors.white,
     displayColor: Colors.white,
@@ -164,8 +156,9 @@ class MyApp extends StatelessWidget {
             title: 'Antenna',
             theme: lightTheme,
             darkTheme: darkTheme,
-            themeMode: themeNotifier.isDarkMode ? ThemeMode.dark : ThemeMode
-                .light,
+            themeMode: themeNotifier.isDarkMode
+                ? ThemeMode.dark
+                : ThemeMode.light,
             /*theme: ThemeData(
         // This is the theme of your application.
         //
@@ -184,13 +177,12 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: const Color(0xFF685BE2)),
       ),*/
-            builder: (context, navigator) =>
-                AppStart(
-                  config: config,
-                  database: database,
-                  antennaConfig: antennaConfig,
-                  navigator: navigator,
-                ),
+            builder: (context, navigator) => AppStart(
+              config: config,
+              database: database,
+              antennaConfig: antennaConfig,
+              navigator: navigator,
+            ),
             home: const AppSession(),
           );
         },

@@ -1,4 +1,4 @@
-import 'package:drift/src/runtime/data_class.dart';
+import 'package:drift/drift.dart';
 import 'package:logging/logging.dart';
 
 import '../../domain/models/profile.dart';
@@ -34,12 +34,12 @@ class ProfileRepository {
 
   Future<void> editProfileName(Profile profile, String newDisplayName) async {
     _db.managers.profiles
-      .filter((profiles) => profiles.id(profile.id))
-      .update(
-        (o) => o(
-          displayName: Value(newDisplayName),
-          peerId: Value(profile.peerId),
-        ),
-      );
+        .filter((profiles) => profiles.id(profile.id))
+        .update(
+          (o) => o(
+            displayName: Value(newDisplayName),
+            peerId: Value(profile.peerId),
+          ),
+        );
   }
 }

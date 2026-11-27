@@ -34,7 +34,6 @@ class _Settings extends State<Settings> {
   bool localDiscovery = true;
   bool externalDiscovery = false;
 
-
   static const List<String> _microphones = [
     'Default microphone',
     'Headset microphone',
@@ -275,4 +274,3 @@ class _SectionCard extends StatelessWidget {
     );
   }
 }
-
