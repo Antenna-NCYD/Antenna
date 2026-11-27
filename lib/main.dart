@@ -37,7 +37,7 @@ final ThemeData lightTheme = ThemeData(
     surfaceContainer: Colors.white,
     surfaceContainerHigh: Colors.white,
     surfaceContainerHighest: Colors.white,
-    outline: Colors.black26,
+    outline: Colors.black38,
   ),
   appBarTheme: const AppBarTheme(
     backgroundColor: Colors.white,
@@ -70,9 +70,9 @@ final ThemeData darkTheme = ThemeData(
   canvasColor: _darkBg,
   cardColor: _darkCard,
   colorScheme: const ColorScheme.dark(
-    primary: _m3DarkPurple,
+    primary: _m3LightPurple,
     onPrimary: _darkBg,
-    secondary: _m3DarkPurple,
+    secondary: _m3LightPurple,
     onSecondary: _darkBg,
     surface: _darkBg,
     onSurface: Colors.white,
@@ -85,7 +85,7 @@ final ThemeData darkTheme = ThemeData(
     outline: Colors.white24,
   ),
   appBarTheme: const AppBarTheme(
-    backgroundColor: _darkBg,
+    backgroundColor: _darkCard,
     foregroundColor: Colors.white,
     surfaceTintColor: Colors.transparent,
     titleTextStyle: TextStyle(
