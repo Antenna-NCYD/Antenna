@@ -48,11 +48,10 @@ impl AntennaEngine {
                 "peer connected"
             );
         } else if is_antenna {
-                tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
+            tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
         } else {
-                tracing::debug!(peer = %peer_id, id = %connection_id, "extra connection established");
+            tracing::debug!(peer = %peer_id, id = %connection_id, "extra connection established");
         }
-
     }
 
     pub(crate) fn handle_connection_closed(
@@ -78,9 +77,9 @@ impl AntennaEngine {
                 tracing::debug!(peer = %peer_id, cause, "peer disconnected");
             }
         } else if is_antenna_peer {
-                tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
+            tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
         } else {
-                tracing::debug!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
+            tracing::debug!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
         }
     }
 
