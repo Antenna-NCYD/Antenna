@@ -47,13 +47,12 @@ impl AntennaEngine {
                 address = %endpoint.get_remote_address(),
                 "peer connected"
             );
-        } else {
-            if is_antenna {
+        } else if is_antenna {
                 tracing::trace!(peer = %peer_id, id = %connection_id, "extra connection established");
-            } else {
+        } else {
                 tracing::debug!(peer = %peer_id, id = %connection_id, "extra connection established");
-            }
         }
+
     }
 
     pub(crate) fn handle_connection_closed(
@@ -78,12 +77,10 @@ impl AntennaEngine {
             } else {
                 tracing::debug!(peer = %peer_id, cause, "peer disconnected");
             }
-        } else {
-            if is_antenna_peer {
+        } else if is_antenna_peer {
                 tracing::trace!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
-            } else {
+        } else {
                 tracing::debug!(peer = %peer_id, id = %connection_id, cause, "extra connection closed");
-            }
         }
     }
 
