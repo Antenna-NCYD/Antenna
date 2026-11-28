@@ -1,6 +1,6 @@
 use crate::core::antenna_behavior::ANTENNA_PROTOCOL;
 use crate::core::antenna_engine::AntennaEngine;
-use crate::utils::net_utils::{is_not_localhost, is_relayed, is_supported_protocol, is_wan};
+use crate::utils::net_utils::{is_relayed, is_supported_protocol, is_wan};
 use libp2p::identify::Event;
 use libp2p::multiaddr::Protocol;
 use libp2p::{kad, relay};
@@ -20,14 +20,6 @@ impl AntennaEngine {
                     if !self.peers.is_antenna_peer(&peer_id) && !is_discovery_candidate {
                         // Haven't discovered this peer before, we'll set it as discovery candidate.
                         self.peers.add_discovery_candidate(peer_id);
-
-                        for addr in info.listen_addrs.iter() {
-                            if is_not_localhost(addr) {
-                                if let Err(err) = self.swarm.dial(addr.clone()) {
-                                    tracing::debug!(peer = %peer_id, %addr, %err, "dial failed");
-                                }
-                            }
-                        }
                     }
 
                     tracing::debug!("adding antenna peer={}", peer_id);

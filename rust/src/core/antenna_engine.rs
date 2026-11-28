@@ -182,23 +182,20 @@ impl AntennaEngine {
             "je suis: {}",
             self.swarm.local_peer_id()
         )));
-        // TODO : Should have an option to disable discovery from external peers. Something like "enable local discovery only"?
         // TODO : For now we search for all peers in the DHT, but in the future we should be able to filter by antenna id/peerid, so this will disappear and won't be able to "globally" discover peers that way.
-        let mut discovery_tick = tokio::time::interval(Duration::from_secs(
-            if cfg!(feature = "dht_integration_tests") {
+        let mut discovery_tick =
+            tokio::time::interval(Duration::from_secs(if cfg!(feature = "end_to_end_tests") {
                 2
             } else {
                 60
-            },
-        ));
+            }));
         discovery_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-        let mut publish_tick = tokio::time::interval(Duration::from_secs(
-            if cfg!(feature = "dht_integration_tests") {
+        let mut publish_tick =
+            tokio::time::interval(Duration::from_secs(if cfg!(feature = "end_to_end_tests") {
                 1
             } else {
                 15
-            },
-        ));
+            }));
         publish_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         let mut reservation_tick = tokio::time::interval(Duration::from_secs(30));
         reservation_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -279,7 +276,7 @@ impl AntennaEngine {
     /// Reports to the app how an antenna peer is connected, only when it changed.
     pub(crate) fn report_peer_status(&mut self, peer_id: &PeerId) {
         if let Some(status) = self.peers.antenna_connection_status_change(peer_id) {
-            tracing::debug!(
+            tracing::trace!(
                 "PeerConnectionStatusChanged: peer_id: ${}, status: {:?}",
                 peer_id,
                 status

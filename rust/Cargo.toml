@@ -24,6 +24,8 @@ tracing = { version = "0.1.44", features = ["log"] }
 log = "0.4.35"
 keyring-core = "1.0.1"
 rustls = "0.23.45"
+serde_json = { version = "1", optional = true }
+tracing-subscriber = { version = "0.3", optional = true, features = ["env-filter"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-native-keyring-store = { version = "1.1.0", default-features = false }
@@ -42,7 +44,32 @@ zbus-secret-service-keyring-store = { version = "1.0.1", features = ["crypto-rus
 
 [features]
 multiplatform-tests = []
-dht_integration_tests = []
+end_to_end_tests = ["dep:serde_json", "dep:tracing-subscriber"]
+
+[[test]]
+name = "discovery_integration"
+path = "tests/integration/discovery_integration.rs"
+
+[[test]]
+name = "direct_message_integration"
+path = "tests/integration/direct_message_integration.rs"
+
+[[test]]
+name = "keep_alive_integration"
+path = "tests/integration/keep_alive_integration.rs"
+
+[[test]]
+name = "meeting_integration"
+path = "tests/integration/meeting_integration.rs"
+
+[[test]]
+name = "end_to_end"
+path = "tests/end_to_end/main.rs"
+
+[[bin]]
+name = "antenna_test_agent"
+path = "tests/end_to_end/agent/main.rs"
+required-features = ["end_to_end_tests"]
 
 [dev-dependencies]
 tokio = { version = "1.54.1", features = ["full", "test-util"] }

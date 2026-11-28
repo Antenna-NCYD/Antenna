@@ -1,4 +1,5 @@
-pub mod shared;
+#[path = "../shared/mod.rs"]
+mod shared;
 
 use rust_lib_antenna::api::antenna_domain_command::AntennaDomainCommand;
 use rust_lib_antenna::api::antenna_domain_event::AntennaDomainEvent;
