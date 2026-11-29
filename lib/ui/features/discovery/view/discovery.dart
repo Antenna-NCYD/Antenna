@@ -1,6 +1,7 @@
+import 'package:antenna/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
 import 'package:antenna/data/model/discovered_peer.dart';
 import 'package:antenna/ui/features/discovery/view_models/discovery_vm.dart';
-import 'package:flutter/material.dart';
 import 'package:similarity/similarity.dart';
 
 class Discovery extends StatefulWidget {
@@ -34,20 +35,23 @@ class _Discovery extends State<Discovery> {
   }
 
   Future<void> _addContact(DiscoveredPeer peer) async {
+    final l10n = AppLocalizations.of(context);
     await widget.discoveryViewModel.addContact(
       peerId: peer.peerId,
       name: peer.label,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${peer.label} added to your contacts')),
+      SnackBar(content: Text(l10n.contactAddedMessage(peer.label))),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Discovery')),
+      appBar: AppBar(title: Text(l10n.discoveryPageTitle)),
       body: Column(
         children: [
           Padding(
@@ -57,7 +61,7 @@ class _Discovery extends State<Discovery> {
               child: SizedBox(
                 width: MediaQuery.of(context).size.width * 0.9,
                 child: SearchBar(
-                  hintText: 'Search people...',
+                  hintText: l10n.searchPeopleHint,
                   leading: const Icon(Icons.search),
                   padding: const WidgetStatePropertyAll<EdgeInsets>(
                     EdgeInsets.symmetric(horizontal: 16),
@@ -76,7 +80,7 @@ class _Discovery extends State<Discovery> {
                     .toList();
 
                 if (peers.isEmpty) {
-                  return const Center(child: Text('No people found.'));
+                  return Center(child: Text(l10n.noPeopleFoundMessage));
                 }
 
                 return ListView.builder(
@@ -89,7 +93,7 @@ class _Discovery extends State<Discovery> {
                       trailing: IconButton(
                         onPressed: () => _addContact(peer),
                         icon: const Icon(Icons.person_add, size: 20),
-                        tooltip: 'Add contact',
+                        tooltip: l10n.addContactTooltip,
                       ),
                     );
                   },
