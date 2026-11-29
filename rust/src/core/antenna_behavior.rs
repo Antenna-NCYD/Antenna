@@ -46,6 +46,7 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "end_to_end_tests")) {
     ]
 };
 
+#[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]
 pub struct AntennaBehaviour {
     //pub connection_limits: connection_limits::Behaviour,

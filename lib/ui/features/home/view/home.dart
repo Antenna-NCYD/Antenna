@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'package:antenna/l10n/app_localizations.dart';
 import '../../../../data/repositories/messages_repository.dart';
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../domain/models/contact.dart';
@@ -61,13 +61,14 @@ class Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: () => _createGroup(context),
-        tooltip: 'New group',
+        tooltip: l10n.newGroupTooltip,
         child: const Icon(Icons.group_add),
       ),
-      appBar: AppBar(title: const Text('Conversation')),
+      appBar: AppBar(title: Text(l10n.homeTitle)),
       body: Column(
         children: [
           const Padding(
@@ -95,7 +96,7 @@ class Home extends StatelessWidget {
                         trailing: conversation.type == ConversationType.group
                             ? IconButton(
                                 icon: const Icon(Icons.person_add),
-                                tooltip: 'Add people',
+                                tooltip: l10n.addPeople,
                                 onPressed: () =>
                                     _addToGroup(context, conversation),
                               )
@@ -145,8 +146,9 @@ class _GroupDialogState extends State<_GroupDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(widget.askName ? 'New group' : 'Add people'),
+      title: Text(widget.askName ? l10n.newGroupTooltip : l10n.addPeople),
       content: SizedBox(
         width: double.maxFinite,
         child: Column(
@@ -156,15 +158,15 @@ class _GroupDialogState extends State<_GroupDialog> {
               TextField(
                 controller: _nameController,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   border: OutlineInputBorder(),
-                  labelText: 'Group name',
+                  labelText: l10n.groupName,
                 ),
               ),
             if (widget.contacts.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('No contacts yet. Add people from Discovery.'),
+                child: Text(l10n.noContactsYet),
               ),
             Flexible(
               child: ListView(
@@ -191,7 +193,7 @@ class _GroupDialogState extends State<_GroupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         TextButton(
           onPressed: _canSubmit
@@ -200,7 +202,7 @@ class _GroupDialogState extends State<_GroupDialog> {
                   _GroupSelection(_nameController.text.trim(), _selected),
                 )
               : null,
-          child: Text(widget.askName ? 'Create' : 'Add'),
+          child: Text(widget.askName ? l10n.create : l10n.add),
         ),
       ],
     );

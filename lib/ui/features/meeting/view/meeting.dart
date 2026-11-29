@@ -1,4 +1,5 @@
 import 'package:antenna/data/service/webrtc_service.dart';
+import 'package:antenna/l10n/app_localizations.dart';
 import 'package:antenna/ui/features/meeting/view_model/meeting_vm.dart';
 import 'package:flutter/material.dart';
 
@@ -43,6 +44,8 @@ class _MeetingState extends State<Meeting> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return StreamBuilder<CallState>(
       stream: widget._meetingViewModel.callState,
       builder: (context, snapshot) {
@@ -64,7 +67,7 @@ class _MeetingState extends State<Meeting> {
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             foregroundColor: Colors.white,
-            title: const Text('Appel'),
+            title: Text(l10n.callPageTitle),
           ),
           body: Center(
             child: Column(
@@ -86,7 +89,7 @@ class _MeetingState extends State<Meeting> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _getStateText(state),
+                  _getStateText(state, l10n),
                   style: const TextStyle(
                     color: Color(0xFFCCC8D8),
                     fontSize: 16,
@@ -110,7 +113,7 @@ class _MeetingState extends State<Meeting> {
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.all(18),
                           ),
-                          tooltip: 'Accepter',
+                          tooltip: l10n.acceptCallTooltip,
                         ),
                       ),
                     IconButton.filled(
@@ -124,7 +127,7 @@ class _MeetingState extends State<Meeting> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.all(18),
                       ),
-                      tooltip: 'Raccrocher',
+                      tooltip: l10n.endCallTooltip,
                     ),
                   ],
                 ),
@@ -136,16 +139,16 @@ class _MeetingState extends State<Meeting> {
     );
   }
 
-  String _getStateText(CallState state) {
+  String _getStateText(CallState state, AppLocalizations l10n) {
     switch (state) {
       case CallState.calling:
-        return 'Calling...';
+        return l10n.callCallingStatus;
       case CallState.ringing:
-        return 'Receiving call';
+        return l10n.callIncomingStatus;
       case CallState.accepted:
-        return 'Connected';
+        return l10n.callConnectedStatus;
       case CallState.ended:
-        return 'Call terminated';
+        return l10n.callEndedStatus;
     }
   }
 }
