@@ -147,4 +147,14 @@ class MessagesRepository {
       'messageId=$messageId, peerId=$senderId',
     );
   }
+
+  Future<void> markConversationAsRead(String conversationId) {
+    return _db.managers.messages
+        .filter(
+          (m) =>
+              m.conversationId.id.equals(conversationId) &
+              m.isRead.equals(false),
+        )
+        .update((o) => o(isRead: Value(true)));
+  }
 }

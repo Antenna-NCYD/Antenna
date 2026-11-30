@@ -32,4 +32,8 @@ class ConversationsViewModel {
 
   Future<void> leave(Conversation conversation) =>
       _conversationRepository.quitGroup(conversation);
+
+  late final Stream<Map<String, int>> _unreadCounts = _conversationRepository
+      .watchUnreadCounts();
+  Stream<Map<String, int>> watchUnreadCounts() => _unreadCounts;
 }
