@@ -1,3 +1,4 @@
+import 'package:antenna/ui/features/profile/view_models/edit_profile_vm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +6,9 @@ import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:antenna/domain/models/profile.dart';
 import 'package:antenna/l10n/app_localizations.dart';
 import 'package:antenna/ui/core/ui/locale_controller.dart';
+
+import '../../../core/themes/theme_modifier.dart';
+import '../../profile/view/edit_profile.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -16,11 +20,17 @@ class Settings extends StatefulWidget {
 class _Settings extends State<Settings> {
   // TODO: temporary values will be replaced when the page is connected.
   Future<Profile?>? _profileFuture;
-
+  late final themeNotifier = context.watch<ThemeNotifier>();
   @override
   void initState() {
     super.initState();
     _profileFuture = context.read<ProfileRepository>().getProfile();
+  }
+
+  void _refresh() {
+    setState(() {
+      _profileFuture = context.read<ProfileRepository>().getProfile();
+    });
   }
 
   bool localDiscovery = true;
@@ -59,6 +69,23 @@ class _Settings extends State<Settings> {
         return 'Français';
       default:
         return locale.toLanguageTag();
+    }
+  }
+
+  Future<void> _openEditProfile(BuildContext context) async {
+    final profileRepository = context.read<ProfileRepository>();
+
+    final updated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProfile(
+          editProfileViewModel: EditProfileViewModel(profileRepository),
+        ),
+      ),
+    );
+
+    if (updated == true && mounted) {
+      _refresh();
     }
   }
 
@@ -118,6 +145,8 @@ class _Settings extends State<Settings> {
                         ),
                         title: Text(l10n.usernameLabel),
                         subtitle: Text(profile.displayName),
+                        trailing: Icon(Icons.arrow_forward_ios_rounded),
+                        onTap: () => _openEditProfile(context),
                       ),
                       const Divider(height: 1),
                       ListTile(
@@ -167,6 +196,17 @@ class _Settings extends State<Settings> {
                     value: externalDiscovery,
                     onChanged: (value) =>
                         setState(() => externalDiscovery = value),
+                  ),
+                ],
+              ),
+              _SectionCard(
+                title: 'Color Theme',
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.nightlight_outlined),
+                    title: const Text('Dark Mode'),
+                    value: themeNotifier.isDarkMode,
+                    onChanged: (_) => themeNotifier.toggleTheme(),
                   ),
                 ],
               ),
