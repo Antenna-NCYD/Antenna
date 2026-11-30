@@ -59,6 +59,29 @@ class Home extends StatelessWidget {
     await conversationsViewModel.inviteToGroup(group, selection.peerIds);
   }
 
+  Widget? _buildTrailing(
+    BuildContext context,
+    Conversation conversation,
+    int unread,
+    AppLocalizations l10n,
+  ) {
+    final isGroup = conversation.type == ConversationType.group;
+    if (unread == 0 && !isGroup) return null;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (unread > 0) Badge.count(count: unread),
+        if (isGroup)
+          IconButton(
+            icon: const Icon(Icons.person_add),
+            tooltip: l10n.addPeople,
+            onPressed: () => _addToGroup(context, conversation),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -79,30 +102,37 @@ class Home extends StatelessWidget {
               stream: conversationsViewModel.watchConversations(),
               builder: (context, snapshot) {
                 final conversations = snapshot.data ?? const <Conversation>[];
-                return ListView.builder(
-                  padding: const EdgeInsets.only(right: 12),
-                  itemCount: conversations.length,
-                  itemBuilder: (context, index) {
-                    final conversation = conversations[index];
-                    return Dismissible(
-                      key: Key(conversation.id),
-                      onDismissed: (_) =>
-                          conversationsViewModel.leave(conversation),
-                      background: Container(color: Colors.red),
-                      child: ListTile(
-                        title: Text(
-                          conversation.name ?? conversation.destinationId,
-                        ),
-                        trailing: conversation.type == ConversationType.group
-                            ? IconButton(
-                                icon: const Icon(Icons.person_add),
-                                tooltip: l10n.addPeople,
-                                onPressed: () =>
-                                    _addToGroup(context, conversation),
-                              )
-                            : null,
-                        onTap: () => _openConversation(context, conversation),
-                      ),
+                return StreamBuilder<Map<String, int>>(
+                  stream: conversationsViewModel.watchUnreadCounts(),
+                  builder: (context, unreadSnapshot) {
+                    final unreadCounts =
+                        unreadSnapshot.data ?? const <String, int>{};
+                    return ListView.builder(
+                      padding: const EdgeInsets.only(right: 12),
+                      itemCount: conversations.length,
+                      itemBuilder: (context, index) {
+                        final conversation = conversations[index];
+                        final unread = unreadCounts[conversation.id] ?? 0;
+                        return Dismissible(
+                          key: Key(conversation.id),
+                          onDismissed: (_) =>
+                              conversationsViewModel.leave(conversation),
+                          background: Container(color: Colors.red),
+                          child: ListTile(
+                            title: Text(
+                              conversation.name ?? conversation.destinationId,
+                            ),
+                            trailing: _buildTrailing(
+                              context,
+                              conversation,
+                              unread,
+                              l10n,
+                            ),
+                            onTap: () =>
+                                _openConversation(context, conversation),
+                          ),
+                        );
+                      },
                     );
                   },
                 );

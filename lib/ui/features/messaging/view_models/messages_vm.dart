@@ -13,4 +13,7 @@ class MessagesViewModel {
   );
   Future<void> send(String text) =>
       _repository.sendMessage(conversation: conversation, content: text);
+
+  Future<void> markAsRead() =>
+      _repository.markConversationAsRead(conversation.id);
 }

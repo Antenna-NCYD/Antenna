@@ -23,6 +23,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
   final TextEditingController messageController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    widget.viewModel.markAsRead();
+  }
+
+  @override
   void dispose() {
     messageController.dispose();
     super.dispose();
