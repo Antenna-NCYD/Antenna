@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:antenna/ui/core/themes/theme_modifier.dart';
 import 'package:antenna/data/repositories/settings_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +16,94 @@ import 'data/rust/frb_generated.dart';
 import 'ui/core/ui/app_start.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/core/ui/locale_controller.dart';
+
+const Color _darkBg = Color(0xFF121212);
+const Color _darkCard = Color(0xFF1E1E1E);
+const Color _m3LightPurple = Color(0xFF6750A4);
+
+final ThemeData lightTheme = ThemeData(
+  useMaterial3: true,
+  brightness: Brightness.light,
+  scaffoldBackgroundColor: Colors.white,
+  canvasColor: Colors.white,
+  cardColor: Colors.white,
+  colorScheme: const ColorScheme.light(
+    primary: _m3LightPurple,
+    onPrimary: Colors.white,
+    secondary: _m3LightPurple,
+    onSecondary: Colors.white,
+    surface: Colors.white,
+    onSurface: Colors.black,
+    onSurfaceVariant: Colors.black54,
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: Colors.white,
+    surfaceContainer: Colors.white,
+    surfaceContainerHigh: Colors.white,
+    surfaceContainerHighest: Colors.white,
+    outline: Colors.black38,
+  ),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Colors.white,
+    foregroundColor: Colors.black,
+    surfaceTintColor: Colors.transparent,
+    titleTextStyle: TextStyle(color: Colors.black, fontSize: 18),
+    iconTheme: IconThemeData(color: Colors.black87),
+  ),
+  iconTheme: const IconThemeData(color: Colors.black54),
+  listTileTheme: const ListTileThemeData(iconColor: Colors.black54),
+  textTheme: const TextTheme().apply(
+    bodyColor: Colors.black,
+    displayColor: Colors.black,
+  ),
+  cardTheme: const CardThemeData(
+    color: Colors.white,
+    surfaceTintColor: Colors.transparent,
+  ),
+);
+
+final ThemeData darkTheme = ThemeData(
+  useMaterial3: true,
+  brightness: Brightness.dark,
+  scaffoldBackgroundColor: _darkBg,
+  canvasColor: _darkBg,
+  cardColor: _darkCard,
+  colorScheme: const ColorScheme.dark(
+    primary: _m3LightPurple,
+    onPrimary: _darkBg,
+    secondary: _m3LightPurple,
+    onSecondary: _darkBg,
+    surface: _darkBg,
+    onSurface: Colors.white,
+    onSurfaceVariant: Colors.white70,
+    surfaceContainerLowest: _darkBg,
+    surfaceContainerLow: _darkCard,
+    surfaceContainer: _darkCard,
+    surfaceContainerHigh: _darkCard,
+    surfaceContainerHighest: _darkCard,
+    outline: Colors.white24,
+  ),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: _darkCard,
+    foregroundColor: Colors.white,
+    surfaceTintColor: Colors.transparent,
+    titleTextStyle: TextStyle(
+      color: Colors.white,
+      fontSize: 18,
+      fontWeight: FontWeight.w600,
+    ),
+    iconTheme: IconThemeData(color: Colors.white),
+  ),
+  iconTheme: const IconThemeData(color: Colors.white70),
+  listTileTheme: const ListTileThemeData(iconColor: Colors.white70),
+  textTheme: const TextTheme().apply(
+    bodyColor: Colors.white,
+    displayColor: Colors.white,
+  ),
+  cardTheme: const CardThemeData(
+    color: _darkCard,
+    surfaceTintColor: Colors.transparent,
+  ),
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -101,13 +190,21 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localController = context.watch<LocaleController>();
-
-    return MaterialApp(
-      title: 'Antenna',
-      locale: localController.locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
+    return ChangeNotifierProvider<ThemeNotifier>(
+      create: (_) => ThemeNotifier(),
+      child: Consumer<ThemeNotifier>(
+        builder: (context, themeNotifier, _) {
+          return MaterialApp(
+            title: 'Antenna',
+            locale: localController.locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: lightTheme,
+            darkTheme: darkTheme,
+            themeMode: themeNotifier.isDarkMode
+                ? ThemeMode.dark
+                : ThemeMode.light,
+            /*theme: ThemeData(
         // This is the theme of your application.
         //
         // TRY THIS: Try running your application with "flutter run". You'll see
@@ -124,14 +221,17 @@ class MyApp extends StatelessWidget {
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: const Color(0xFF685BE2)),
+      ),*/
+            builder: (context, navigator) => AppStart(
+              config: config,
+              database: database,
+              antennaConfig: antennaConfig,
+              navigator: navigator,
+            ),
+            home: const AppSession(),
+          );
+        },
       ),
-      builder: (context, navigator) => AppStart(
-        config: config,
-        database: database,
-        antennaConfig: antennaConfig,
-        navigator: navigator,
-      ),
-      home: const AppSession(),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:logging/logging.dart';
 
 import '../../domain/models/profile.dart';
@@ -9,6 +10,7 @@ class ProfileRepository {
   ProfileRepository(this._db, this._antennaConfig);
 
   final AppDatabase _db;
+
   final AntennaConfig _antennaConfig;
   final Logger _logger = Logger('antenna.profile.repository');
 
@@ -29,4 +31,15 @@ class ProfileRepository {
   Future<void> deleteProfile(Profile profile) => _db.managers.profiles
       .filter((profiles) => profiles.id(profile.id))
       .delete();
+
+  Future<void> editProfileName(Profile profile, String newDisplayName) async {
+    _db.managers.profiles
+        .filter((profiles) => profiles.id(profile.id))
+        .update(
+          (o) => o(
+            displayName: Value(newDisplayName),
+            peerId: Value(profile.peerId),
+          ),
+        );
+  }
 }
