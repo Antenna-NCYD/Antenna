@@ -51,7 +51,7 @@ impl AntennaEngine {
             return;
         }
 
-        if !self.peers.is_discovery_candidate(&peer) {
+        if self.peers.is_discovery_candidate(&peer) {
             // Already dialing / waiting for the identify of this peer.
             return;
         }
@@ -60,6 +60,8 @@ impl AntennaEngine {
             // Identify will (or already did) classify it.
             return;
         }
+
+        self.peers.add_discovery_candidate(peer);
 
         tracing::debug!("Dialing DHT provider peer={}", peer);
         let opts = DialOpts::peer_id(peer)

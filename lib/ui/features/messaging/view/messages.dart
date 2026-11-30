@@ -1,6 +1,7 @@
+import 'package:antenna/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
 import 'package:antenna/domain/models/message.dart';
 import 'package:antenna/ui/features/messaging/view_models/messages_vm.dart';
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/meeting_repository.dart';
@@ -20,6 +21,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
   static const int maxMessageLength = 10000;
 
   final TextEditingController messageController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.viewModel.markAsRead();
+  }
 
   @override
   void dispose() {
@@ -46,6 +53,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
+        final l10n = AppLocalizations.of(dialogContext);
+
         return AlertDialog(
           content: Text(message, textAlign: TextAlign.center),
           actions: [
@@ -67,7 +76,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   return Colors.blue;
                 }),
               ),
-              child: const Text('Close'),
+              child: Text(l10n.closeButtonLabel),
             ),
           ],
         );
@@ -76,14 +85,15 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Future<void> sendMessage() async {
+    final l10n = AppLocalizations.of(context);
     final text = messageController.text.trim();
 
     if (text.isEmpty) {
-      await showError("Message can't be empty");
+      await showError(l10n.messageEmptyError);
       return;
     }
     if (text.length > maxMessageLength) {
-      await showError('Message is too long');
+      await showError(l10n.messageTooLongError);
       return;
     }
 
@@ -93,6 +103,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final conversation = widget.viewModel.conversation;
     return Scaffold(
       appBar: AppBar(
@@ -113,7 +124,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     }
                   },
                   icon: const Icon(Icons.call, size: 28),
-                  tooltip: 'Call',
+                  tooltip: l10n.callTooltip,
                 )
               : null,
         ],
@@ -128,6 +139,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Widget buildMessages() {
+    final l10n = AppLocalizations.of(context);
     return StreamBuilder<List<Message>>(
       stream: widget.viewModel.messages,
       builder: (context, snapshot) {
@@ -137,7 +149,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         if (messages.isEmpty) {
-          return const Center(child: Text('No message yet'));
+          return Center(child: Text(l10n.noMessagesYet));
         }
 
         return ListView.builder(
@@ -182,6 +194,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Widget buildTextField() {
+    final l10n = AppLocalizations.of(context);
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -196,8 +210,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => sendMessage(),
-                decoration: const InputDecoration(
-                  hintText: 'Write your message...',
+                decoration: InputDecoration(
+                  hintText: l10n.messageInputHint,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -205,7 +219,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
             IconButton(
               onPressed: sendMessage,
               icon: const Icon(Icons.send),
-              tooltip: 'Envoyer',
+              tooltip: l10n.sendMessageTooltip,
             ),
           ],
         ),

@@ -1,17 +1,22 @@
 import 'dart:io';
 
 import 'package:antenna/ui/core/themes/theme_modifier.dart';
+import 'package:antenna/data/repositories/settings_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'config/environment.dart';
 import 'config/logging.dart';
 import 'data/service/database/app_database.dart';
 import 'data/rust/api/antenna_config.dart';
 import 'data/rust/frb_generated.dart';
 import 'ui/core/ui/app_start.dart';
+import 'l10n/app_localizations.dart';
+import 'ui/core/ui/locale_controller.dart';
 
 const Color _darkBg = Color(0xFF121212);
 const Color _darkCard = Color(0xFF1E1E1E);
@@ -113,9 +118,11 @@ Future<void> main() async {
   }
   setupLogging();
   if (!kDebugMode) {
-    ErrorWidget.builder = (details) => const Center(
-      child: Text('Something went wrong', textDirection: TextDirection.ltr),
+    final englishL10n = await AppLocalizations.delegate.load(
+      const Locale('en'),
     );
+
+    configureErrorWidget(englishL10n.unexpectedErrorMessage);
   }
   Logger('antenna.AppBootstrapper').info(
     'App starting (${kReleaseMode ? 'release' : 'debug'}, ${defaultTargetPlatform.name})',
@@ -128,9 +135,44 @@ Future<void> main() async {
 
   final antennaConfig = AntennaConfig(appDataDir: appDataDir.path);
 
+  final settingsRepository = SettingsRepository(SharedPreferencesAsync());
+
+  Locale initialLocale = const Locale('en');
+
+  try {
+    final languageCode = await settingsRepository.getLanguageCode();
+
+    if (languageCode != null) {
+      final savedLocale = Locale(languageCode);
+
+      if (AppLocalizations.supportedLocales.contains(savedLocale)) {
+        initialLocale = savedLocale;
+      }
+    }
+  } catch (error, stackTrace) {
+    Logger('antenna.locale.startup').warning(
+      'Failed to load the app language preference; using English',
+      error,
+      stackTrace,
+    );
+  }
+
   runApp(
-    MyApp(config: config, database: database, antennaConfig: antennaConfig),
+    ChangeNotifierProvider(
+      create: (_) =>
+          LocaleController(settingsRepository, initialLocale: initialLocale),
+      child: MyApp(
+        config: config,
+        database: database,
+        antennaConfig: antennaConfig,
+      ),
+    ),
   );
+}
+
+void configureErrorWidget(String message) {
+  ErrorWidget.builder = (details) =>
+      Center(child: Text(message, textDirection: TextDirection.ltr));
 }
 
 class MyApp extends StatelessWidget {
@@ -154,6 +196,9 @@ class MyApp extends StatelessWidget {
         builder: (context, themeNotifier, _) {
           return MaterialApp(
             title: 'Antenna',
+            locale: localController.locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: lightTheme,
             darkTheme: darkTheme,
             themeMode: themeNotifier.isDarkMode

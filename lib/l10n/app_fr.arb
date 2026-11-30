@@ -1,0 +1,84 @@
+{
+  "@@locale": "fr",
+  "settingsTitle": "Paramètres",
+  "languageSaveError": "Impossible d’enregistrer la langue choisie. Veuillez réessayer.",
+  "profileSectionTitle": "Profil",
+  "profileLoadError": "Impossible de charger ce profil",
+  "usernameLabel": "Nom d’utilisateur",
+  "peerIdLabel": "Identifiant (peer_id)",
+  "copyPeerIdTooltip": "Copier l’identifiant de pair",
+  "peerIdCopiedMessage": "Identifiant de pair copié",
+  "discoverySectionTitle": "Découverte",
+  "localDiscoveryTitle": "Découverte locale",
+  "localDiscoverySubtitle": "Trouver les appareils sur le même réseau",
+  "externalDiscoveryTitle": "Découverte externe",
+  "externalDiscoverySubtitle": "Trouver des pairs sur Internet",
+  "inputOutputSectionTitle": "Entrée / Sortie",
+  "microphoneLabel": "Microphone",
+  "speakerLabel": "Haut-parleur",
+  "defaultMicrophoneOption": "Microphone par défaut",
+  "headsetMicrophoneOption": "Microphone de casque",
+  "defaultSpeakerOption": "Haut-parleur par défaut",
+  "headphonesOption": "Écouteurs",
+  "languageSectionTitle": "Langue",
+  "languageLabel": "Langue",
+
+  "contactsPageTitle": "Contacts",
+  "contactsSectionTitle": "Contacts",
+  "groupsSectionTitle": "Groupes",
+  "contactPopupContent": "Choisissez ce qui vous voulez faire svp.",
+  "callTooltip": "Appeler",
+  "addContactTooltip": "Ajouter un contact",
+  "messageTooltip": "Message",
+  "closeButtonLabel": "Fermer",
+
+  "discoveryPageTitle": "Découverte",
+  "searchPeopleHint": "Rechercher des personnes...",
+  "noPeopleFoundMessage": "Aucune personne trouvée.",
+  "createGroupLabel": "Créer un groupe",
+  "addToGroupLabel": "Ajouter à un groupe",
+  "selectGroupsLabel": "Sélectionner un ou plusieurs groupes",
+  "groupNameLabel": "Nom du groupe",
+  "openConversationError": "Impossible d’ouvrir la conversation : identité locale introuvable.",
+  "contactAddedMessage": "{name} a été ajouté à vos contacts",
+  "@contactAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+  "createProfilePageTitle": "Créez votre profil",
+  "displayNameLabel": "Nom affiché",
+  "createProfileButtonLabel": "Créer le profil",
+
+  "navigationHomeLabel": "Accueil",
+  "navigationDiscoveryLabel": "Découverte",
+  "navigationSettingsLabel": "Paramètres",
+
+  "callPageTitle": "Appel",
+  "callCallingStatus": "Appel en cours...",
+  "callIncomingStatus": "Appel entrant",
+  "callConnectedStatus": "Connecté",
+  "callEndedStatus": "Appel terminé",
+  "acceptCallTooltip": "Accepter l’appel",
+  "endCallTooltip": "Raccrocher",
+
+  "messageEmptyError": "Le message ne peut pas être vide.",
+  "messageTooLongError": "Le message est trop long.",
+  "messageSendError": "Impossible d’envoyer le message. Veuillez réessayer.",
+  "noMessagesYet": "Aucun message pour le moment",
+  "messageInputHint": "Écrivez votre message...",
+  "sendMessageTooltip": "Envoyer",
+
+  "unexpectedErrorMessage": "Une erreur est survenue.",
+  "homeTitle": "Conversation",
+  "newGroupTooltip": "Nouveau groupe",
+  "addPeople": "Ajouter des personnes",
+  "groupName": "Nom du groupe",
+  "noContactsYet": "Aucun contact pour l’instant. Ajoutez des personnes depuis Découverte.",
+  "cancel": "Annuler",
+  "create": "Créer",
+  "add": "Ajouter"
+}

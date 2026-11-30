@@ -22,7 +22,7 @@ use std::time::{Duration, Instant};
 // };
 
 pub const ANTENNA_PROTOCOL: &str = "/antenna/1.0.0";
-pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
+pub const IPFS: &[&str] = if cfg!(not(feature = "end_to_end_tests")) {
     &[
         "/dnsaddr/bootstrap.libp2p.io",
         "/dns4/sing-1.bootstrap.ipni.io/udp/4001/quic-v1",
@@ -46,6 +46,7 @@ pub const IPFS: &[&str] = if cfg!(not(feature = "dht_integration_tests")) {
     ]
 };
 
+#[flutter_rust_bridge::frb(ignore)]
 #[derive(NetworkBehaviour)]
 pub struct AntennaBehaviour {
     //pub connection_limits: connection_limits::Behaviour,
@@ -124,11 +125,7 @@ impl AntennaBehaviour {
     }
 
     pub fn make_kademlia(local_peer_id: &PeerId) -> kad::Behaviour<MemoryStore> {
-        let mut kad_config = kad::Config::new(if cfg!(not(feature = "dht_integration_tests")) {
-            kad::PROTOCOL_NAME
-        } else {
-            StreamProtocol::new("/ipfs/lan/kad/1.0.0")
-        });
+        let mut kad_config = kad::Config::new(Self::kad_protocol_name());
         // Fewer parallel dials per query, and no automatic bootstrap every 5 minutes.
         // The engine bootstraps once by itself.
         if let Some(parallelism) = NonZeroUsize::new(2) {
@@ -145,6 +142,14 @@ impl AntennaBehaviour {
         kademlia.set_mode(Some(kad::Mode::Client));
 
         kademlia
+    }
+
+    fn kad_protocol_name() -> StreamProtocol {
+        if cfg!(not(feature = "end_to_end_tests")) {
+            kad::PROTOCOL_NAME
+        } else {
+            StreamProtocol::new("/ipfs/lan/kad/1.0.0")
+        }
     }
 
     pub fn make_relay_server(

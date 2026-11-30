@@ -11,7 +11,6 @@ impl AntennaEngine {
         &mut self,
         channel: ResponseChannel<AntennaSignalingResponse>,
     ) {
-        // TODO : One day, should be able to tell if they already acquainted themselves before (are friends, friend of a friend, etc)
         let response = match self.profile.current() {
             Some(profile) => AntennaSignalingResponse::ProfileAvailable { profile },
             None => AntennaSignalingResponse::ProfileUnavailable,

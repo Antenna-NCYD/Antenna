@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../view_models/create_profile_vm.dart';
 
 class CreateProfile extends StatefulWidget {
@@ -35,8 +36,10 @@ class _CreateProfile extends State<CreateProfile> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Create your profile')),
+      appBar: AppBar(title: Text(l10n.createProfilePageTitle)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: ListenableBuilder(
@@ -49,9 +52,9 @@ class _CreateProfile extends State<CreateProfile> {
               children: [
                 TextField(
                   controller: _displayNameController,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     border: OutlineInputBorder(),
-                    labelText: 'Display name',
+                    labelText: l10n.displayNameLabel,
                   ),
                   enabled: !viewModel.isSaving,
                   onSubmitted: (_) => _submit(),
@@ -59,7 +62,7 @@ class _CreateProfile extends State<CreateProfile> {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: viewModel.isSaving ? null : _submit,
-                  child: const Text('Create profile'),
+                  child: Text(l10n.createProfileButtonLabel),
                 ),
               ],
             );

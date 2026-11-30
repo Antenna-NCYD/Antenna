@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../domain/models/antenna_commands.g.dart';
 import '../../domain/models/antenna_events.g.dart';
 import '../../domain/models/conversation.dart';
+import '../../domain/models/message.dart';
 import '../service/database/app_database.dart';
 import '../service/network_service.dart';
 
@@ -190,5 +191,25 @@ class ConversationRepository {
       Namespace.url.value,
       'antenna:private:${peers[0]}:${peers[1]}',
     );
+  }
+
+  Stream<Map<String, int>> watchUnreadCounts() {
+    final count = _db.messages.id.count();
+    final query = _db.selectOnly(_db.messages)
+      ..addColumns([_db.messages.conversationId, count])
+      ..where(
+        _db.messages.isRead.equals(false) &
+            _db.messages.status.equalsValue(MessageStatus.received),
+      )
+      ..groupBy([_db.messages.conversationId]);
+
+    return query.watch().map((rows) {
+      final unreadCounts = <String, int>{};
+      for (final row in rows) {
+        final conversationId = row.read(_db.messages.conversationId)!;
+        unreadCounts[conversationId] = row.read(count) ?? 0;
+      }
+      return unreadCounts;
+    });
   }
 }

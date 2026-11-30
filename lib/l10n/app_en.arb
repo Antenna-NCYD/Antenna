@@ -1,0 +1,270 @@
+{
+  "@@locale": "en",
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings page."
+  },
+  "languageSaveError": "Could not save the language preference. Please try again.",
+  "@languageSaveError": {
+    "description": "Message shown when saving the selected app language fails."
+  },
+
+  "profileSectionTitle": "Profile",
+  "@profileSectionTitle": {
+    "description": "Title of the profile section in Settings."
+  },
+  "profileLoadError": "Unable to load this profile",
+  "@profileLoadError": {
+    "description": "Message shown when the local profile cannot be loaded."
+  },
+  "usernameLabel": "Username",
+  "@usernameLabel": {
+    "description": "Label for the local user display name."
+  },
+  "peerIdLabel": "Identifier (peer_id)",
+  "@peerIdLabel": {
+    "description": "Label for the local peer identifier."
+  },
+  "copyPeerIdTooltip": "Copy peer ID",
+  "@copyPeerIdTooltip": {
+    "description": "Tooltip for the button that copies the peer ID."
+  },
+  "peerIdCopiedMessage": "Peer ID copied",
+  "@peerIdCopiedMessage": {
+    "description": "Confirmation message shown after copying the peer ID."
+  },
+
+  "discoverySectionTitle": "Discovery",
+  "@discoverySectionTitle": {
+    "description": "Title of the discovery section in Settings."
+  },
+  "localDiscoveryTitle": "Local discovery",
+  "@localDiscoveryTitle": {
+    "description": "Title of the local discovery option."
+  },
+  "localDiscoverySubtitle": "Find devices on the same network",
+  "@localDiscoverySubtitle": {
+    "description": "Description of the local discovery option."
+  },
+  "externalDiscoveryTitle": "External discovery",
+  "@externalDiscoveryTitle": {
+    "description": "Title of the external discovery option."
+  },
+  "externalDiscoverySubtitle": "Find peers over the Internet",
+  "@externalDiscoverySubtitle": {
+    "description": "Description of the external discovery option."
+  },
+
+  "inputOutputSectionTitle": "Input / Output",
+  "@inputOutputSectionTitle": {
+    "description": "Title of the audio input and output section in Settings."
+  },
+
+  "microphoneLabel": "Microphone",
+  "@microphoneLabel": {
+    "description": "Label for the microphone selection."
+  },
+  "speakerLabel": "Speaker",
+  "@speakerLabel": {
+    "description": "Label for the speaker selection."
+  },
+  "defaultMicrophoneOption": "Default microphone",
+  "@defaultMicrophoneOption": {
+    "description": "Option to use the default microphone."
+  },
+  "headsetMicrophoneOption": "Headset microphone",
+  "@headsetMicrophoneOption": {
+    "description": "Option to use a headset microphone."
+  },
+  "defaultSpeakerOption": "Default speaker",
+  "@defaultSpeakerOption": {
+    "description": "Option to use the default speaker."
+  },
+  "headphonesOption": "Headphones",
+  "@headphonesOption": {
+    "description": "Option to use headphones."
+  },
+
+  "languageSectionTitle": "Language",
+  "@languageSectionTitle": {
+    "description": "Title of the language section in Settings."
+  },
+  "languageLabel": "Language",
+  "@languageLabel": {
+    "description": "Label for the language selection."
+  },
+
+
+  "contactsPageTitle": "Contacts",
+  "@contactsPageTitle": {
+    "description": "Title of the Home page."
+  },
+  "contactsSectionTitle": "Contacts",
+  "@contactsSectionTitle": {
+    "description": "Title of the contacts list."
+  },
+  "groupsSectionTitle": "Groups",
+  "@groupsSectionTitle": {
+    "description": "Title of the groups list."
+  },
+  "contactPopupContent": "Choose what you want to do.",
+  "@contactPopupContent": {
+    "description": "Temporary content shown in the contact pop-up window."
+  },
+  "callTooltip": "Call",
+  "@callTooltip": {
+    "description": "Tooltip for the call button."
+  },
+  "addContactTooltip": "Add contact",
+  "@addContactTooltip": {
+    "description": "Tooltip for the add contact button."
+  },
+  "messageTooltip": "Message",
+  "@messageTooltip": {
+    "description": "Tooltip for the message button."
+  },
+  "closeButtonLabel": "Close",
+  "@closeButtonLabel": {
+    "description": "Label for the button that closes the contact pop-up window."
+  },
+  "homeTitle": "Conversation",
+  "newGroupTooltip": "New group",
+  "addPeople": "Add people",
+  "groupName": "Group name",
+  "noContactsYet": "No contacts yet. Add people from Discovery.",
+  "cancel": "Cancel",
+  "create": "Create",
+  "add": "Add",
+
+
+
+  "discoveryPageTitle": "Discovery",
+  "@discoveryPageTitle": {
+    "description": "Title of the Discovery page."
+  },
+  "searchPeopleHint": "Search people...",
+  "@searchPeopleHint": {
+    "description": "Hint shown in the people search bar."
+  },
+  "noPeopleFoundMessage": "No people found.",
+  "@noPeopleFoundMessage": {
+    "description": "Message shown when no people match the search."
+  },
+  "createGroupLabel": "Create group",
+  "@createGroupLabel": {
+    "description": "Label for the action that creates a group."
+  },
+  "addToGroupLabel": "Add to group",
+  "@addToGroupLabel": {
+    "description": "Label for the action that adds a peer to a group."
+  },
+  "selectGroupsLabel": "Select group(s)",
+  "@selectGroupsLabel": {
+    "description": "Title of the dialog used to select groups for a peer."
+  },
+  "groupNameLabel": "Group name",
+  "@groupNameLabel": {
+    "description": "Label for the field used to enter a group name."
+  },
+  "openConversationError": "Unable to open the conversation : local identity not found.",
+  "@openConversationError": {
+    "description": "Error shown when the local identity cannot be found before opening a conversation."
+  },
+  "contactAddedMessage": "{name} added to your contacts",
+  "@contactAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+
+  "createProfilePageTitle": "Create your profile",
+  "@createProfilePageTitle": {
+    "description": "Title of the profile creation page."
+  },
+  "displayNameLabel": "Display name",
+  "@displayNameLabel": {
+    "description": "Label for the display name field on the profile creation page."
+  },
+  "createProfileButtonLabel": "Create profile",
+  "@createProfileButtonLabel": {
+    "description": "Label for the button that creates the local profile."
+  },
+
+
+  "navigationHomeLabel": "Home",
+  "@navigationHomeLabel": {
+    "description": "Label for the Home page in the navigation menu."
+  },
+  "navigationDiscoveryLabel": "Discovery",
+  "@navigationDiscoveryLabel": {
+    "description": "Label for the Discovery page in the navigation menu."
+  },
+  "navigationSettingsLabel": "Settings",
+  "@navigationSettingsLabel": {
+    "description": "Label for the Settings page in the navigation menu."
+  },
+
+
+  "callPageTitle": "Call",
+  "@callPageTitle": {
+    "description": "Title of the call screen."
+  },
+  "callCallingStatus": "Calling...",
+  "@callCallingStatus": {
+    "description": "Status shown while placing an outgoing call."
+  },
+  "callIncomingStatus": "Receiving call",
+  "@callIncomingStatus": {
+    "description": "Status shown when receiving an incoming call."
+  },
+  "callConnectedStatus": "Connected",
+  "@callConnectedStatus": {
+    "description": "Status shown when the call is connected."
+  },
+  "callEndedStatus": "Call terminated",
+  "@callEndedStatus": {
+    "description": "Status shown when the call has ended."
+  },
+  "acceptCallTooltip": "Accept call",
+  "@acceptCallTooltip": {
+    "description": "Tooltip for the button that accepts an incoming call."
+  },
+  "endCallTooltip": "Hang up",
+  "@endCallTooltip": {
+    "description": "Tooltip for the button that ends the call."
+  },
+
+
+  "messageEmptyError": "Message can't be empty",
+  "@messageEmptyError": {
+    "description": "Error shown when attempting to send an empty message."
+  },
+  "messageTooLongError": "Message is too long",
+  "@messageTooLongError": {
+    "description": "Error shown when a message exceeds the allowed length."
+  },
+  "messageSendError": "Unable to send message. Try again!",
+  "@messageSendError": {
+    "description": "Error shown when sending a message fails."
+  },
+  "noMessagesYet": "No message yet",
+  "@noMessagesYet": {
+    "description": "Message shown when the conversation has no messages."
+  },
+  "messageInputHint": "Write your message...",
+  "@messageInputHint": {
+    "description": "Hint shown in the message input field."
+  },
+  "sendMessageTooltip": "Send",
+  "@sendMessageTooltip": {
+    "description": "Tooltip for the button that sends a message."
+  },
+
+  "unexpectedErrorMessage": "Something went wrong",
+  "@unexpectedErrorMessage": {
+    "description": "Fallback message displayed when building a widget fails."
+  }
+}
