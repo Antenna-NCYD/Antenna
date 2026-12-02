@@ -1,38 +1,41 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../view_models/create_profile_vm.dart';
+import '../../../core/themes/app_spacing.dart';
+import '../view_models/create_profile_view_model.dart';
 
-class CreateProfile extends StatefulWidget {
-  const CreateProfile({
+class CreateProfileScreen extends StatefulWidget {
+  const CreateProfileScreen({
     super.key,
-    required this.createProfileViewModel,
+    required this.viewModel,
     required this.onProfileCreated,
   });
 
-  final CreateProfileViewModel createProfileViewModel;
+  final CreateProfileViewModel viewModel;
   final VoidCallback onProfileCreated;
 
   @override
-  State<CreateProfile> createState() => _CreateProfile();
+  State<CreateProfileScreen> createState() => _CreateProfileScreenState();
 }
 
-class _CreateProfile extends State<CreateProfile> {
+class _CreateProfileScreenState extends State<CreateProfileScreen> {
   final TextEditingController _displayNameController = TextEditingController();
 
   @override
   void dispose() {
     _displayNameController.dispose();
-    widget.createProfileViewModel.dispose();
+    widget.viewModel.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    final created = await widget.createProfileViewModel.createProfile(
+    final created = await widget.viewModel.createProfile(
       _displayNameController.text,
     );
     if (created) widget.onProfileCreated();
   }
+
+  void _submitFromKeyboard(String _) => _submit();
 
   @override
   Widget build(BuildContext context) {
@@ -41,27 +44,27 @@ class _CreateProfile extends State<CreateProfile> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.createProfilePageTitle)),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.medium),
         child: ListenableBuilder(
-          listenable: widget.createProfileViewModel,
+          listenable: widget.viewModel,
           builder: (context, _) {
-            final viewModel = widget.createProfileViewModel;
+            final isSaving = widget.viewModel.isSaving;
 
             return Column(
+              spacing: AppSpacing.medium,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: _displayNameController,
                   decoration: InputDecoration(
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                     labelText: l10n.displayNameLabel,
                   ),
-                  enabled: !viewModel.isSaving,
-                  onSubmitted: (_) => _submit(),
+                  enabled: !isSaving,
+                  onSubmitted: _submitFromKeyboard,
                 ),
-                const SizedBox(height: 16),
                 FilledButton(
-                  onPressed: viewModel.isSaving ? null : _submit,
+                  onPressed: isSaving ? null : _submit,
                   child: Text(l10n.createProfileButtonLabel),
                 ),
               ],

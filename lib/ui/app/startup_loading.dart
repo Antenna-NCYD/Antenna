@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/themes/app_assets.dart';
+import '../core/themes/app_colors.dart';
+import '../core/themes/app_sizes.dart';
+
 class StartupLoading extends StatelessWidget {
   const StartupLoading({super.key});
 
@@ -8,12 +12,12 @@ class StartupLoading extends StatelessWidget {
     final isDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return Scaffold(
       backgroundColor: isDark
-          ? const Color(0xFF1E1E1E)
-          : const Color(0xFFFDFBFF),
+          ? AppColors.startupBackgroundDark
+          : AppColors.startupBackgroundLight,
       body: const Center(
         child: Image(
-          image: AssetImage('assets/brand/logo_horizontal.png'),
-          width: 260,
+          image: AssetImage(AppAssets.logoHorizontal),
+          width: AppSizes.logoWidth,
         ),
       ),
     );

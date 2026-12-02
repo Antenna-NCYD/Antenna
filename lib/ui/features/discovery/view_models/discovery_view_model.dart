@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:similarity/similarity.dart';
 
 import '../../../../data/model/discovered_peer.dart';
 import '../../../../data/repositories/contacts_repository.dart';
@@ -18,7 +19,37 @@ class DiscoveryViewModel extends ChangeNotifier {
   final ConversationRepository _conversationRepository;
   final ContactsRepository _contactsRepository;
 
-  List<DiscoveredPeer> get peers => _discoveryRepository.discoveredPeers;
+  static const int longQueryLength = 6;
+  static const int maxErrorsLongQuery = 2;
+  static const int maxErrorsShortQuery = 1;
+  static final RegExp _whitespace = RegExp(r'\s+');
+
+  String _searchQuery = '';
+
+  List<DiscoveredPeer> get peers => _discoveryRepository.discoveredPeers
+      .where((peer) => _matchesSearch(peer.label))
+      .toList();
+
+  void search(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  bool _matchesSearch(String label) {
+    final query = _searchQuery.toLowerCase().trim();
+    if (query.isEmpty) return true;
+
+    final name = label.toLowerCase().trim();
+    if (name.contains(query)) return true;
+
+    final maxErrors = query.length >= longQueryLength
+        ? maxErrorsLongQuery
+        : maxErrorsShortQuery;
+
+    return name
+        .split(_whitespace)
+        .any((word) => dLStringDistance(word, query) <= maxErrors);
+  }
 
   Future<void> addContact({
     required String peerId,

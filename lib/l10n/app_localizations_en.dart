@@ -73,6 +73,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSectionTitle => 'Language';
 
   @override
+  String get languageName => 'English';
+
+  @override
   String get languageLabel => 'Language';
 
   @override
@@ -209,6 +212,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendMessageTooltip => 'Send';
+
+  @override
+  String get colorThemeSectionTitle => 'Color Theme';
+
+  @override
+  String get darkModeTitle => 'Dark Mode';
+
+  @override
+  String get editProfilePageTitle => 'Edit your profile';
+
+  @override
+  String get saveChangesButtonLabel => 'Save changes';
+
+  @override
+  String get profileUpdatedMessage => 'Profile updated';
+
+  @override
+  String errorWithDetailsMessage(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get noProfileFound => 'No profile found.';
 
   @override
   String get unexpectedErrorMessage => 'Something went wrong';
