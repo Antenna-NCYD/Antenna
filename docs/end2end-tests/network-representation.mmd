@@ -1,0 +1,48 @@
+---
+config:
+  theme: default
+  look: classic
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: NETWORK_SIMPLEX
+---
+flowchart TB
+    WAN["ISP / Internet"] <--> Router
+
+    subgraph LAN
+        Router <--> Mac["macOS GitLab Agent"]
+        Router <--> vlan["Server's VLAN"]
+
+        subgraph Server
+            vlan <--> Windows["Windows GitLab Agent"]
+            vlan <--> dht["Local DHT Server"]
+            vlan <--> Linux["Linux GitLab Agent<br/>(Orchestrator)"]
+
+            subgraph Net10 ["Test Subnetwork 10"]
+                alpha["Test agent alpha"] -->|"Default GW"| openwrt01["openwrt 01"]
+                alpha -.->|"Discovery<br/>via DHT"| openwrt01
+            end
+            subgraph Net20 ["Test Subnetwork 20"]
+                beta["Test agent beta"] -->|"Default GW"| openwrt02["openwrt 02"]
+                beta -.->|"Discovery<br/>via DHT"| openwrt02
+            end
+            subgraph Net30 ["Test Subnetwork 30"]
+                gamma["Test agent gamma"] -->|"Default GW"| openwrt03["openwrt 03"]
+                gamma -.->|"Discovery<br/>via DHT"| openwrt03
+            end
+            subgraph Net40 ["Test Subnetwork 40"]
+                epsilon["Test agent epsilon"] -->|"Default GW"| openwrt04["openwrt 04"]
+                epsilon -.->|"Discovery<br/>via DHT"| openwrt04
+            end
+            subgraph Net50 ["Test Subnetwork 50"]
+                delta["Test agent delta"] -->|"Default GW"| openwrt05["openwrt 05"]
+                delta -.->|"Discovery<br/>via DHT"| openwrt05
+            end
+
+            vlan <--> openwrt01 & openwrt02 & openwrt03 & openwrt04 & openwrt05
+            Linux -.->|"Direct SSH"| alpha & beta & gamma & epsilon & delta
+
+            openwrt01 & openwrt02 & openwrt03 & openwrt04 & openwrt05 -.->|"Discovery<br/>via DHT"| dht
+        end
+    end
