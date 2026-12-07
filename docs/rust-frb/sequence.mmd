@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant D as Dart
+    participant A as Rust api
+    participant E as Moteur Rust
+
+    Note over D,A: RustLib.init() charge la bibliothèque
+
+    rect rgba(128, 128, 128, 0.1)
+        Note over D,E: Démarrage
+        D->>A: await AntennaEngineHandle.start(..., events)
+        A->>E: tokio::spawn
+        A-->>D: handle, ou exception
+    end
+
+    rect rgba(128, 128, 128, 0.1)
+        Note over D,E: Commande : Dart vers Rust
+        D->>A: await handle.sendCommand(commande)
+        A->>E: canal mpsc
+        E-->>A: Result par canal oneshot
+        A-->>D: succès, ou exception
+    end
+
+    rect rgba(128, 128, 128, 0.1)
+        Note over D,E: Événement : Rust vers Dart, à tout moment
+        E-->>D: events.add(événement) dans un Stream
+    end
