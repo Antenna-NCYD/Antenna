@@ -1,0 +1,31 @@
+---
+config:
+  theme: default
+  look: classic
+---
+
+flowchart LR
+    subgraph FlutterA["Flutter (Alice)"]
+        RepoA["MessagesRepository"]
+        NSA["NetworkService"]
+    end
+    subgraph RustA["Rust (Alice)"]
+        EngA["Moteur"]
+    end
+    subgraph RustB["Rust (Bob)"]
+        EngB["Moteur"]
+    end
+    subgraph FlutterB["Flutter (Bob)"]
+        NSB["NetworkService"]
+        RepoB["MessagesRepository"]
+    end
+
+    RepoA -->|"SendPrivateMessageCommand"| NSA
+    NSA -->|"sendCommand (pont Dart-Rust avec flutter_rust_bridge)"| EngA
+    EngA -->|"requête PrivateMessage"| EngB
+    EngB -->|"réponse PrivateMessageAcknowledged"| EngA
+    EngB -->|"événement PrivateMessageReceived"| NSB
+    NSB -->|"on(PrivateMessageReceivedEvent)"| RepoB
+    EngA -.->|"événement PrivateMessageAcknowledged"| NSA
+    EngA -.->|"événement OutboundFailure"| NSA
+    NSA -.->|"aucun abonné"| RepoA
