@@ -1,0 +1,20 @@
+---
+config:
+  theme: default
+  look: classic
+---
+sequenceDiagram
+    participant Alice
+    participant Bob
+
+    Alice->>Bob: IceCandidate
+    Alice->>Bob: CallOffer
+    Bob-->>Alice: ReceivedCallAndRinging
+
+    Bob->>Alice: IceCandidate
+    Bob->>Alice: CallAccepted
+
+    rect rgb(220, 238, 255)
+        Note over Alice,Bob: Alice ends call
+        Alice->>Bob: CallEnded
+    end
