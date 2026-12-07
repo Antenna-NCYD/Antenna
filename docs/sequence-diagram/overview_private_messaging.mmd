@@ -1,0 +1,30 @@
+---
+config:
+  theme: default
+  look: classic
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: NETWORK_SIMPLEX
+---
+sequenceDiagram
+    participant Alice
+    participant Bob
+
+    Note over Alice: Découvre Bob<br/>(PeerDiscovered, ProfileAcquired)
+    Note over Bob: Découvre Alice<br/>(PeerDiscovered, ProfileAcquired)
+
+    Note over Alice: AddToContacts (Bob)<br/>crée la conversation privée
+    Note over Bob: AddToContacts (Alice)<br/>crée la conversation privée
+
+    Note over Alice: Écrit un message<br/>(affiché tout de suite)
+    Alice->>Bob: SendPrivateMessage
+    Note over Bob: PrivateMessageReceived<br/>(message affiché)
+    Bob-->>Alice: PrivateMessageAcknowledged
+    Note over Alice: Accusé reçu par le moteur<br/>(statut pas encore mis à jour)
+
+    Note over Bob: Répond à Alice
+    Bob->>Alice: SendPrivateMessage
+    Note over Alice: PrivateMessageReceived<br/>(message affiché)
+    Alice-->>Bob: PrivateMessageAcknowledged
+    Note over Bob: Accusé reçu par le moteur<br/>(statut pas encore mis à jour)
