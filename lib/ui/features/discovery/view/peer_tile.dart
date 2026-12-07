@@ -15,6 +15,16 @@ class PeerTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return ListTile(
+      // Discovery indicator
+      leading: Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: peer.connectionStatusColor
+        ),
+      ),
+
       title: Text(peer.label),
       trailing: IconButton(
         onPressed: onAddContact,
