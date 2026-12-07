@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get languageSectionTitle;
 
+  /// Name of this language, written in this language. Shown in the language picker.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageName;
+
   /// Label for the language selection.
   ///
   /// In en, this message translates to:
@@ -493,6 +499,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send'**
   String get sendMessageTooltip;
+
+  /// Title of the color theme section in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Color Theme'**
+  String get colorThemeSectionTitle;
+
+  /// Title of the dark mode switch in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Mode'**
+  String get darkModeTitle;
+
+  /// Title of the edit profile page.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your profile'**
+  String get editProfilePageTitle;
+
+  /// Label of the button that saves the profile changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChangesButtonLabel;
+
+  /// Message shown after the profile was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdatedMessage;
+
+  /// Message shown when loading fails, with the error details.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String errorWithDetailsMessage(String error);
+
+  /// Message shown when no local profile exists.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile found.'**
+  String get noProfileFound;
 
   /// Fallback message displayed when building a widget fails.
   ///

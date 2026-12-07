@@ -89,6 +89,10 @@
   "@languageSectionTitle": {
     "description": "Title of the language section in Settings."
   },
+  "languageName": "English",
+  "@languageName": {
+    "description": "Name of this language, written in this language. Shown in the language picker."
+  },
   "languageLabel": "Language",
   "@languageLabel": {
     "description": "Label for the language selection."
@@ -261,6 +265,40 @@
   "sendMessageTooltip": "Send",
   "@sendMessageTooltip": {
     "description": "Tooltip for the button that sends a message."
+  },
+
+  "colorThemeSectionTitle": "Color Theme",
+  "@colorThemeSectionTitle": {
+    "description": "Title of the color theme section in Settings."
+  },
+  "darkModeTitle": "Dark Mode",
+  "@darkModeTitle": {
+    "description": "Title of the dark mode switch in Settings."
+  },
+  "editProfilePageTitle": "Edit your profile",
+  "@editProfilePageTitle": {
+    "description": "Title of the edit profile page."
+  },
+  "saveChangesButtonLabel": "Save changes",
+  "@saveChangesButtonLabel": {
+    "description": "Label of the button that saves the profile changes."
+  },
+  "profileUpdatedMessage": "Profile updated",
+  "@profileUpdatedMessage": {
+    "description": "Message shown after the profile was saved."
+  },
+  "errorWithDetailsMessage": "Error: {error}",
+  "@errorWithDetailsMessage": {
+    "description": "Message shown when loading fails, with the error details.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noProfileFound": "No profile found.",
+  "@noProfileFound": {
+    "description": "Message shown when no local profile exists."
   },
 
   "unexpectedErrorMessage": "Something went wrong",

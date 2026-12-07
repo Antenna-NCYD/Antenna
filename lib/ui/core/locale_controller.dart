@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 
-import '../../../data/repositories/settings_repository.dart';
-import '../../../l10n/app_localizations.dart';
+import '../../data/repositories/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
 
 class LocaleController extends ChangeNotifier {
+  static const Locale defaultLocale = Locale('en');
+
   LocaleController(
     this._settingsRepository, {
-    Locale initialLocale = const Locale('en'),
+    Locale initialLocale = defaultLocale,
   }) {
     if (AppLocalizations.supportedLocales.contains(initialLocale)) {
       _locale = initialLocale;
@@ -17,7 +19,7 @@ class LocaleController extends ChangeNotifier {
   final SettingsRepository _settingsRepository;
   final Logger _logger = Logger('antenna.locale.controller');
 
-  Locale _locale = const Locale('en');
+  Locale _locale = defaultLocale;
   bool _isSaving = false;
 
   Locale get locale => _locale;
@@ -57,7 +59,7 @@ class LocaleController extends ChangeNotifier {
 
   Future<void> load() async {
     // Anglais utilisé si la préférence est absente ou non prise en charge.
-    Locale loadedLocale = const Locale('en');
+    Locale loadedLocale = defaultLocale;
 
     try {
       final languageCode = await _settingsRepository.getLanguageCode();
