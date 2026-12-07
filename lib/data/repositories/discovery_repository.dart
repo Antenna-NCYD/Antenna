@@ -21,6 +21,9 @@ class DiscoveryRepository extends ChangeNotifier {
     _networkService.on<PeerDiscoveredEvent>(_handleDiscoveredPeer);
     _networkService.on<ProfileAcquiredEvent>(_handleProfileAcquired);
     _networkService.on<PeerExpiredEvent>(_handleExpiredPeer);
+    _networkService.on<PeerConnectionStatusChangedEvent>(
+      _handleConnectionStatusChange,
+    );
   }
 
   /// Newly discovered peer. We only have its peerId for now
@@ -39,9 +42,36 @@ class DiscoveryRepository extends ChangeNotifier {
       return;
     }
 
+    // TODO: maybe peers shouldn't be immutable anymore. This means making an notification by stream instead of using ChangeNotifier
+    final DiscoveredPeer oldPeer = _discoveredPeers[event.peerId]!;
+
     _discoveredPeers[event.peerId] = DiscoveredPeer(
-      peerId: event.peerId,
+      peerId: oldPeer.peerId,
       displayName: event.profile.displayName,
+      connectionStatus: oldPeer.connectionStatus,
+    );
+    notifyListeners();
+  }
+
+  void _handleConnectionStatusChange(PeerConnectionStatusChangedEvent event) {
+    if (!_discoveredPeers.containsKey(event.peerId)) {
+      // The peer have been detected before official discovery (in identify).
+      // Meaning that the peer discovered us before we did and has sent us it's identification.
+      // We shouldn't ignore this event because the connection status won't be re-emitted if there's no change.
+      _discoveredPeers[event.peerId] = DiscoveredPeer(
+        peerId: event.peerId,
+        connectionStatus: event.status,
+      );
+      notifyListeners();
+      return;
+    }
+
+    final DiscoveredPeer oldPeer = _discoveredPeers[event.peerId]!;
+
+    _discoveredPeers[event.peerId] = DiscoveredPeer(
+      peerId: oldPeer.peerId,
+      displayName: oldPeer.displayName,
+      connectionStatus: event.status,
     );
     notifyListeners();
   }

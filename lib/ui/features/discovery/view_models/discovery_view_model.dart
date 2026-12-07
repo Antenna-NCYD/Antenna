@@ -1,3 +1,4 @@
+import 'package:antenna/data/rust/api/model/peer_connection_status.dart';
 import 'package:flutter/foundation.dart';
 import 'package:similarity/similarity.dart';
 
@@ -54,8 +55,9 @@ class DiscoveryViewModel extends ChangeNotifier {
   Future<void> addContact({
     required String peerId,
     required String name,
+    required PeerConnectionStatus connectionStatus,
   }) async {
-    await _contactsRepository.addToContacts(peerId, name);
+    await _contactsRepository.addToContacts(peerId, name, connectionStatus);
     await _conversationRepository.createPrivate(peerId);
   }
 

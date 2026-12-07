@@ -1,3 +1,6 @@
+import 'package:antenna/data/rust/api/model/peer_connection_status.dart';
+import 'package:antenna/utils/connection_status.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../domain/models/conversation.dart';
@@ -9,6 +12,7 @@ class ConversationTile extends StatelessWidget {
     super.key,
     required this.conversation,
     required this.unreadCount,
+    required this.connectionStatus,
     required this.onOpen,
     required this.onLeave,
     required this.onAddPeople,
@@ -16,6 +20,7 @@ class ConversationTile extends StatelessWidget {
 
   final Conversation conversation;
   final int unreadCount;
+  final ValueListenable<PeerConnectionStatus>? connectionStatus;
   final VoidCallback onOpen;
   final VoidCallback onLeave;
   final VoidCallback onAddPeople;
@@ -29,6 +34,21 @@ class ConversationTile extends StatelessWidget {
       onDismissed: (_) => onLeave(),
       background: const ColoredBox(color: AppColors.dismissBackground),
       child: ListTile(
+        // Discovery indicator
+        leading: connectionStatus != null
+            ? ValueListenableBuilder<PeerConnectionStatus>(
+                valueListenable: connectionStatus!,
+                builder: (context, status, _) => Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: ConnectionStatusUtil.getFrom(status),
+                  ),
+                ),
+              )
+            : null,
+
         title: Text(conversation.name ?? conversation.destinationId),
         trailing: unreadCount == 0 && !_isGroup
             ? null

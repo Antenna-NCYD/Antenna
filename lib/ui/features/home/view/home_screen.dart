@@ -101,6 +101,9 @@ class HomeScreen extends StatelessWidget {
                         return ConversationTile(
                           conversation: conversation,
                           unreadCount: unreadCounts[conversation.id] ?? 0,
+                          connectionStatus: viewModel.watchConnectionStatus(
+                            conversation,
+                          ),
                           onOpen: () =>
                               _openConversation(context, conversation),
                           onLeave: () => viewModel.leave(conversation),
