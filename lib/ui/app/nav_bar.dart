@@ -57,6 +57,7 @@ class _NavBarState extends State<NavBar> {
   @override
   void dispose() {
     _discoveryViewModel.dispose();
+    _conversationsViewModel.dispose();
     super.dispose();
   }
 

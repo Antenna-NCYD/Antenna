@@ -21,7 +21,9 @@ class DiscoveryRepository extends ChangeNotifier {
     _networkService.on<PeerDiscoveredEvent>(_handleDiscoveredPeer);
     _networkService.on<ProfileAcquiredEvent>(_handleProfileAcquired);
     _networkService.on<PeerExpiredEvent>(_handleExpiredPeer);
-    _networkService.on<PeerConnectionStatusChangedEvent>(_handleConnectionStatusChange);
+    _networkService.on<PeerConnectionStatusChangedEvent>(
+      _handleConnectionStatusChange,
+    );
   }
 
   /// Newly discovered peer. We only have its peerId for now
@@ -46,7 +48,7 @@ class DiscoveryRepository extends ChangeNotifier {
     _discoveredPeers[event.peerId] = DiscoveredPeer(
       peerId: oldPeer.peerId,
       displayName: event.profile.displayName,
-      connectionStatus: oldPeer.connectionStatus
+      connectionStatus: oldPeer.connectionStatus,
     );
     notifyListeners();
   }
@@ -58,7 +60,7 @@ class DiscoveryRepository extends ChangeNotifier {
       // We shouldn't ignore this event because the connection status won't be re-emitted if there's no change.
       _discoveredPeers[event.peerId] = DiscoveredPeer(
         peerId: event.peerId,
-        connectionStatus: event.status
+        connectionStatus: event.status,
       );
       notifyListeners();
       return;
@@ -69,7 +71,7 @@ class DiscoveryRepository extends ChangeNotifier {
     _discoveredPeers[event.peerId] = DiscoveredPeer(
       peerId: oldPeer.peerId,
       displayName: oldPeer.displayName,
-      connectionStatus: event.status
+      connectionStatus: event.status,
     );
     notifyListeners();
   }

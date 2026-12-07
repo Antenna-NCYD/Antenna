@@ -1,3 +1,4 @@
+import 'package:antenna/data/rust/api/model/peer_connection_status.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../data/model/discovered_peer.dart';
@@ -15,7 +16,11 @@ class DiscoveryScreen extends StatelessWidget {
   Future<void> _addContact(BuildContext context, DiscoveredPeer peer) async {
     final l10n = AppLocalizations.of(context);
 
-    await viewModel.addContact(peerId: peer.peerId, name: peer.label);
+    await viewModel.addContact(
+      peerId: peer.peerId,
+      name: peer.label,
+      connectionStatus: peer.connectionStatus ?? PeerConnectionStatus.offline,
+    );
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(

@@ -1,3 +1,4 @@
+import 'package:antenna/utils/connection_status.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../data/model/discovered_peer.dart';
@@ -21,7 +22,7 @@ class PeerTile extends StatelessWidget {
         height: 12,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: peer.connectionStatusColor
+          color: ConnectionStatusUtil.getFrom(peer.connectionStatus),
         ),
       ),
 
