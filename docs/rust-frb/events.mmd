@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph Rust
+        engine["Moteur"]
+        port["CallEventSink"]
+        sink["StreamSink"]
+    end
+    subgraph Flutter
+        stream["Stream"]
+        net["NetworkService"]
+        repo["Repositories"]
+    end
+
+    engine -->|"emit"| port --> sink -->|"FFI"| stream -->|"listen"| net -->|"on&lt;T&gt;"| repo

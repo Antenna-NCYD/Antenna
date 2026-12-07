@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph Flutter
+        app["NetworkService"]
+        gd["Code Dart"]
+    end
+    subgraph Rust
+        gr["Code Rust"]
+        api["API"]
+        engine["Moteur"]
+    end
+
+    app -->|"commande"| gd -->|"FFI"| gr --> api -->|"mpsc"| engine
+    engine -.->|"oneshot"| api -.-> gr -.->|"FFI"| gd -.->|"Future"| app
