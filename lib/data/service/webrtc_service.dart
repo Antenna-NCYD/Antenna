@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:http/http.dart' as http;
 
 import '../../domain/models/antenna_events.g.dart';
 
@@ -125,11 +127,37 @@ class WebRTCService {
   Future<void> _initializePeerConnection(
     Future<void> Function(PeerId, RTCIceCandidate) sendIceCallback,
   ) async {
-    final Map<String, dynamic> config = {
+    const String turnApiToken = String.fromEnvironment(
+      'TURN_SERVER_APP_API_TOKEN',
+    );
+
+    Map<String, dynamic> config = {
       'iceServers': [
         {'urls': 'stun:stun.l.google.com:19302'},
       ],
     };
+
+    if (turnApiToken.isNotEmpty) {
+      try {
+        final response = await http
+            .post(
+              Uri.https(
+                'rtc.live.cloudflare.com',
+                '/v1/turn/keys/a4483f78fe97a09fb8fe3c717fb0e05c/credentials/generate-ice-servers',
+              ),
+              headers: {
+                'Authorization': 'Bearer $turnApiToken',
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode({'ttl': 7200}),
+            )
+            .timeout(const Duration(seconds: 5));
+
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          config = jsonDecode(response.body) as Map<String, dynamic>;
+        }
+      } catch (_) {}
+    }
 
     _peerConnection = await createPeerConnection(config);
 
