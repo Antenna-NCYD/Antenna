@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../platform.dart';
+import '../themes/app_colors.dart';
 import '../themes/app_sizes.dart';
 import '../themes/app_spacing.dart';
 import '../themes/surface_colors.dart';
@@ -153,10 +154,10 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final (foreground, labelWeight) = selected
-        ? (colors.onSurface, FontWeight.w600)
-        : (colors.onSurfaceVariant, FontWeight.w400);
+        ? (AppColors.navIcon, FontWeight.w600)
+        : (AppColors.navIcon, FontWeight.w400);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSizes.cornerRadius),
     );
@@ -168,7 +169,7 @@ class _NavItem extends StatelessWidget {
         button: true,
         label: tab.label,
         child: Material(
-          color: selected ? context.selectionSurface : Colors.transparent,
+          color: Colors.transparent,
           shape: shape,
           child: InkWell(
             customBorder: shape,
@@ -181,7 +182,11 @@ class _NavItem extends StatelessWidget {
                 spacing: AppSpacing.extraSmall,
                 children: [
                   IconTheme(
-                    data: IconThemeData(color: foreground),
+                    data: IconThemeData(
+                      color: selected
+                          ? AppColors.navIcon
+                          : colorScheme.onSurfaceVariant,
+                    ),
                     child: tab.icon,
                   ),
                   Text(
@@ -189,7 +194,9 @@ class _NavItem extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: foreground,
+                      color: selected
+                          ? AppColors.navIcon
+                          : colorScheme.onSurfaceVariant,
                       fontWeight: labelWeight,
                     ),
                   ),
