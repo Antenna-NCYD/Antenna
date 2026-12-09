@@ -152,7 +152,7 @@ build:android:
   tags:
     - flutter
   script:
-    - flutter build apk --release
+    - flutter build apk --release --dart-define=TURN_SERVER_APP_API_TOKEN=$TURN_SERVER_APP_API_TOKEN
   artifacts:
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
@@ -164,7 +164,7 @@ build:linux:
   tags:
     - linux
   script:
-    - flutter build linux --release
+    - flutter build linux --release --dart-define=TURN_SERVER_APP_API_TOKEN=$TURN_SERVER_APP_API_TOKEN
   artifacts:
     paths:
       - build/linux/x64/release/bundle
@@ -176,7 +176,7 @@ build:windows:
   tags:
     - windows
   script:
-    - flutter build windows --release
+    - flutter build windows --release --dart-define=TURN_SERVER_APP_API_TOKEN=$TURN_SERVER_APP_API_TOKEN
   artifacts:
     paths:
       - build/windows/x64/runner/Release
