@@ -49,6 +49,15 @@ class AppDatabase extends _$AppDatabase {
         await m.createAll();
       },
 
+      beforeOpen: (details) async {
+        // Without this, SQLite ignores the ON DELETE CASCADE of the messages.
+        await customStatement('PRAGMA foreign_keys = ON;');
+        await customStatement(
+          'DELETE FROM messages WHERE conversation_id NOT IN '
+          '(SELECT id FROM conversations)',
+        );
+      },
+
       onUpgrade: (Migrator m, int from, int to) async {
         /// No database version upgrade yet
         //   await customStatement('PRAGMA foreign_keys = OFF;');

@@ -17,6 +17,9 @@ class ProfileRepository {
   Future<Profile?> getProfile() async =>
       (await _db.managers.profiles.get()).firstOrNull;
 
+  Stream<Profile?> watchProfile() =>
+      _db.managers.profiles.watch().map((profiles) => profiles.firstOrNull);
+
   Future<bool> hasValidIdentity(Profile profile) =>
       hasIdentity(config: _antennaConfig, peerId: profile.peerId);
 
@@ -33,13 +36,8 @@ class ProfileRepository {
       .delete();
 
   Future<void> editProfileName(Profile profile, String newDisplayName) async {
-    _db.managers.profiles
+    await _db.managers.profiles
         .filter((profiles) => profiles.id(profile.id))
-        .update(
-          (o) => o(
-            displayName: Value(newDisplayName),
-            peerId: Value(profile.peerId),
-          ),
-        );
+        .update((o) => o(displayName: Value(newDisplayName)));
   }
 }

@@ -117,6 +117,7 @@ class MyApp extends StatelessWidget {
             themeMode: themeNotifier.isDarkMode
                 ? ThemeMode.dark
                 : ThemeMode.light,
+            themeAnimationDuration: Duration.zero,
             builder: (context, navigator) => AppStart(
               config: config,
               database: database,

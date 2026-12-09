@@ -103,13 +103,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeButtonLabel => 'Close';
 
   @override
-  String get homeTitle => 'Conversation';
+  String get homeTitle => 'Messages';
 
   @override
   String get newGroupTooltip => 'New group';
 
   @override
-  String get addPeople => 'Add people';
+  String get addPeople => 'Add members';
 
   @override
   String get groupName => 'Group name';
@@ -127,10 +127,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add => 'Add';
 
   @override
+  String createWithCount(int count) {
+    return 'Create ($count)';
+  }
+
+  @override
   String get discoveryPageTitle => 'Discovery';
 
   @override
-  String get searchPeopleHint => 'Search people...';
+  String get searchPeopleHint => 'Search...';
 
   @override
   String get noPeopleFoundMessage => 'No people found.';
@@ -166,7 +171,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createProfileButtonLabel => 'Create profile';
 
   @override
-  String get navigationHomeLabel => 'Home';
+  String get navigationHomeLabel => 'Messages';
 
   @override
   String get navigationDiscoveryLabel => 'Discovery';
@@ -238,4 +243,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unexpectedErrorMessage => 'Something went wrong';
+
+  @override
+  String get unknownParticipant => 'Unknown';
+
+  @override
+  String get leaveGroupTitle => 'Leave this group?';
+
+  @override
+  String get leaveGroupAction => 'Leave group';
+
+  @override
+  String get removeContactTitle => 'Remove this contact?';
+
+  @override
+  String get removeContactAction => 'Remove contact';
+
+  @override
+  String get addContactAction => 'Add';
+
+  @override
+  String get contactAddedLabel => 'Added';
+
+  @override
+  String get noConversationsYet => 'No contacts yet';
+
+  @override
+  String get noConversationsHint =>
+      'Add contacts from Discovery to start messaging.';
+
+  @override
+  String get dateToday => 'Today';
+
+  @override
+  String get dateYesterday => 'Yesterday';
+
+  @override
+  String get noPeopleFoundHint =>
+      'People on your network show up here automatically.';
+
+  @override
+  String get detailsTooltip => 'Details';
+
+  @override
+  String get statusConnected => 'Connected';
+
+  @override
+  String get statusRelayed => 'Connected via relay';
+
+  @override
+  String get statusDisconnected => 'Disconnected';
+
+  @override
+  String get statusOffline => 'Offline';
+
+  @override
+  String get noConversationSelected =>
+      'Pick a contact or a group to start messaging.';
 }
