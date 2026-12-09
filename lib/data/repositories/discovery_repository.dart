@@ -44,7 +44,6 @@ class DiscoveryRepository extends ChangeNotifier {
       return;
     }
 
-    // TODO: maybe peers shouldn't be immutable anymore. This means making an notification by stream instead of using ChangeNotifier
     _discoveredPeers[event.peerId] = peer.copyWith(
       displayName: event.profile.displayName,
     );
@@ -52,9 +51,9 @@ class DiscoveryRepository extends ChangeNotifier {
   }
 
   void _handleConnectionStatusChange(PeerConnectionStatusChangedEvent event) {
-    // The peer may have been detected before official discovery (in identify):
-    // it discovered us first and sent its identification. The event must not
-    // be ignored because the status won't be re-emitted if it doesn't change.
+    // The peer have been detected before official discovery (in identify).
+    // Meaning that the peer discovered us before we did and has sent us it's identification.
+    // We shouldn't ignore this event because the connection status won't be re-emitted if there's no change.
     final peer =
         _discoveredPeers[event.peerId] ?? DiscoveredPeer(peerId: event.peerId);
 

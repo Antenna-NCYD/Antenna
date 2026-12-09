@@ -22,7 +22,6 @@ class NetworkService {
     )..pause();
   }
 
-  /// The peer id of this device, fixed for the whole session.
   final String localPeerId;
 
   final AntennaEngineHandle _engine;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/l10n_context.dart';
+import '../../../../extension/l10n_context.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_divider.dart';
 

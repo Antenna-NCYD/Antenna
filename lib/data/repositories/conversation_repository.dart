@@ -32,8 +32,6 @@ class ConversationRepository {
   final ProfileRepository _profileRepository;
   final ContactsRepository _contactsRepository;
 
-  /// Every conversation with its last message and unread count, most
-  /// recently active first (conversations without messages come first).
   Stream<List<ConversationPreview>> watchPreviews() {
     final lastSentAt = _db.messages.sentAt.max();
     final unreadCount = _db.messages.id.count(
@@ -42,8 +40,6 @@ class ConversationRepository {
           _db.messages.status.equalsValue(MessageStatus.received),
     );
 
-    // With a single max(), SQLite gives every other message column the value
-    // of the row holding that max: `content` is the last message's content.
     final query =
         _db.select(_db.conversations).join([
             leftOuterJoin(
@@ -153,7 +149,7 @@ class ConversationRepository {
     }
   }
 
-  /// Leaves a group, or removes a contact for a private conversation.
+  /// Leaves a group, or (for now) remove peer from contact
   Future<void> leave(Conversation conversation) async {
     if (conversation.isGroup) await _quitGroupOnNetwork(conversation);
 
@@ -165,7 +161,7 @@ class ConversationRepository {
     });
   }
 
-  /// The conversation is removed locally even when the network is down.
+  /// The conversation is removed locally even when the network is down
   Future<void> _quitGroupOnNetwork(Conversation group) async {
     try {
       await _networkService.send(QuitGroupCommand(conversationId: group.id));

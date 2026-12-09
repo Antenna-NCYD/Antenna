@@ -6,19 +6,19 @@ import '../../../../domain/models/conversation_preview.dart';
 import '../../../../domain/models/last_message.dart';
 import '../../../../utils/connection_status.dart';
 import '../../../../utils/date_time_extensions.dart';
-import '../../../core/date_formatting.dart';
-import '../../../core/l10n_context.dart';
-import '../../../core/platform.dart';
+import '../../../extension/date_formatting.dart';
+import '../../../extension/l10n_context.dart';
+import '../../../../utils/widgets/platform.dart';
 import '../../../core/themes/app_colors.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/themes/app_text_styles.dart';
 import '../../../core/themes/surface_colors.dart';
-import '../../../core/widgets/initial_avatar.dart';
+import '../../../core/widgets/default_avatar.dart';
 import '../../../core/widgets/menu_at.dart';
 import '../../../core/widgets/single_line_text.dart';
-import '../../../core/widgets/status_avatar.dart';
-import '../../messaging/view/leave_conversation_dialog.dart';
+import '../../../core/widgets/avatar_status_indicator.dart';
+import '../../../../utils/widgets/leave_conversation_dialog.dart';
 
 class ConversationTile extends StatelessWidget {
   const ConversationTile({
@@ -77,11 +77,11 @@ class ConversationTile extends StatelessWidget {
     final name = preview.conversation.displayName;
     final status = connectionStatus;
     final id = preview.conversation.destinationId;
-    if (status == null) return InitialAvatar(name: name, id: id);
+    if (status == null) return DefaultAvatar(name: name, id: id);
 
     return ValueListenableBuilder(
       valueListenable: status,
-      builder: (context, value, _) => StatusAvatar(
+      builder: (context, value, _) => AvatarStatusIndicator(
         name: name,
         id: id,
         statusColor: value.color,

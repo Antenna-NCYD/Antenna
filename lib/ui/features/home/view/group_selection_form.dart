@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../../domain/models/contact.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/themes/surface_colors.dart';
-import '../../../core/widgets/adaptive_sheet.dart';
-import '../../../core/widgets/initial_avatar.dart';
+import '../../../core/widgets/default_avatar.dart';
 import '../../../core/widgets/single_line_text.dart';
-import '../../../core/widgets/soft_input_decoration.dart';
+import '../../../../utils/widgets/soft_input_decoration.dart';
 
 typedef GroupSelection = ({String name, Set<String> peerIds});
 
@@ -18,7 +17,7 @@ Future<GroupSelection?> showCreateGroup(
   required Future<List<Contact>> contacts,
 }) async {
   final l10n = context.l10n;
-  final picked = await showAdaptiveSheet<_Picked>(
+  final picked = await _showPicker(
     context,
     child: _ContactPicker(
       title: l10n.newGroupTooltip,
@@ -37,18 +36,31 @@ Future<Set<String>?> showAddPeople(
   required Future<List<Contact>> contacts,
 }) async {
   final l10n = context.l10n;
-  final picked = await showAdaptiveSheet<_Picked>(
+  final picked = await _showPicker(
     context,
     child: _ContactPicker(
       title: l10n.addPeople,
       submitLabel: l10n.add,
-      submitLabelWithCount: l10n.addWithCount,
+      submitLabelWithCount: (_) => l10n.add,
       contacts: contacts,
       asksName: false,
     ),
   );
 
   return picked?.peerIds;
+}
+
+/// The dialog resizes itself above the keyboard, so no bottom sheet is needed.
+Future<_Picked?> _showPicker(BuildContext context, {required Widget child}) {
+  return showDialog<_Picked>(
+    context: context,
+    builder: (_) => Dialog(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppLayout.dialogWidth),
+        child: child,
+      ),
+    ),
+  );
 }
 
 class _Picked {
@@ -58,7 +70,6 @@ class _Picked {
   final Set<String> peerIds;
 }
 
-/// Waits for the contacts, then shows the form.
 class _ContactPicker extends StatelessWidget {
   const _ContactPicker({
     required this.title,
@@ -211,17 +222,22 @@ class _ContactPickerFormState extends State<_ContactPickerForm> {
               ),
             ),
           if (_selected.isNotEmpty)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                spacing: AppSpacing.small,
-                children: [
-                  for (final contact in selectedContacts)
-                    _SelectedChip(
-                      contact: contact,
-                      onDeleted: () => _toggle(contact.peerId),
-                    ),
-                ],
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: AppLayout.selectedChipsMaxHeight,
+              ),
+              child: SingleChildScrollView(
+                child: Wrap(
+                  spacing: AppSpacing.small,
+                  runSpacing: AppSpacing.small,
+                  children: [
+                    for (final contact in selectedContacts)
+                      _SelectedChip(
+                        contact: contact,
+                        onDeleted: () => _toggle(contact.peerId),
+                      ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -293,7 +309,7 @@ class _SelectedChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InputChip(
       visualDensity: VisualDensity.compact,
-      avatar: InitialAvatar(
+      avatar: DefaultAvatar(
         name: contact.displayName,
         id: contact.peerId,
         radius: AppSizes.avatarSmall,
@@ -327,11 +343,10 @@ class _ContactRow extends StatelessWidget {
       onChanged: (_) => onTap(),
       selected: selected,
       selectedTileColor: context.softSurface,
-      checkboxShape: const CircleBorder(),
       dense: true,
       controlAffinity: ListTileControlAffinity.trailing,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-      secondary: InitialAvatar(
+      secondary: DefaultAvatar(
         name: contact.displayName,
         id: contact.peerId,
         radius: AppSizes.avatarMedium,

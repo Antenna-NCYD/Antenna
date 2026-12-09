@@ -12,7 +12,7 @@ abstract final class AppSizes {
   static const double avatarExtraLarge = 56;
   static const double callButtonPadding = 18;
   static const double cornerRadius = 12;
-  static const double inputRadius = 24;
+  static const double inputRadius = 12;
   static const double dividerThickness = 1;
   static const double statusDot = 12;
   static const double statusDotBorder = 2;
@@ -33,5 +33,6 @@ abstract final class AppLayout {
   static const double maxBubbleWidth = 560;
   static const double bubbleWidthFactor = 0.78;
   static const double chipLabelMaxWidth = 110;
+  static const double selectedChipsMaxHeight = 96;
   static const double formMaxHeightFactor = 0.8;
 }

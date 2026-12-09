@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
-import '../platform.dart';
+import '../../../utils/widgets/platform.dart';
 import 'app_colors.dart';
 import 'app_sizes.dart';
 import 'instant_page_transitions.dart';

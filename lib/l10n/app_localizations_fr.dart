@@ -134,11 +134,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String addWithCount(int count) {
-    return 'Ajouter ($count)';
-  }
-
-  @override
   String get discoveryPageTitle => 'Découverte';
 
   @override

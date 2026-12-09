@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../domain/models/conversation.dart';
 import '../../../../domain/models/conversation_preview.dart';
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';

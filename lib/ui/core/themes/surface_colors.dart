@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Colors the Material color scheme has no slot for.
 extension SurfaceColors on ColorScheme {
   bool get _isDark => brightness == Brightness.dark;
 

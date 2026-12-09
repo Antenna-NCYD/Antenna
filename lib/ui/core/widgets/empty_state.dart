@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../themes/app_spacing.dart';
 
+/// Placeholder shown in place of a list or screen with nothing to display.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,

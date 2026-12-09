@@ -97,14 +97,6 @@
       }
     }
   },
-  "addWithCount": "Ajouter ({count})",
-  "@addWithCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "unknownParticipant": "Inconnu",
   "leaveGroupTitle": "Quitter ce groupe ?",
   "leaveGroupAction": "Quitter le groupe",

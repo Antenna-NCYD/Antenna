@@ -42,7 +42,6 @@ class ConversationsViewModel {
         previews.fold(0, (total, preview) => total + preview.unreadCount),
   );
 
-  /// Null for groups: only a private conversation has a peer to follow.
   ValueListenable<PeerConnectionStatus>? statusOf(Conversation conversation) {
     if (!conversation.isPrivate) return null;
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/l10n_context.dart';
+import '../../../../extension/l10n_context.dart';
 import '../../../../core/themes/theme_modifier.dart';
 import '../../../../core/widgets/section_card.dart';
 

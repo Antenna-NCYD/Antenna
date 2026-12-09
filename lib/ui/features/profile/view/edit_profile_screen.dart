@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../domain/models/profile.dart';
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
-import '../../../core/widgets/initial_avatar.dart';
+import '../../../core/widgets/default_avatar.dart';
 import '../../../core/widgets/page_body.dart';
-import '../../../core/widgets/soft_input_decoration.dart';
+import '../../../../utils/widgets/soft_input_decoration.dart';
 import '../view_models/edit_profile_view_model.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -35,7 +35,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  /// Leaves the screen first: the profile stream refreshes the settings.
   Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) return;
@@ -61,7 +60,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             Center(
               child: ListenableBuilder(
                 listenable: _nameController,
-                builder: (context, _) => InitialAvatar(
+                builder: (context, _) => DefaultAvatar(
                   name: _nameController.text,
                   id: widget.profile.peerId,
                   radius: AppSizes.avatarExtraLarge,

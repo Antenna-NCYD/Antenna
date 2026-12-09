@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/widgets/page_body.dart';
-import '../../../core/widgets/soft_input_decoration.dart';
+import '../../../../utils/widgets/soft_input_decoration.dart';
 import '../view_models/create_profile_view_model.dart';
 
 class CreateProfileScreen extends StatefulWidget {

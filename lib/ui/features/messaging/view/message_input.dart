@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/l10n_context.dart';
-import '../../../core/platform.dart';
+import '../../../extension/l10n_context.dart';
+import '../../../../utils/widgets/platform.dart';
 import '../../../core/themes/app_spacing.dart';
-import '../../../core/widgets/soft_input_decoration.dart';
+import '../../../../utils/widgets/soft_input_decoration.dart';
 
 class MessageInput extends StatelessWidget {
   const MessageInput({

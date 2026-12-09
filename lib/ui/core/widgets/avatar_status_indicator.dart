@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../themes/app_sizes.dart';
-import 'initial_avatar.dart';
+import 'default_avatar.dart';
 
-class StatusAvatar extends StatelessWidget {
-  const StatusAvatar({
+class AvatarStatusIndicator extends StatelessWidget {
+  const AvatarStatusIndicator({
     super.key,
     required this.name,
     required this.id,
@@ -22,7 +22,7 @@ class StatusAvatar extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        InitialAvatar(name: name, id: id),
+        DefaultAvatar(name: name, id: id),
         Positioned(
           right: -AppSizes.statusDotBorder,
           bottom: -AppSizes.statusDotBorder,

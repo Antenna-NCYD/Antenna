@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../data/model/discovered_peer.dart';
 import '../../../../utils/connection_status.dart';
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/widgets/single_line_text.dart';
-import '../../../core/widgets/status_avatar.dart';
+import '../../../core/widgets/avatar_status_indicator.dart';
 
 class PeerTile extends StatelessWidget {
   const PeerTile({
@@ -33,7 +33,7 @@ class PeerTile extends StatelessWidget {
     final l10n = context.l10n;
 
     return ListTile(
-      leading: StatusAvatar(
+      leading: AvatarStatusIndicator(
         name: peer.label,
         id: peer.peerId,
         statusColor: peer.connectionStatus.color,

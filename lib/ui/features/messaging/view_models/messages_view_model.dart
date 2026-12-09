@@ -2,7 +2,7 @@ import '../../../../data/repositories/messages_repository.dart';
 import '../../../../domain/models/conversation.dart';
 import '../../../../domain/models/message_with_sender.dart';
 import '../../../../utils/date_time_extensions.dart';
-import 'message_series.dart';
+import 'message_bubbles.dart';
 
 class MessagesViewModel {
   MessagesViewModel(this._repository, this.conversation, this.currentUserId);
@@ -13,25 +13,24 @@ class MessagesViewModel {
   final Conversation conversation;
   final String currentUserId;
 
-  /// Newest series first, as the list is displayed reversed.
-  late final Stream<List<MessageSeries>> series = _repository
+  late final Stream<List<MessageBubbles>> bubbles = _repository
       .watchMessages(conversation.id)
-      .map(_groupIntoSeries);
+      .map(_groupIntoBubbles);
 
   String get conversationName => conversation.displayName;
 
-  List<MessageSeries> _groupIntoSeries(List<MessageWithSender> newestFirst) {
-    final series = <MessageSeries>[];
+  List<MessageBubbles> _groupIntoBubbles(List<MessageWithSender> newestFirst) {
+    final bubbles = <MessageBubbles>[];
 
     for (final entry in newestFirst.reversed) {
       final message = entry.message;
-      final previous = series.lastOrNull;
+      final previous = bubbles.lastOrNull;
 
       if (previous != null && previous.accepts(message)) {
         previous.messages.add(message);
       } else {
-        series.add(
-          MessageSeries(
+        bubbles.add(
+          MessageBubbles(
             first: message,
             senderName: _senderName(entry),
             isMine: message.senderId == currentUserId,
@@ -42,7 +41,7 @@ class MessagesViewModel {
         );
       }
     }
-    return series.reversed.toList();
+    return bubbles.reversed.toList();
   }
 
   String? _senderName(MessageWithSender entry) {
@@ -55,6 +54,10 @@ class MessagesViewModel {
   Future<void> send(String text) =>
       _repository.sendMessage(conversation: conversation, content: text);
 
-  Future<void> markAsRead() =>
-      _repository.markConversationAsRead(conversation.id);
+  Future<void> open() {
+    _repository.setOpenConversation(conversation.id);
+    return _repository.markConversationAsRead(conversation.id);
+  }
+
+  void close() => _repository.closeConversation(conversation.id);
 }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../data/model/discovered_peer.dart';
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/page_body.dart';
-import '../../../core/widgets/soft_input_decoration.dart';
+import '../../../../utils/widgets/soft_input_decoration.dart';
 import '../view_models/discovery_view_model.dart';
 import 'peer_tile.dart';
 

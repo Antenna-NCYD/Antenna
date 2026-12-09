@@ -30,7 +30,7 @@ class ContactsRepository {
   Stream<(String, PeerConnectionStatus)> get contactsConnectionStatuses =>
       _contactsConnectionStatusesController.stream;
 
-  /// The last known connection status of a contact.
+  /// The last known connection status of a contact
   PeerConnectionStatus getConnectionStatus(String peerId) =>
       _currentStatuses[peerId] ?? PeerConnectionStatus.offline;
 

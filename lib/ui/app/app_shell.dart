@@ -6,7 +6,7 @@ import '../../data/repositories/conversation_repository.dart';
 import '../../data/repositories/discovery_repository.dart';
 import '../../data/repositories/messages_repository.dart';
 import '../../data/service/network_service.dart';
-import '../core/l10n_context.dart';
+import '../extension/l10n_context.dart';
 import '../core/widgets/app_navigation.dart';
 import '../features/discovery/view/discovery_screen.dart';
 import '../features/discovery/view_models/discovery_view_model.dart';

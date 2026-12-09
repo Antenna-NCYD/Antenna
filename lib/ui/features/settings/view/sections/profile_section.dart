@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../../domain/models/profile.dart';
-import '../../../../core/l10n_context.dart';
+import '../../../../extension/l10n_context.dart';
 import '../../../../core/themes/app_spacing.dart';
-import '../../../../core/widgets/initial_avatar.dart';
+import '../../../../core/widgets/default_avatar.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_divider.dart';
 import '../../../../core/widgets/single_line_text.dart';
@@ -56,7 +56,7 @@ class ProfileSection extends StatelessWidget {
           title: l10n.profileSectionTitle,
           children: [
             ListTile(
-              leading: InitialAvatar(
+              leading: DefaultAvatar(
                 name: profile.displayName,
                 id: profile.peerId,
               ),

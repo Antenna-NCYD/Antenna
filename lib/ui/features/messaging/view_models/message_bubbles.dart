@@ -1,9 +1,8 @@
 import '../../../../domain/models/message.dart';
 import '../../../../utils/date_time_extensions.dart';
 
-/// Consecutive messages from one sender on one day, oldest first.
-class MessageSeries {
-  MessageSeries({
+class MessageBubbles {
+  MessageBubbles({
     required Message first,
     required this.senderName,
     required this.isMine,
@@ -13,7 +12,7 @@ class MessageSeries {
   final String? senderName;
   final bool isMine;
 
-  /// Whether a date separator is displayed above this series.
+  /// Whether a date separator is displayed above this group of bubbles.
   final bool startsDay;
   final List<Message> messages;
 

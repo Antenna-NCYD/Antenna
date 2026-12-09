@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../utils/date_time_extensions.dart';
-import '../../../core/date_formatting.dart';
-import '../../../core/l10n_context.dart';
+import '../../../extension/date_formatting.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_spacing.dart';
 
 class DateSeparator extends StatelessWidget {

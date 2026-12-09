@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../data/service/webrtc_service.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_colors.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';

@@ -1,33 +1,32 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/date_formatting.dart';
+import '../../../extension/date_formatting.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/themes/app_text_styles.dart';
-import '../../../core/widgets/initial_avatar.dart';
-import '../view_models/message_series.dart';
+import '../../../core/widgets/default_avatar.dart';
+import '../view_models/message_bubbles.dart';
 import 'message_bubble.dart';
 
-/// A series of bubbles with the sender's name and avatar above the first one
-/// (in a group) and the time under the last one.
-class MessageSeriesView extends StatelessWidget {
-  const MessageSeriesView({
+class MessageBubbleView extends StatelessWidget {
+  const MessageBubbleView({
     super.key,
-    required this.series,
+    required this.bubbles,
     required this.senderName,
     required this.isGroup,
   });
 
-  final MessageSeries series;
+  final MessageBubbles bubbles;
   final String senderName;
   final bool isGroup;
 
-  bool get _showsSender => isGroup && !series.isMine;
+  /// Shows sender's info next to the chat bubble when in group chats
+  bool get _showsSender => isGroup && !bubbles.isMine;
 
   @override
   Widget build(BuildContext context) {
-    final bubbles = _Bubbles(
-      series: series,
+    final content = _MessageBubble(
+      bubbles: bubbles,
       senderName: _showsSender ? senderName : null,
     );
 
@@ -38,30 +37,30 @@ class MessageSeriesView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.small,
               children: [
-                InitialAvatar(
+                DefaultAvatar(
                   name: senderName,
-                  id: series.senderId,
+                  id: bubbles.senderId,
                   radius: AppSizes.avatarMedium,
                 ),
-                Flexible(child: bubbles),
+                Flexible(child: content),
               ],
             )
           : Align(
-              alignment: series.isMine
+              alignment: bubbles.isMine
                   ? Alignment.centerRight
                   : Alignment.centerLeft,
-              child: bubbles,
+              child: content,
             ),
     );
   }
 }
 
-class _Bubbles extends StatelessWidget {
-  const _Bubbles({required this.series, required this.senderName});
+class _MessageBubble extends StatelessWidget {
+  const _MessageBubble({required this.bubbles, required this.senderName});
 
-  final MessageSeries series;
+  final MessageBubbles bubbles;
 
-  /// Shown above the bubbles when not null.
+  /// Shown when the chat is from group member and when the chat is not ours. Otherwise it's null
   final String? senderName;
 
   @override
@@ -72,10 +71,10 @@ class _Bubbles extends StatelessWidget {
     );
 
     return Column(
-      crossAxisAlignment: series.isMine
+      crossAxisAlignment: bubbles.isMine
           ? CrossAxisAlignment.end
           : CrossAxisAlignment.start,
-      spacing: AppSpacing.tight,
+      spacing: AppSpacing.micro,
       children: [
         if (senderName case final name?)
           Text(
@@ -84,10 +83,10 @@ class _Bubbles extends StatelessWidget {
                 ?.merge(AppTextStyles.emphasis)
                 .copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
-        for (final message in series.messages)
-          MessageBubble(message: message, isMine: series.isMine),
+        for (final message in bubbles.messages)
+          MessageBubble(message: message, isMine: bubbles.isMine),
         Text(
-          context.formatTime(series.messages.last.sentAt),
+          context.formatTime(bubbles.messages.last.sentAt),
           style: mutedLabel,
         ),
       ],

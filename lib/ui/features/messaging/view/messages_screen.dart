@@ -2,24 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/meeting_repository.dart';
-import '../../../core/l10n_context.dart';
-import '../../../core/platform.dart';
+import '../../../extension/l10n_context.dart';
+import '../../../../utils/widgets/platform.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_dialog.dart';
 import '../../../core/widgets/go_back_on_escape.dart';
-import '../../../core/widgets/initial_avatar.dart';
+import '../../../core/widgets/default_avatar.dart';
 import '../../../core/widgets/single_line_text.dart';
 import '../../meeting/view/meeting_screen.dart';
 import '../../meeting/view_models/meeting_view_model.dart';
-import '../view_models/message_series.dart';
+import '../view_models/message_bubbles.dart';
 import '../view_models/messages_view_model.dart';
 import 'conversation_drawer.dart';
 import 'date_separator.dart';
-import 'leave_conversation_dialog.dart';
+import '../../../../utils/widgets/leave_conversation_dialog.dart';
 import 'message_input.dart';
-import 'message_series_view.dart';
+import 'message_bubble_view.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({
@@ -48,11 +48,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.markAsRead();
+    widget.viewModel.open();
   }
 
   @override
   void dispose() {
+    widget.viewModel.close();
     _messageController.dispose();
     super.dispose();
   }
@@ -113,7 +114,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           titleSpacing: Navigator.canPop(context) ? 0 : AppSpacing.medium,
           title: Row(
             children: [
-              InitialAvatar(
+              DefaultAvatar(
                 name: widget.viewModel.conversationName,
                 id: widget.viewModel.conversation.destinationId,
                 radius: AppSizes.avatarDefault,
@@ -162,17 +163,17 @@ class _MessageList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return StreamBuilder<List<MessageSeries>>(
-      stream: viewModel.series,
+    return StreamBuilder<List<MessageBubbles>>(
+      stream: viewModel.bubbles,
       builder: (context, snapshot) {
-        final series = snapshot.data;
+        final bubbles = snapshot.data;
 
-        if (series == null) {
+        if (bubbles == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (series.isEmpty) {
+        if (bubbles.isEmpty) {
           return EmptyState(
-            leading: InitialAvatar(
+            leading: DefaultAvatar(
               name: viewModel.conversationName,
               id: viewModel.conversation.destinationId,
               radius: AppSizes.avatarLarge,
@@ -185,16 +186,16 @@ class _MessageList extends StatelessWidget {
         return ListView.builder(
           reverse: true,
           padding: const EdgeInsets.all(AppSpacing.medium),
-          itemCount: series.length,
+          itemCount: bubbles.length,
           itemBuilder: (context, index) {
-            final current = series[index];
+            final current = bubbles[index];
 
             return Column(
               children: [
                 if (current.startsDay)
                   DateSeparator(date: current.messages.first.sentAt),
-                MessageSeriesView(
-                  series: current,
+                MessageBubbleView(
+                  bubbles: current,
                   senderName: current.senderName ?? l10n.unknownParticipant,
                   isGroup: viewModel.conversation.isGroup,
                 ),

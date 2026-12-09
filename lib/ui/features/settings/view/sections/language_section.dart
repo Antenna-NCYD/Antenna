@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../l10n/app_localizations.dart';
-import '../../../../core/l10n_context.dart';
+import '../../../../extension/l10n_context.dart';
 import '../../../../core/locale_controller.dart';
 import '../../../../core/widgets/section_card.dart';
 

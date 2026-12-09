@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../platform.dart';
+import '../../../utils/widgets/platform.dart';
 import '../themes/app_colors.dart';
 import '../themes/app_sizes.dart';
 import '../themes/app_spacing.dart';
@@ -86,6 +86,7 @@ class _SideRail extends StatelessWidget {
             child: Column(
               children: [
                 for (final (index, tab) in tabs.indexed) ...[
+                  // Used for navigation tabs that should be pinned in the bottom, such as settings for example
                   if (tab.pinnedToBottom) const Spacer(),
                   _NavItem(
                     tab: tab,

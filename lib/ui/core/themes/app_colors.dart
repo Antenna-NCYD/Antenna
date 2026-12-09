@@ -33,7 +33,6 @@ abstract final class AppColors {
 
   static const Color navIcon = brandPurple;
 
-  /// Every color keeps white text above a 4.5 contrast ratio.
   static const List<Color> avatarPalette = [
     Color(0xFFC62828),
     Color(0xFFAD1457),

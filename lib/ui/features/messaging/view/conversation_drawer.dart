@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_colors.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/themes/app_text_styles.dart';
 import '../../../core/themes/surface_colors.dart';
-import '../../../core/widgets/initial_avatar.dart';
+import '../../../core/widgets/default_avatar.dart';
 import '../view_models/messages_view_model.dart';
-import 'leave_conversation_dialog.dart';
+import '../../../../utils/widgets/leave_conversation_dialog.dart';
 
 class ConversationDrawer extends StatelessWidget {
   const ConversationDrawer({
@@ -41,7 +41,7 @@ class ConversationDrawer extends StatelessWidget {
               child: Column(
                 spacing: AppSpacing.compact,
                 children: [
-                  InitialAvatar(
+                  DefaultAvatar(
                     name: viewModel.conversationName,
                     id: viewModel.conversation.destinationId,
                     radius: AppSizes.avatarLarge,

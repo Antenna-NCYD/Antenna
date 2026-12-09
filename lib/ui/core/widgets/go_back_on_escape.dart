@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Shortcut: pressing escape goes back.
 class GoBackOnEscape extends StatelessWidget {
   const GoBackOnEscape({
     super.key,

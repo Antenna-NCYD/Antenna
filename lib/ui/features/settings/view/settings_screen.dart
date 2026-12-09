@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../domain/models/profile.dart';
-import '../../../core/l10n_context.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../profile/view/edit_profile_screen.dart';

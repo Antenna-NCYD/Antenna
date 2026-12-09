@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../themes/app_sizes.dart';
-import '../themes/app_spacing.dart';
-import '../themes/surface_colors.dart';
+import '../../ui/core/themes/app_sizes.dart';
+import '../../ui/core/themes/app_spacing.dart';
+import '../../ui/core/themes/surface_colors.dart';
 
 final InputBorder _borderless = OutlineInputBorder(
   borderRadius: BorderRadius.circular(AppSizes.inputRadius),

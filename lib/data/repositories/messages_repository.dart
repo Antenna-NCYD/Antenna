@@ -31,6 +31,20 @@ class MessagesRepository {
 
   final Logger _logger = Logger('antenna.messages.repository');
 
+  final Map<String, int> _openCounts = {};
+
+  void setOpenConversation(String conversationId) =>
+      _openCounts.update(conversationId, (n) => n + 1, ifAbsent: () => 1);
+
+  void closeConversation(String conversationId) {
+    final remaining = (_openCounts[conversationId] ?? 1) - 1;
+    if (remaining <= 0) {
+      _openCounts.remove(conversationId);
+    } else {
+      _openCounts[conversationId] = remaining;
+    }
+  }
+
   /// Newest first.
   Stream<List<MessageWithSender>> watchMessages(String conversationId) {
     final query =
@@ -155,6 +169,7 @@ class MessagesRepository {
         content: content,
         sentAt: DateTime.fromMillisecondsSinceEpoch(sentAt),
         status: MessageStatus.received,
+        isRead: Value(_openCounts.containsKey(conversationId)),
       ),
       mode: InsertMode.insertOrIgnore,
     );

@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../themes/app_colors.dart';
 import '../themes/app_sizes.dart';
 
-/// A circle with the first letter of [name].
+/// A circle with the first letter of the peer's name.
 ///
-/// The color comes from [id], not from [name]: a person keeps the same color
+/// The color comes from the peerid, not from the peer's name: a person keeps the same color
 /// on every screen and when their name changes.
-class InitialAvatar extends StatelessWidget {
-  const InitialAvatar({
+class DefaultAvatar extends StatelessWidget {
+  const DefaultAvatar({
     super.key,
     required this.name,
     required this.id,
@@ -44,7 +44,15 @@ class InitialAvatar extends StatelessWidget {
       foregroundColor: AppColors.avatarText,
       child: Text(
         initial,
-        style: TextStyle(fontSize: size * letterScale, height: 1),
+        style: TextStyle(
+          fontSize: size * letterScale,
+          height: 1,
+          leadingDistribution: TextLeadingDistribution.even,
+        ),
+        textHeightBehavior: const TextHeightBehavior(
+          applyHeightToFirstAscent: false,
+          applyHeightToLastDescent: false,
+        ),
       ),
     );
   }

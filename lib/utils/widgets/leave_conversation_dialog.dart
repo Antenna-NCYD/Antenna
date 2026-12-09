@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../domain/models/conversation.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../../core/l10n_context.dart';
+import '../../domain/models/conversation.dart';
+import '../../l10n/app_localizations.dart';
+import '../../ui/extension/l10n_context.dart';
 
 String leaveActionLabel(AppLocalizations l10n, Conversation conversation) =>
     conversation.isGroup ? l10n.leaveGroupAction : l10n.removeContactAction;

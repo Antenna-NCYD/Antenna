@@ -338,12 +338,6 @@ abstract class AppLocalizations {
   /// **'Create ({count})'**
   String createWithCount(int count);
 
-  /// No description provided for @addWithCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Add ({count})'**
-  String addWithCount(int count);
-
   /// Title of the Discovery page.
   ///
   /// In en, this message translates to:

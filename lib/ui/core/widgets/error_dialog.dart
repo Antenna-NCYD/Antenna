@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../l10n_context.dart';
+import '../../extension/l10n_context.dart';
 
 Future<void> showErrorDialog(BuildContext context, String message) {
   final l10n = context.l10n;

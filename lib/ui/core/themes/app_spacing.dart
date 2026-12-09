@@ -1,5 +1,5 @@
 abstract final class AppSpacing {
-  static const double tight = 3;
+  static const double micro = 3;
   static const double extraSmall = 4;
   static const double small = 8;
   static const double compact = 12;
