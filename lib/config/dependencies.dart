@@ -53,6 +53,7 @@ List<SingleChildWidget> providers({
       context.read<AppDatabase>(),
       context.read<NetworkService>(),
       context.read<ProfileRepository>(),
+      context.read<ContactsRepository>(),
     ),
     lazy: false,
   ),

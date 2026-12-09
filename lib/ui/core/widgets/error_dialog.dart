@@ -1,48 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../themes/app_colors.dart';
+import '../../extension/l10n_context.dart';
 
 Future<void> showErrorDialog(BuildContext context, String message) {
+  final l10n = context.l10n;
+
   return showDialog<void>(
     context: context,
-    builder: (_) => ErrorDialog(message: message),
-  );
-}
-
-class ErrorDialog extends StatelessWidget {
-  const ErrorDialog({super.key, required this.message});
-
-  final String message;
-
-  Color? _backgroundColor(Set<WidgetState> states) {
-    return states.contains(WidgetState.hovered)
-        ? AppColors.dialogButtonHoverBackground
-        : Colors.transparent;
-  }
-
-  Color? _foregroundColor(Set<WidgetState> states) {
-    return states.contains(WidgetState.hovered)
-        ? Colors.white
-        : AppColors.dialogButtonText;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return AlertDialog(
-      content: Text(message, textAlign: TextAlign.center),
+    builder: (dialogContext) => AlertDialog(
+      content: Text(message),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.resolveWith(_backgroundColor),
-            foregroundColor: WidgetStateProperty.resolveWith(_foregroundColor),
-          ),
+          onPressed: () => Navigator.pop(dialogContext),
           child: Text(l10n.closeButtonLabel),
         ),
       ],
-    );
-  }
+    ),
+  );
 }

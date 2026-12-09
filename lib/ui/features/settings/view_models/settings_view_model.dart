@@ -6,5 +6,5 @@ class SettingsViewModel {
 
   final ProfileRepository _profileRepository;
 
-  Future<Profile?> getProfile() => _profileRepository.getProfile();
+  late final Stream<Profile?> profile = _profileRepository.watchProfile();
 }

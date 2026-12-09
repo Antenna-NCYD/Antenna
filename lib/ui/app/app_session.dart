@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/repositories/contacts_repository.dart';
 import '../../data/repositories/conversation_repository.dart';
 import '../../data/repositories/meeting_repository.dart';
 import '../../data/service/webrtc_service.dart';
 import '../features/meeting/view/meeting_screen.dart';
 import '../features/meeting/view_models/meeting_view_model.dart';
-import 'nav_bar.dart';
+import 'app_shell.dart';
 
 class AppSession extends StatefulWidget {
   const AppSession({super.key});
@@ -36,18 +37,21 @@ class _AppSessionState extends State<AppSession> {
     super.dispose();
   }
 
-  void _onCallState(CallState state) {
-    if (state != CallState.ringing || !mounted) return;
-
+  Future<void> _onCallState(CallState state) async {
     final peerId = _webRTCService.remotePeerId;
-    if (peerId == null) return;
+    if (state != CallState.ringing || peerId == null) return;
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => MeetingScreen(
-          viewModel: MeetingViewModel(context.read<MeetingRepository>()),
-          username: peerId, // FIXME: En attendant
+    final navigator = Navigator.of(context);
+    final meetingRepository = context.read<MeetingRepository>();
+    final callerName = await context.read<ContactsRepository>().findDisplayName(
+      peerId,
+    );
+
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => MeetingScreen(
+          viewModel: MeetingViewModel(meetingRepository),
+          username: callerName ?? peerId,
           peerId: peerId,
           isIncoming: true,
         ),
@@ -56,5 +60,5 @@ class _AppSessionState extends State<AppSession> {
   }
 
   @override
-  Widget build(BuildContext context) => const NavBar();
+  Widget build(BuildContext context) => const AppShell();
 }

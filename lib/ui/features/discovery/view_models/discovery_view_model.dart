@@ -1,4 +1,3 @@
-import 'package:antenna/data/rust/api/model/peer_connection_status.dart';
 import 'package:flutter/foundation.dart';
 import 'package:similarity/similarity.dart';
 
@@ -27,9 +26,17 @@ class DiscoveryViewModel extends ChangeNotifier {
 
   String _searchQuery = '';
 
-  List<DiscoveredPeer> get peers => _discoveryRepository.discoveredPeers
-      .where((peer) => _matchesSearch(peer.label))
-      .toList();
+  List<DiscoveredPeer> get peers =>
+      _discoveryRepository.discoveredPeers
+          .where((peer) => _matchesSearch(peer.label))
+          .toList()
+        ..sort(
+          (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+        );
+
+  Stream<Set<String>> get contactIds => _contactsRepository
+      .watchDisplayNames()
+      .map((names) => names.keys.toSet());
 
   void search(String query) {
     _searchQuery = query;
@@ -52,13 +59,13 @@ class DiscoveryViewModel extends ChangeNotifier {
         .any((word) => dLStringDistance(word, query) <= maxErrors);
   }
 
-  Future<void> addContact({
-    required String peerId,
-    required String name,
-    required PeerConnectionStatus connectionStatus,
-  }) async {
-    await _contactsRepository.addToContacts(peerId, name, connectionStatus);
-    await _conversationRepository.createPrivate(peerId);
+  Future<void> addContact(DiscoveredPeer peer) async {
+    await _contactsRepository.addToContacts(
+      peer.peerId,
+      peer.label,
+      peer.connectionStatus,
+    );
+    await _conversationRepository.createPrivate(peer.peerId);
   }
 
   @override

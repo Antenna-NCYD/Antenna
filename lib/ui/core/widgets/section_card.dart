@@ -17,7 +17,7 @@ class SectionCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(
-              left: AppSpacing.small,
+              left: AppSpacing.medium,
               bottom: AppSpacing.small,
             ),
             child: Text(
@@ -26,7 +26,7 @@ class SectionCard extends StatelessWidget {
             ),
           ),
           Card(
-            margin: const EdgeInsets.only(bottom: AppSpacing.medium),
+            margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: Column(children: children),
           ),

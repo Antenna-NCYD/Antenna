@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../domain/models/profile.dart';
 
@@ -7,11 +8,6 @@ class EditProfileViewModel extends ChangeNotifier {
 
   final ProfileRepository _profileRepository;
 
-  Future<Profile?> getProfile() {
-    return _profileRepository.getProfile();
-  }
-
-  Future<void> updateProfileName(Profile profile, String newDisplayName) async {
-    await _profileRepository.editProfileName(profile, newDisplayName);
-  }
+  Future<void> updateProfileName(Profile profile, String newDisplayName) =>
+      _profileRepository.editProfileName(profile, newDisplayName);
 }

@@ -29,6 +29,11 @@ class Conversation {
   final String? name;
   final DateTime? lastMessageAt;
 
+  bool get isGroup => type == ConversationType.group;
+  bool get isPrivate => type == ConversationType.private;
+
+  String get displayName => name ?? destinationId;
+
   MessageDestination get destination => switch (type) {
     ConversationType.private => PrivateDestination(peerId: destinationId),
     ConversationType.group => GroupDestination(topicId: destinationId),

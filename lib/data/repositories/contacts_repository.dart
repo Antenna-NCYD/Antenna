@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:antenna/data/rust/api/model/peer_connection_status.dart';
-import 'package:antenna/data/service/database/app_database.dart';
 import 'package:drift/drift.dart';
 
 import '../../domain/models/antenna_events.g.dart';
 import '../../domain/models/contact.dart';
 import '../mappers/contact_mapper.dart';
+import '../rust/api/model/peer_connection_status.dart';
+import '../service/database/app_database.dart';
 import '../service/network_service.dart';
 
 class ContactsRepository {
@@ -21,9 +21,8 @@ class ContactsRepository {
   final AppDatabase _db;
   final NetworkService _networkService;
 
-  late List<Contact> _contacts = [];
   // Note : One day, we may not only have PeerConnectionStatus.
-  late Map<String, PeerConnectionStatus> _currentStatuses = {};
+  final Map<String, PeerConnectionStatus> _currentStatuses = {};
   final StreamController<(String, PeerConnectionStatus)>
   _contactsConnectionStatusesController =
       StreamController<(String, PeerConnectionStatus)>.broadcast();
@@ -31,29 +30,25 @@ class ContactsRepository {
   Stream<(String, PeerConnectionStatus)> get contactsConnectionStatuses =>
       _contactsConnectionStatusesController.stream;
 
-  // Return the last known connection status of a contact, if any
-  PeerConnectionStatus? getConnectionStatus(String peerId) =>
-      _currentStatuses[peerId];
+  /// The last known connection status of a contact
+  PeerConnectionStatus getConnectionStatus(String peerId) =>
+      _currentStatuses[peerId] ?? PeerConnectionStatus.offline;
 
-  // Return loaded contacts
   Future<List<Contact>> getContacts() async {
-    return _contacts;
-  }
-
-  // Load contacts from the database
-  Future<void> fetchContacts() async {
     final rows = await _db.managers.contacts.get();
-
-    _contacts = rows.map((row) => row.toDomain()).toList();
-    _currentStatuses = Map.fromEntries(
-      _contacts.asMap().entries.map(
-        (map) => MapEntry(
-          map.value.peerId,
-          _currentStatuses[map.value.peerId] ?? PeerConnectionStatus.offline,
-        ),
-      ),
-    );
+    return rows.map((row) => row.toDomain()).toList();
   }
+
+  Future<String?> findDisplayName(String peerId) async {
+    final contact = await _db.managers.contacts
+        .filter((c) => c.peerId.equals(peerId))
+        .getSingleOrNull();
+    return contact?.displayName;
+  }
+
+  Stream<Map<String, String>> watchDisplayNames() => _db.managers.contacts
+      .watch()
+      .map((rows) => {for (final row in rows) row.peerId: row.displayName});
 
   Future<void> addToContacts(
     String peerId,
@@ -66,6 +61,11 @@ class ContactsRepository {
     );
 
     _currentStatuses[peerId] = connectionStatus;
+  }
+
+  Future<void> removeContact(String peerId) async {
+    await _db.managers.contacts.filter((c) => c.peerId.equals(peerId)).delete();
+    _currentStatuses.remove(peerId);
   }
 
   void _handleConnectionStatusChange(PeerConnectionStatusChangedEvent event) {
