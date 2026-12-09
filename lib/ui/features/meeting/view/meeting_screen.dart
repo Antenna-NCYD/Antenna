@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../data/service/webrtc_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/l10n_context.dart';
 import '../../../core/themes/app_colors.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
@@ -28,11 +31,20 @@ class MeetingScreen extends StatefulWidget {
 }
 
 class _MeetingScreenState extends State<MeetingScreen> {
-  bool _isEndingCall = false;
+  late final StreamSubscription<CallState> _endSubscription;
+
+  CallState get _initialState =>
+      widget.isIncoming ? CallState.ringing : CallState.calling;
 
   @override
   void initState() {
     super.initState();
+    final navigator = Navigator.of(context);
+    _endSubscription = widget.viewModel.callState
+        .where((state) => state == CallState.ended)
+        .take(1)
+        .listen((_) => navigator.pop());
+
     if (!widget.isIncoming) {
       widget.viewModel.startCall(widget.peerId);
     }
@@ -40,33 +52,19 @@ class _MeetingScreenState extends State<MeetingScreen> {
 
   @override
   void dispose() {
-    super.dispose();
+    _endSubscription.cancel();
     widget.viewModel.endCall();
-  }
-
-  void _popOnceWhenEnded(CallState state) {
-    if (state != CallState.ended || _isEndingCall) return;
-
-    _isEndingCall = true;
-    WidgetsBinding.instance.addPostFrameCallback(_popIfMounted);
-  }
-
-  void _popIfMounted(Duration _) {
-    if (mounted) Navigator.of(context).pop();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return StreamBuilder<CallState>(
       stream: widget.viewModel.callState,
       builder: (context, snapshot) {
-        final state =
-            snapshot.data ??
-            (widget.isIncoming ? CallState.ringing : CallState.calling);
-
-        _popOnceWhenEnded(state);
+        final state = snapshot.data ?? _initialState;
 
         final titleStyle = Theme.of(context).appBarTheme.titleTextStyle;
 
@@ -87,7 +85,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
                 const SizedBox(height: AppSpacing.large),
                 Text(widget.username, style: AppTextStyles.callUsername),
                 const SizedBox(height: AppSpacing.small),
-                Text(_statusText(state, l10n), style: AppTextStyles.callStatus),
+                Text(state.label(l10n), style: AppTextStyles.callStatus),
                 const SizedBox(height: AppSpacing.extraLarge),
                 _CallActions(
                   isRinging: state == CallState.ringing,
@@ -101,15 +99,6 @@ class _MeetingScreenState extends State<MeetingScreen> {
       },
     );
   }
-
-  String _statusText(CallState state, AppLocalizations l10n) {
-    return switch (state) {
-      CallState.calling => l10n.callCallingStatus,
-      CallState.ringing => l10n.callIncomingStatus,
-      CallState.accepted => l10n.callConnectedStatus,
-      CallState.ended => l10n.callEndedStatus,
-    };
-  }
 }
 
 class _CallerAvatar extends StatelessWidget {
@@ -118,7 +107,7 @@ class _CallerAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const CircleAvatar(
-      radius: AppSizes.avatarRadiusLarge,
+      radius: AppSizes.avatarExtraLarge,
       backgroundColor: AppColors.callAvatarBackground,
       child: Icon(
         Icons.person,
@@ -142,7 +131,7 @@ class _CallActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -164,4 +153,13 @@ class _CallActions extends StatelessWidget {
       ],
     );
   }
+}
+
+extension on CallState {
+  String label(AppLocalizations l10n) => switch (this) {
+    CallState.calling => l10n.callCallingStatus,
+    CallState.ringing => l10n.callIncomingStatus,
+    CallState.accepted => l10n.callConnectedStatus,
+    CallState.ended => l10n.callEndedStatus,
+  };
 }

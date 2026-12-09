@@ -104,13 +104,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get closeButtonLabel => 'Fermer';
 
   @override
-  String get homeTitle => 'Conversation';
+  String get homeTitle => 'Messages';
 
   @override
   String get newGroupTooltip => 'Nouveau groupe';
 
   @override
-  String get addPeople => 'Ajouter des personnes';
+  String get addPeople => 'Ajouter des membres';
 
   @override
   String get groupName => 'Nom du groupe';
@@ -129,10 +129,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get add => 'Ajouter';
 
   @override
+  String createWithCount(int count) {
+    return 'Créer ($count)';
+  }
+
+  @override
+  String addWithCount(int count) {
+    return 'Ajouter ($count)';
+  }
+
+  @override
   String get discoveryPageTitle => 'Découverte';
 
   @override
-  String get searchPeopleHint => 'Rechercher des personnes...';
+  String get searchPeopleHint => 'Rechercher...';
 
   @override
   String get noPeopleFoundMessage => 'Aucune personne trouvée.';
@@ -168,7 +178,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createProfileButtonLabel => 'Créer le profil';
 
   @override
-  String get navigationHomeLabel => 'Accueil';
+  String get navigationHomeLabel => 'Messages';
 
   @override
   String get navigationDiscoveryLabel => 'Découverte';
@@ -241,4 +251,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unexpectedErrorMessage => 'Une erreur est survenue.';
+
+  @override
+  String get unknownParticipant => 'Inconnu';
+
+  @override
+  String get leaveGroupTitle => 'Quitter ce groupe ?';
+
+  @override
+  String get leaveGroupAction => 'Quitter le groupe';
+
+  @override
+  String get removeContactTitle => 'Retirer ce contact ?';
+
+  @override
+  String get removeContactAction => 'Retirer le contact';
+
+  @override
+  String get addContactAction => 'Ajouter';
+
+  @override
+  String get contactAddedLabel => 'Ajouté';
+
+  @override
+  String get noConversationsYet => 'Aucun contact';
+
+  @override
+  String get noConversationsHint =>
+      'Ajoutez des contacts depuis la découverte pour envoyer des messages.';
+
+  @override
+  String get dateToday => 'Aujourd\'hui';
+
+  @override
+  String get dateYesterday => 'Hier';
+
+  @override
+  String get noPeopleFoundHint =>
+      'Les personnes de votre réseau apparaissent ici automatiquement.';
+
+  @override
+  String get detailsTooltip => 'Détails';
+
+  @override
+  String get statusConnected => 'Connecté';
+
+  @override
+  String get statusRelayed => 'Connecté via un relais';
+
+  @override
+  String get statusDisconnected => 'Déconnecté';
+
+  @override
+  String get statusOffline => 'Hors ligne';
+
+  @override
+  String get noConversationSelected =>
+      'Choisissez un contact ou un groupe pour envoyer un message.';
 }

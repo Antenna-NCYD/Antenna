@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/l10n_context.dart';
 import '../../../../core/themes/theme_modifier.dart';
 import '../../../../core/widgets/section_card.dart';
 
@@ -10,7 +10,7 @@ class ThemeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
     final themeNotifier = context.watch<ThemeNotifier>();
 
     return SectionCard(

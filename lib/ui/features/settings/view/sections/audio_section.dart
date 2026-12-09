@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_divider.dart';
 
@@ -30,7 +30,7 @@ class _AudioSectionState extends State<AudioSection> {
   }
 
   String _microphoneLabel(MicrophoneOption option) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
     return switch (option) {
       MicrophoneOption.defaultMicrophone => l10n.defaultMicrophoneOption,
       MicrophoneOption.headsetMicrophone => l10n.headsetMicrophoneOption,
@@ -38,7 +38,7 @@ class _AudioSectionState extends State<AudioSection> {
   }
 
   String _speakerLabel(SpeakerOption option) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
     return switch (option) {
       SpeakerOption.defaultSpeaker => l10n.defaultSpeakerOption,
       SpeakerOption.headphones => l10n.headphonesOption,
@@ -47,7 +47,7 @@ class _AudioSectionState extends State<AudioSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return SectionCard(
       title: l10n.inputOutputSectionTitle,

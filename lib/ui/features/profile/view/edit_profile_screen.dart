@@ -1,30 +1,32 @@
 import 'package:flutter/material.dart';
 
 import '../../../../domain/models/profile.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../../../core/l10n_context.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/widgets/initial_avatar.dart';
+import '../../../core/widgets/page_body.dart';
+import '../../../core/widgets/soft_input_decoration.dart';
 import '../view_models/edit_profile_view_model.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  const EditProfileScreen({super.key, required this.viewModel});
+  const EditProfileScreen({
+    super.key,
+    required this.viewModel,
+    required this.profile,
+  });
 
   final EditProfileViewModel viewModel;
+  final Profile profile;
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  final TextEditingController _nameController = TextEditingController();
-  late final Future<Profile?> _profileFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _profileFuture = _loadProfile();
-  }
+  late final TextEditingController _nameController = TextEditingController(
+    text: widget.profile.displayName,
+  );
 
   @override
   void dispose() {
@@ -33,76 +35,66 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  Future<Profile?> _loadProfile() async {
-    final profile = await widget.viewModel.getProfile();
-    if (profile != null) _nameController.text = profile.displayName;
-    return profile;
-  }
+  /// Leaves the screen first: the profile stream refreshes the settings.
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) return;
 
-  Future<void> _save(Profile profile) async {
-    if (_nameController.text.trim().isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.profileUpdatedMessage;
+    Navigator.pop(context);
 
-    await widget.viewModel.updateProfileName(profile, _nameController.text);
-    if (!mounted) return;
-
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.profileUpdatedMessage)));
-    Navigator.pop(context, true);
+    await widget.viewModel.updateProfileName(widget.profile, name);
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.editProfilePageTitle)),
-      body: Center(
-        child: Padding(
+      body: PageBody(
+        child: ListView(
           padding: const EdgeInsets.all(AppSpacing.medium),
-          child: FutureBuilder<Profile?>(
-            future: _profileFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const CircularProgressIndicator();
-              }
+          children: [
+            Center(
+              child: ListenableBuilder(
+                listenable: _nameController,
+                builder: (context, _) => InitialAvatar(
+                  name: _nameController.text,
+                  id: widget.profile.peerId,
+                  radius: AppSizes.avatarExtraLarge,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.large),
+            TextField(
+              controller: _nameController,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _save(),
+              decoration: softInputDecoration(
+                context,
+                hint: l10n.usernameLabel,
+                icon: Icons.person_outline,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.large),
+            ListenableBuilder(
+              listenable: _nameController,
+              builder: (context, _) {
+                final name = _nameController.text.trim();
+                final changed =
+                    name.isNotEmpty && name != widget.profile.displayName;
 
-              final profile = snapshot.data;
-
-              if (snapshot.hasError) {
-                return Text(l10n.errorWithDetailsMessage('${snapshot.error}'));
-              }
-
-              if (profile == null) {
-                return Text(l10n.noProfileFound);
-              }
-
-              return Column(
-                spacing: AppSpacing.medium,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  InitialAvatar(
-                    name: profile.displayName,
-                    radius: AppSizes.avatarRadiusLarge,
-                  ),
-                  TextField(
-                    controller: _nameController,
-                    style: Theme.of(context).textTheme.titleLarge,
-                    textInputAction: TextInputAction.done,
-                    decoration: InputDecoration(
-                      labelText: l10n.usernameLabel,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () => _save(profile),
-                    child: Text(l10n.saveChangesButtonLabel),
-                  ),
-                ],
-              );
-            },
-          ),
+                return FilledButton(
+                  onPressed: changed ? _save : null,
+                  child: Text(l10n.saveChangesButtonLabel),
+                );
+              },
+            ),
+          ],
         ),
       ),
     );

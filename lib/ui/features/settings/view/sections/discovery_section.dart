@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_divider.dart';
 
@@ -25,13 +25,13 @@ class _DiscoverySectionState extends State<DiscoverySection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return SectionCard(
       title: l10n.discoverySectionTitle,
       children: [
         SwitchListTile(
-          secondary: const Icon(Icons.wifi_tethering),
+          secondary: const Icon(Icons.wifi_tethering_outlined),
           title: Text(l10n.localDiscoveryTitle),
           subtitle: Text(l10n.localDiscoverySubtitle),
           value: _localDiscovery,
@@ -39,7 +39,7 @@ class _DiscoverySectionState extends State<DiscoverySection> {
         ),
         const SectionDivider(),
         SwitchListTile(
-          secondary: const Icon(Icons.public),
+          secondary: const Icon(Icons.public_outlined),
           title: Text(l10n.externalDiscoveryTitle),
           subtitle: Text(l10n.externalDiscoverySubtitle),
           value: _externalDiscovery,

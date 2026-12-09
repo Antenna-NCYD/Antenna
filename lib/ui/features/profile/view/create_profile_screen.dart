@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../l10n/app_localizations.dart';
+import '../../../core/l10n_context.dart';
 import '../../../core/themes/app_spacing.dart';
+import '../../../core/widgets/page_body.dart';
+import '../../../core/widgets/soft_input_decoration.dart';
 import '../view_models/create_profile_view_model.dart';
 
 class CreateProfileScreen extends StatefulWidget {
@@ -39,37 +41,40 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.createProfilePageTitle)),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpacing.medium),
-        child: ListenableBuilder(
-          listenable: widget.viewModel,
-          builder: (context, _) {
-            final isSaving = widget.viewModel.isSaving;
+      body: PageBody(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.medium),
+          child: ListenableBuilder(
+            listenable: widget.viewModel,
+            builder: (context, _) {
+              final isSaving = widget.viewModel.isSaving;
 
-            return Column(
-              spacing: AppSpacing.medium,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _displayNameController,
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
-                    labelText: l10n.displayNameLabel,
+              return Column(
+                spacing: AppSpacing.medium,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: _displayNameController,
+                    decoration: softInputDecoration(
+                      context,
+                      hint: l10n.displayNameLabel,
+                      icon: Icons.person_outline,
+                    ),
+                    enabled: !isSaving,
+                    onSubmitted: _submitFromKeyboard,
                   ),
-                  enabled: !isSaving,
-                  onSubmitted: _submitFromKeyboard,
-                ),
-                FilledButton(
-                  onPressed: isSaving ? null : _submit,
-                  child: Text(l10n.createProfileButtonLabel),
-                ),
-              ],
-            );
-          },
+                  FilledButton(
+                    onPressed: isSaving ? null : _submit,
+                    child: Text(l10n.createProfileButtonLabel),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

@@ -51,6 +51,8 @@ class AppBootstrapper {
         events: events,
       ),
     );
-    return EngineReady(NetworkService(engine, events.stream));
+    return EngineReady(
+      NetworkService(engine, events.stream, localPeerId: profile.peerId),
+    );
   }
 }

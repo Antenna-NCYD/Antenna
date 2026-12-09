@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/l10n_context.dart';
 import '../../../../core/locale_controller.dart';
 import '../../../../core/widgets/section_card.dart';
 
@@ -20,25 +21,23 @@ class LanguageSection extends StatelessWidget {
 
     final localeController = context.read<LocaleController>();
     final messenger = ScaffoldMessenger.of(context);
+    final errorMessage = context.l10n.languageSaveError;
 
     final saved = await localeController.setLocale(Locale(languageCode));
 
-    if (saved || !context.mounted) return;
-
-    final l10n = AppLocalizations.of(context);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.languageSaveError)));
+    if (!saved) messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
     final localeController = context.watch<LocaleController>();
 
     return SectionCard(
       title: l10n.languageSectionTitle,
       children: [
         ListTile(
-          leading: const Icon(Icons.language),
+          leading: const Icon(Icons.language_outlined),
           title: Text(l10n.languageSectionTitle),
           trailing: DropdownButton<String>(
             value: localeController.locale.languageCode,

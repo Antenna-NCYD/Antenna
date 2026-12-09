@@ -6,7 +6,11 @@ import '../rust/api/antenna_domain_event.dart';
 import '../rust/api/antenna_engine.dart';
 
 class NetworkService {
-  NetworkService(this._engine, Stream<AntennaDomainEvent> events) {
+  NetworkService(
+    this._engine,
+    Stream<AntennaDomainEvent> events, {
+    required this.localPeerId,
+  }) {
     _events = StreamController.broadcast(
       onListen: () => _engineSubscription.resume(),
       onCancel: () => _engineSubscription.pause(),
@@ -17,6 +21,9 @@ class NetworkService {
           exitOnFatalError('Antenna engine stopped', error, stackTrace),
     )..pause();
   }
+
+  /// The peer id of this device, fixed for the whole session.
+  final String localPeerId;
 
   final AntennaEngineHandle _engine;
   late final StreamController<AntennaDomainEvent> _events;

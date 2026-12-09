@@ -224,7 +224,7 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get languageSectionTitle;
 
-  /// Name of this language, written in this language. Shown in the language picker.
+  /// No description provided for @languageName.
   ///
   /// In en, this message translates to:
   /// **'English'**
@@ -287,7 +287,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Conversation'**
+  /// **'Messages'**
   String get homeTitle;
 
   /// No description provided for @newGroupTooltip.
@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPeople.
   ///
   /// In en, this message translates to:
-  /// **'Add people'**
+  /// **'Add members'**
   String get addPeople;
 
   /// No description provided for @groupName.
@@ -332,6 +332,18 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get add;
 
+  /// No description provided for @createWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create ({count})'**
+  String createWithCount(int count);
+
+  /// No description provided for @addWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ({count})'**
+  String addWithCount(int count);
+
   /// Title of the Discovery page.
   ///
   /// In en, this message translates to:
@@ -341,7 +353,7 @@ abstract class AppLocalizations {
   /// Hint shown in the people search bar.
   ///
   /// In en, this message translates to:
-  /// **'Search people...'**
+  /// **'Search...'**
   String get searchPeopleHint;
 
   /// Message shown when no people match the search.
@@ -407,7 +419,7 @@ abstract class AppLocalizations {
   /// Label for the Home page in the navigation menu.
   ///
   /// In en, this message translates to:
-  /// **'Home'**
+  /// **'Messages'**
   String get navigationHomeLabel;
 
   /// Label for the Discovery page in the navigation menu.
@@ -500,43 +512,43 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get sendMessageTooltip;
 
-  /// Title of the color theme section in Settings.
+  /// No description provided for @colorThemeSectionTitle.
   ///
   /// In en, this message translates to:
   /// **'Color Theme'**
   String get colorThemeSectionTitle;
 
-  /// Title of the dark mode switch in Settings.
+  /// No description provided for @darkModeTitle.
   ///
   /// In en, this message translates to:
   /// **'Dark Mode'**
   String get darkModeTitle;
 
-  /// Title of the edit profile page.
+  /// No description provided for @editProfilePageTitle.
   ///
   /// In en, this message translates to:
   /// **'Edit your profile'**
   String get editProfilePageTitle;
 
-  /// Label of the button that saves the profile changes.
+  /// No description provided for @saveChangesButtonLabel.
   ///
   /// In en, this message translates to:
   /// **'Save changes'**
   String get saveChangesButtonLabel;
 
-  /// Message shown after the profile was saved.
+  /// No description provided for @profileUpdatedMessage.
   ///
   /// In en, this message translates to:
   /// **'Profile updated'**
   String get profileUpdatedMessage;
 
-  /// Message shown when loading fails, with the error details.
+  /// No description provided for @errorWithDetailsMessage.
   ///
   /// In en, this message translates to:
   /// **'Error: {error}'**
   String errorWithDetailsMessage(String error);
 
-  /// Message shown when no local profile exists.
+  /// No description provided for @noProfileFound.
   ///
   /// In en, this message translates to:
   /// **'No profile found.'**
@@ -547,6 +559,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong'**
   String get unexpectedErrorMessage;
+
+  /// Name shown for a sender that is not in the contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknownParticipant;
+
+  /// No description provided for @leaveGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this group?'**
+  String get leaveGroupTitle;
+
+  /// No description provided for @leaveGroupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave group'**
+  String get leaveGroupAction;
+
+  /// No description provided for @removeContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this contact?'**
+  String get removeContactTitle;
+
+  /// No description provided for @removeContactAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove contact'**
+  String get removeContactAction;
+
+  /// No description provided for @addContactAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addContactAction;
+
+  /// No description provided for @contactAddedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get contactAddedLabel;
+
+  /// No description provided for @noConversationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts yet'**
+  String get noConversationsYet;
+
+  /// No description provided for @noConversationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add contacts from Discovery to start messaging.'**
+  String get noConversationsHint;
+
+  /// No description provided for @dateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dateToday;
+
+  /// No description provided for @dateYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dateYesterday;
+
+  /// No description provided for @noPeopleFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'People on your network show up here automatically.'**
+  String get noPeopleFoundHint;
+
+  /// No description provided for @detailsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get detailsTooltip;
+
+  /// No description provided for @statusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get statusConnected;
+
+  /// No description provided for @statusRelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected via relay'**
+  String get statusRelayed;
+
+  /// No description provided for @statusDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get statusDisconnected;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get statusOffline;
+
+  /// No description provided for @noConversationSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a contact or a group to start messaging.'**
+  String get noConversationSelected;
 }
 
 class _AppLocalizationsDelegate

@@ -33,7 +33,7 @@
   "closeButtonLabel": "Fermer",
 
   "discoveryPageTitle": "Découverte",
-  "searchPeopleHint": "Rechercher des personnes...",
+  "searchPeopleHint": "Rechercher...",
   "noPeopleFoundMessage": "Aucune personne trouvée.",
   "createGroupLabel": "Créer un groupe",
   "addToGroupLabel": "Ajouter à un groupe",
@@ -53,7 +53,7 @@
   "displayNameLabel": "Nom affiché",
   "createProfileButtonLabel": "Créer le profil",
 
-  "navigationHomeLabel": "Accueil",
+  "navigationHomeLabel": "Messages",
   "navigationDiscoveryLabel": "Découverte",
   "navigationSettingsLabel": "Paramètres",
 
@@ -73,9 +73,9 @@
   "sendMessageTooltip": "Envoyer",
 
   "unexpectedErrorMessage": "Une erreur est survenue.",
-  "homeTitle": "Conversation",
+  "homeTitle": "Messages",
   "newGroupTooltip": "Nouveau groupe",
-  "addPeople": "Ajouter des personnes",
+  "addPeople": "Ajouter des membres",
   "groupName": "Nom du groupe",
   "noContactsYet": "Aucun contact pour l’instant. Ajoutez des personnes depuis Découverte.",
   "languageName": "Français",
@@ -88,5 +88,39 @@
   "noProfileFound": "Aucun profil trouvé.",
   "cancel": "Annuler",
   "create": "Créer",
-  "add": "Ajouter"
+  "add": "Ajouter",
+  "createWithCount": "Créer ({count})",
+  "@createWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addWithCount": "Ajouter ({count})",
+  "@addWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unknownParticipant": "Inconnu",
+  "leaveGroupTitle": "Quitter ce groupe ?",
+  "leaveGroupAction": "Quitter le groupe",
+  "removeContactTitle": "Retirer ce contact ?",
+  "removeContactAction": "Retirer le contact",
+  "addContactAction": "Ajouter",
+  "contactAddedLabel": "Ajouté",
+  "noConversationsYet": "Aucun contact",
+  "noConversationsHint": "Ajoutez des contacts depuis la découverte pour envoyer des messages.",
+  "dateToday": "Aujourd'hui",
+  "dateYesterday": "Hier",
+  "noPeopleFoundHint": "Les personnes de votre réseau apparaissent ici automatiquement.",
+  "detailsTooltip": "Détails",
+  "statusConnected": "Connecté",
+  "statusRelayed": "Connecté via un relais",
+  "statusDisconnected": "Déconnecté",
+  "statusOffline": "Hors ligne",
+  "noConversationSelected": "Choisissez un contact ou un groupe pour envoyer un message."
 }

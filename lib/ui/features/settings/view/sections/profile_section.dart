@@ -2,30 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../../domain/models/profile.dart';
-import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/l10n_context.dart';
 import '../../../../core/themes/app_spacing.dart';
 import '../../../../core/widgets/initial_avatar.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/section_divider.dart';
+import '../../../../core/widgets/single_line_text.dart';
 
 class ProfileSection extends StatelessWidget {
   const ProfileSection({
     super.key,
-    required this.profileFuture,
+    required this.profile,
     required this.onEditProfile,
   });
 
-  final Future<Profile?> profileFuture;
-  final VoidCallback onEditProfile;
+  final Stream<Profile?> profile;
+  final ValueChanged<Profile> onEditProfile;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
-    return FutureBuilder<Profile?>(
-      future: profileFuture,
+    return StreamBuilder<Profile?>(
+      stream: profile,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return SectionCard(
             title: l10n.profileSectionTitle,
             children: const [
@@ -55,11 +56,14 @@ class ProfileSection extends StatelessWidget {
           title: l10n.profileSectionTitle,
           children: [
             ListTile(
-              leading: InitialAvatar(name: profile.displayName),
+              leading: InitialAvatar(
+                name: profile.displayName,
+                id: profile.peerId,
+              ),
               title: Text(l10n.usernameLabel),
               subtitle: Text(profile.displayName),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded),
-              onTap: onEditProfile,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => onEditProfile(profile),
             ),
             const SectionDivider(),
             _PeerIdTile(peerId: profile.peerId),
@@ -73,12 +77,10 @@ class ProfileSection extends StatelessWidget {
 class _PeerIdTile extends StatelessWidget {
   const _PeerIdTile({required this.peerId});
 
-  static const int peerIdMaxLines = 1;
-
   final String peerId;
 
   Future<void> _copyPeerId(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
 
     await Clipboard.setData(ClipboardData(text: peerId));
@@ -88,18 +90,14 @@ class _PeerIdTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return ListTile(
       leading: const Icon(Icons.badge_outlined),
       title: Text(l10n.peerIdLabel),
-      subtitle: Text(
-        peerId,
-        maxLines: peerIdMaxLines,
-        overflow: TextOverflow.ellipsis,
-      ),
+      subtitle: SingleLineText(peerId),
       trailing: IconButton(
-        icon: const Icon(Icons.copy),
+        icon: const Icon(Icons.content_copy_outlined),
         tooltip: l10n.copyPeerIdTooltip,
         onPressed: () => _copyPeerId(context),
       ),
