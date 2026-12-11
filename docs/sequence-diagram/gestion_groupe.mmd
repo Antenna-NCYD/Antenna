@@ -1,0 +1,33 @@
+---
+config:
+  theme: default
+  look: classic
+---
+sequenceDiagram
+    participant Alice 
+    participant Bob
+    Alice->>+Bob: AddToContacts
+    Bob->>+Alice: AddToContacts
+
+    rect rgb(220, 238, 255)
+        Note over Alice: CreateGroup
+    end
+
+    Alice->>+Bob: GroupInvite
+    Bob->>+Alice: GroupInviteReceived
+
+    rect rgb(220, 238, 255)
+        Note over Alice: SendGroupMessage
+    end
+
+    rect rgb(220, 238, 255)
+        Note over Bob: GroupChatMessageReceived
+    end
+
+    rect rgb(220, 238, 255)
+        Note over Alice: QuitGroup
+    end
+
+    rect rgb(220, 238, 255)
+        Note over Bob: SendGroupMessage
+    end
