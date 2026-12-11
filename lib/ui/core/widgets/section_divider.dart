@@ -7,6 +7,6 @@ class SectionDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Divider(height: AppSizes.dividerHeight);
+    return const Divider(height: AppSizes.dividerThickness);
   }
 }

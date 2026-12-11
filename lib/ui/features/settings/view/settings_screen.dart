@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../domain/models/profile.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../../core/themes/app_sizes.dart';
+import '../../../extension/l10n_context.dart';
 import '../../../core/themes/app_spacing.dart';
+import '../../../core/widgets/page_body.dart';
 import '../../profile/view/edit_profile_screen.dart';
 import '../../profile/view_models/edit_profile_view_model.dart';
 import '../view_models/settings_view_model.dart';
@@ -23,59 +23,43 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late final SettingsViewModel _viewModel;
-  late Future<Profile?> _profileFuture;
+  late final SettingsViewModel _viewModel = SettingsViewModel(
+    context.read<ProfileRepository>(),
+  );
 
-  @override
-  void initState() {
-    super.initState();
-    _viewModel = SettingsViewModel(context.read<ProfileRepository>());
-    _profileFuture = _viewModel.getProfile();
-  }
-
-  void _refreshProfile() {
-    setState(() => _profileFuture = _viewModel.getProfile());
-  }
-
-  Future<void> _openEditProfile() async {
+  void _openEditProfile(Profile profile) {
     final profileRepository = context.read<ProfileRepository>();
 
-    final updated = await Navigator.push<bool>(
+    Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => EditProfileScreen(
           viewModel: EditProfileViewModel(profileRepository),
+          profile: profile,
         ),
       ),
     );
-
-    if (updated == true && mounted) _refreshProfile();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: AppLayout.maxContentWidth,
-          ),
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.medium),
-            children: [
-              ProfileSection(
-                profileFuture: _profileFuture,
-                onEditProfile: _openEditProfile,
-              ),
-              const DiscoverySection(),
-              const ThemeSection(),
-              const AudioSection(),
-              const LanguageSection(),
-            ],
-          ),
+      body: PageBody(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.medium),
+          children: [
+            ProfileSection(
+              profile: _viewModel.profile,
+              onEditProfile: _openEditProfile,
+            ),
+            const DiscoverySection(),
+            const ThemeSection(),
+            const AudioSection(),
+            const LanguageSection(),
+          ],
         ),
       ),
     );

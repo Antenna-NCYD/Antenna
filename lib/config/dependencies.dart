@@ -33,7 +33,11 @@ List<SingleChildWidget> providers({
   ),
   Provider.value(value: profileRepository),
 
-  Provider(create: (context) => ContactsRepository(context.read())),
+  Provider(
+    create: (context) => ContactsRepository(context.read(), context.read()),
+    dispose: (context, repository) => repository.dispose(),
+    lazy: false,
+  ),
   Provider(create: (context) => WebRTCService(), lazy: false),
   ListenableProvider(
     create: (context) => DiscoveryRepository(context.read()),
@@ -49,6 +53,7 @@ List<SingleChildWidget> providers({
       context.read<AppDatabase>(),
       context.read<NetworkService>(),
       context.read<ProfileRepository>(),
+      context.read<ContactsRepository>(),
     ),
     lazy: false,
   ),

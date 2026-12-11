@@ -1,119 +1,191 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../../../data/repositories/messages_repository.dart';
-import '../../../../data/repositories/profile_repository.dart';
 import '../../../../domain/models/conversation.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../../../../domain/models/conversation_preview.dart';
+import '../../../extension/l10n_context.dart';
+import '../../../core/themes/app_sizes.dart';
 import '../../../core/themes/app_spacing.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../messaging/view/messages_screen.dart';
 import '../../messaging/view_models/messages_view_model.dart';
 import '../view_models/conversations_view_model.dart';
 import 'conversation_tile.dart';
-import 'group_dialog.dart';
+import 'group_selection_form.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.viewModel});
 
   final ConversationsViewModel viewModel;
 
-  Future<void> _openConversation(
-    BuildContext context,
-    Conversation conversation,
-  ) async {
-    final messagesRepository = context.read<MessagesRepository>();
-    final profile = await context.read<ProfileRepository>().getProfile();
-    if (!context.mounted || profile == null) return;
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  MessagesViewModel? _selected;
+
+  ConversationsViewModel get _viewModel => widget.viewModel;
+
+  MessagesScreen _messagesScreen(
+    MessagesViewModel messagesViewModel,
+    VoidCallback close,
+  ) {
+    final conversation = messagesViewModel.conversation;
+
+    return MessagesScreen(
+      key: ValueKey(conversation.id),
+      viewModel: messagesViewModel,
+      onClose: close,
+      onLeave: () {
+        close();
+        _leave(conversation);
+      },
+      onAddPeople: conversation.isGroup
+          ? () => _addToGroup(conversation)
+          : null,
+    );
+  }
+
+  void _openInPane(Conversation conversation) {
+    setState(() => _selected = _viewModel.openMessages(conversation));
+  }
+
+  void _openFullScreen(Conversation conversation) {
+    final messagesViewModel = _viewModel.openMessages(conversation);
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => MessagesScreen(
-          viewModel: MessagesViewModel(
-            messagesRepository,
-            conversation,
-            profile.peerId,
-          ),
+      MaterialPageRoute<void>(
+        builder: (routeContext) => _messagesScreen(
+          messagesViewModel,
+          () => Navigator.maybePop(routeContext),
         ),
       ),
     );
   }
 
-  Future<GroupSelection?> _askGroupSelection(
-    BuildContext context, {
-    required bool shouldAskName,
-  }) async {
-    final contacts = await viewModel.getContacts();
-    if (!context.mounted) return null;
+  Future<void> _leave(Conversation conversation) {
+    if (_selected?.conversation.id == conversation.id) {
+      setState(() => _selected = null);
+    }
+    return _viewModel.leave(conversation);
+  }
 
-    return showDialog<GroupSelection>(
-      context: context,
-      builder: (_) =>
-          GroupDialog(contacts: contacts, shouldAskName: shouldAskName),
+  Future<void> _createGroup() async {
+    final selection = await showCreateGroup(
+      context,
+      contacts: _viewModel.getContacts(),
     );
+    if (selection == null) return;
+    await _viewModel.createGroup(selection.name, selection.peerIds);
   }
 
-  Future<void> _createGroup(BuildContext context) async {
-    final selection = await _askGroupSelection(context, shouldAskName: true);
-    if (selection == null) return;
-    await viewModel.createGroup(selection.name, selection.peerIds);
-  }
-
-  Future<void> _addToGroup(BuildContext context, Conversation group) async {
-    final selection = await _askGroupSelection(context, shouldAskName: false);
-    if (selection == null) return;
-    await viewModel.inviteToGroup(group, selection.peerIds);
+  Future<void> _addToGroup(Conversation group) async {
+    final peerIds = await showAddPeople(
+      context,
+      contacts: _viewModel.getContacts(),
+    );
+    if (peerIds == null) return;
+    await _viewModel.inviteToGroup(group, peerIds);
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final split = constraints.maxWidth >= AppLayout.splitViewMinWidth;
+        final selected = _selected;
+        final list = _ConversationList(
+          viewModel: _viewModel,
+          selectedId: split ? selected?.conversation.id : null,
+          onOpen: split ? _openInPane : _openFullScreen,
+          onLeave: _leave,
+          onCreateGroup: _createGroup,
+        );
+
+        if (!split) return list;
+
+        return Row(
+          children: [
+            SizedBox(width: AppLayout.listPaneWidth, child: list),
+            const VerticalDivider(width: AppSizes.dividerThickness),
+            Expanded(
+              child: selected == null
+                  ? EmptyState(
+                      icon: Icons.chat_bubble_outline,
+                      title: context.l10n.noConversationSelected,
+                    )
+                  : _messagesScreen(
+                      selected,
+                      () => setState(() => _selected = null),
+                    ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ConversationList extends StatelessWidget {
+  const _ConversationList({
+    required this.viewModel,
+    required this.selectedId,
+    required this.onOpen,
+    required this.onLeave,
+    required this.onCreateGroup,
+  });
+
+  final ConversationsViewModel viewModel;
+  final String? selectedId;
+  final ValueChanged<Conversation> onOpen;
+  final ValueChanged<Conversation> onLeave;
+  final VoidCallback onCreateGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.homeTitle)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _createGroup(context),
-        tooltip: l10n.newGroupTooltip,
-        child: const Icon(Icons.group_add),
-      ),
-      body: Column(
-        children: [
-          const SizedBox(height: AppSpacing.large),
-          Expanded(
-            child: StreamBuilder<List<Conversation>>(
-              stream: viewModel.watchConversations(),
-              builder: (context, conversationsSnapshot) {
-                final conversations =
-                    conversationsSnapshot.data ?? const <Conversation>[];
-
-                return StreamBuilder<Map<String, int>>(
-                  stream: viewModel.watchUnreadCounts(),
-                  builder: (context, unreadSnapshot) {
-                    final unreadCounts =
-                        unreadSnapshot.data ?? const <String, int>{};
-
-                    return ListView.builder(
-                      padding: const EdgeInsets.only(right: AppSpacing.compact),
-                      itemCount: conversations.length,
-                      itemBuilder: (context, index) {
-                        final conversation = conversations[index];
-
-                        return ConversationTile(
-                          conversation: conversation,
-                          unreadCount: unreadCounts[conversation.id] ?? 0,
-                          onOpen: () =>
-                              _openConversation(context, conversation),
-                          onLeave: () => viewModel.leave(conversation),
-                          onAddPeople: () => _addToGroup(context, conversation),
-                        );
-                      },
-                    );
-                  },
-                );
-              },
-            ),
+      appBar: AppBar(
+        title: Text(l10n.homeTitle),
+        actionsPadding: const EdgeInsets.only(right: AppSpacing.small),
+        actions: [
+          IconButton(
+            onPressed: onCreateGroup,
+            icon: const Icon(Icons.group_add_outlined),
+            tooltip: l10n.newGroupTooltip,
           ),
         ],
+      ),
+      body: StreamBuilder<List<ConversationPreview>>(
+        stream: viewModel.previews,
+        builder: (context, snapshot) {
+          final previews = snapshot.data ?? const <ConversationPreview>[];
+
+          if (previews.isEmpty) {
+            return EmptyState(
+              icon: Icons.chat_bubble_outline,
+              title: l10n.noConversationsYet,
+              hint: l10n.noConversationsHint,
+            );
+          }
+
+          return ListView.builder(
+            itemCount: previews.length,
+            itemBuilder: (context, index) {
+              final conversation = previews[index].conversation;
+
+              return ConversationTile(
+                preview: previews[index],
+                connectionStatus: viewModel.statusOf(conversation),
+                selected: conversation.id == selectedId,
+                onOpen: () => onOpen(conversation),
+                onLeave: () => onLeave(conversation),
+              );
+            },
+          );
+        },
       ),
     );
   }

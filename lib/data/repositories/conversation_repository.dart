@@ -1,4 +1,3 @@
-import 'package:antenna/data/repositories/profile_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:logging/logging.dart';
 import 'package:uuid/data.dart';
@@ -8,9 +7,13 @@ import 'package:uuid/uuid.dart';
 import '../../domain/models/antenna_commands.g.dart';
 import '../../domain/models/antenna_events.g.dart';
 import '../../domain/models/conversation.dart';
+import '../../domain/models/conversation_preview.dart';
+import '../../domain/models/last_message.dart';
 import '../../domain/models/message.dart';
 import '../service/database/app_database.dart';
 import '../service/network_service.dart';
+import 'contacts_repository.dart';
+import 'profile_repository.dart';
 
 class ConversationRepository {
   /// Repository for group and one on one conversations
@@ -18,6 +21,7 @@ class ConversationRepository {
     this._db,
     this._networkService,
     this._profileRepository,
+    this._contactsRepository,
   ) {
     _networkService.on<GroupJoinedEvent>(_onGroupJoined);
   }
@@ -26,9 +30,16 @@ class ConversationRepository {
   final NetworkService _networkService;
   final Logger _logger = Logger('antenna.conversation.repository');
   final ProfileRepository _profileRepository;
+  final ContactsRepository _contactsRepository;
 
-  Selectable<Conversation> _sortedByLastMessage() {
+  Stream<List<ConversationPreview>> watchPreviews() {
     final lastSentAt = _db.messages.sentAt.max();
+    final unreadCount = _db.messages.id.count(
+      filter:
+          _db.messages.isRead.equals(false) &
+          _db.messages.status.equalsValue(MessageStatus.received),
+    );
+
     final query =
         _db.select(_db.conversations).join([
             leftOuterJoin(
@@ -36,25 +47,29 @@ class ConversationRepository {
               _db.messages.conversationId.equalsExp(_db.conversations.id),
             ),
           ])
-          ..addColumns([lastSentAt])
+          ..addColumns([lastSentAt, unreadCount, _db.messages.content])
           ..groupBy([_db.conversations.id])
-          ..orderBy([
-            OrderingTerm(
-              expression: lastSentAt,
-              mode: OrderingMode.desc,
-              nulls: NullsOrder.first,
-            ),
-          ]);
-    return query.map((row) => row.readTable(_db.conversations));
+          ..orderBy([OrderingTerm.desc(lastSentAt, nulls: NullsOrder.first)]);
+
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          ConversationPreview(
+            conversation: row.readTable(_db.conversations),
+            unreadCount: row.read(unreadCount) ?? 0,
+            lastMessage: _lastMessageOf(row, lastSentAt),
+          ),
+      ],
+    );
   }
 
-  Future<List<Conversation>> getAll() =>
-      _db.managers.conversations.orderBy((c) => c.lastMessageAt.desc()).get();
-  Stream<List<Conversation>> watchAll() => _sortedByLastMessage().watch();
+  LastMessage? _lastMessageOf(TypedResult row, Expression<DateTime> sentAt) {
+    final lastSentAt = row.read(sentAt);
+    final content = row.read(_db.messages.content);
+    if (lastSentAt == null || content == null) return null;
 
-  Future<Conversation?> getById(String id) => _db.managers.conversations
-      .filter((c) => c.id.equals(id))
-      .getSingleOrNull();
+    return LastMessage(content: content, sentAt: lastSentAt);
+  }
 
   Future<Conversation> createPrivate(String peerId) async {
     final localProfile = await _profileRepository.getProfile();
@@ -134,19 +149,24 @@ class ConversationRepository {
     }
   }
 
-  Future<void> quitGroup(Conversation conversation) async {
-    try {
-      if (conversation.type == ConversationType.group) {
-        await _networkService.send(
-          QuitGroupCommand(conversationId: conversation.id),
-        );
+  /// Leaves a group, or (for now) remove peer from contact
+  Future<void> leave(Conversation conversation) async {
+    if (conversation.isGroup) await _quitGroupOnNetwork(conversation);
+
+    await _db.transaction(() async {
+      await delete(conversation.id);
+      if (conversation.isPrivate) {
+        await _contactsRepository.removeContact(conversation.destinationId);
       }
+    });
+  }
+
+  /// The conversation is removed locally even when the network is down
+  Future<void> _quitGroupOnNetwork(Conversation group) async {
+    try {
+      await _networkService.send(QuitGroupCommand(conversationId: group.id));
     } catch (error, stackTrace) {
       _logger.warning('Failed to quit group', error, stackTrace);
-    } finally {
-      await _db.managers.conversations
-          .filter((c) => c.id.equals(conversation.id))
-          .delete();
     }
   }
 
@@ -191,25 +211,5 @@ class ConversationRepository {
       Namespace.url.value,
       'antenna:private:${peers[0]}:${peers[1]}',
     );
-  }
-
-  Stream<Map<String, int>> watchUnreadCounts() {
-    final count = _db.messages.id.count();
-    final query = _db.selectOnly(_db.messages)
-      ..addColumns([_db.messages.conversationId, count])
-      ..where(
-        _db.messages.isRead.equals(false) &
-            _db.messages.status.equalsValue(MessageStatus.received),
-      )
-      ..groupBy([_db.messages.conversationId]);
-
-    return query.watch().map((rows) {
-      final unreadCounts = <String, int>{};
-      for (final row in rows) {
-        final conversationId = row.read(_db.messages.conversationId)!;
-        unreadCounts[conversationId] = row.read(count) ?? 0;
-      }
-      return unreadCounts;
-    });
   }
 }

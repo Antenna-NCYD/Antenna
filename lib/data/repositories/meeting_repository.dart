@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:antenna/data/rust/api/antenna_domain_event.dart';
-import 'package:antenna/data/service/webrtc_service.dart';
-import 'package:antenna/domain/models/antenna_events.g.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import '../../domain/models/antenna_commands.g.dart';
+import '../../domain/models/antenna_events.g.dart';
+import '../rust/api/antenna_domain_event.dart';
 import '../service/network_service.dart';
+import '../service/webrtc_service.dart';
 
 typedef PeerId = String;
 
