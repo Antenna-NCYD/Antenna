@@ -1,0 +1,15 @@
+---
+config:
+  theme: default
+  look: classic
+---
+sequenceDiagram
+    participant Alice
+    participant Routeur as Routeur (réseau local)
+    participant Bob
+
+    Alice->>Routeur: Requête mDNS
+    Routeur->>Bob: Diffuse à tous les appareils
+    Bob-->>Routeur: Réponse mDNS (PeerId et adresse)
+    Routeur-->>Alice: Diffuse à tous les appareils
+    Alice->>Bob: Connexion

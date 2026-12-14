@@ -1,0 +1,20 @@
+---
+config:
+  theme: default
+  look: classic
+---
+sequenceDiagram
+    participant Alice
+    participant DHT as DHT publique (IPFS)
+    participant Bob
+
+    Alice->>DHT: Connexion aux nœuds publics
+    Bob->>DHT: Connexion aux nœuds publics
+    Bob->>DHT: S'annonce sous « all/antenna »
+
+    loop Toutes les 60 secondes
+        Alice->>DHT: Qui est sous « all/antenna » ?
+        DHT-->>Alice: PeerId de Bob
+    end
+
+    Alice->>Bob: Connexion (directe ou par un relais)

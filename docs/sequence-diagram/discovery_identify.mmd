@@ -1,0 +1,19 @@
+---
+config:
+  theme: default
+  look: classic
+---
+sequenceDiagram
+    participant Alice
+    participant Bob
+
+    Note over Alice,Bob: Connexion établie (mDNS ou DHT)
+
+    Alice->>Bob: Identify (protocoles d'Alice)
+    Bob->>Alice: Identify (protocoles de Bob)
+
+    alt Bob utilise /antenna/1.0.0
+        Note over Alice: Bob est un pair Antenna
+    else Bob n'utilise pas Antenna
+        Alice->>Bob: Déconnexion
+    end
