@@ -1,0 +1,17 @@
+---
+config:
+  theme: default
+  look: classic
+---
+sequenceDiagram
+    participant Alice
+    participant Bob
+
+    Note over Alice,Bob: Bob est reconnu comme pair Antenna
+
+    Note over Alice: PeerDiscovered<br/>(Bob affiché avec son PeerId)
+    Alice->>Bob: AskProfile
+    Bob-->>Alice: ProfileAvailable (nom de Bob)
+    Note over Alice: ProfileAcquired<br/>(Bob affiché avec son nom)
+
+    Note over Bob: Bob demande le profil<br/>d'Alice de la même façon
